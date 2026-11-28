@@ -1,0 +1,228 @@
+import { describe, expect, it } from "vitest";
+import { buildStaticCatalog } from "@/lib/catalog/static-source";
+import {
+  availabilityOf,
+  checkPurchasable,
+  colorAvailability,
+  lookProducts,
+  priceOf,
+  productBySlug,
+  publishedProducts,
+  variantsOfColor,
+} from "@/lib/catalog/queries";
+import { buildSku, skuSlug } from "@/lib/catalog/sku";
+import { mapSupabaseRows, type ProductRow } from "@/lib/catalog/supabase-source";
+import { resolveCart } from "@/lib/cart/cart";
+import { buildOrderRequest, createReference } from "@/lib/checkout/order";
+import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/checkout/whatsapp";
+import { countdownParts, dropPhase, formatLaunch, parseLaunchInstant } from "@/lib/drops/countdown";
+import { formatMXN, formatMXNLabel } from "@/lib/money";
+import { normalizeWhatsAppPhone } from "@/config/store.config";
+
+const sample = buildStaticCatalog("sample");
+const pub = buildStaticCatalog("static");
+
+describe("dinero", () => {
+  it("formatea centavos con es-MX y MXN", () => {
+    expect(formatMXN(129000)).toBe("$1,290");
+    expect(formatMXN(129050)).toBe("$1,290.50");
+    expect(formatMXNLabel(258000)).toBe("$2,580 MXN");
+  });
+});
+
+describe("SKU con la convención del CRM", () => {
+  it("normaliza acentos y recorta", () => {
+    expect(skuSlug("Gris jaspe", 3)).toBe("GRI");
+    expect(skuSlug("Ñandú café", 5)).toBe("NANDU");
+    expect(buildSku(1, "Hoodie Estructura 01", "Negro", "M")).toBe("D1-HOODIEES-NEG-M");
+  });
+  it("cada variante del catálogo tiene SKU único", () => {
+    const skus = sample.products.flatMap((p) => p.variants.map((v) => v.sku));
+    expect(new Set(skus).size).toBe(skus.length);
+  });
+});
+
+describe("catálogo", () => {
+  it("la muestra publica las prendas y la capa pública las deja en borrador", () => {
+    expect(publishedProducts(sample).map((p) => p.slug)).toEqual(["hoodie-estructura-01", "pants-estructura-01"]);
+    expect(publishedProducts(pub)).toEqual([]);
+    expect(pub.isSample).toBe(false);
+    expect(productBySlug(pub, "hoodie-estructura-01")).toBeNull();
+  });
+
+  it("disponibilidad por variante y por color", () => {
+    const hoodie = productBySlug(sample, "hoodie-estructura-01")!;
+    const [s, m] = variantsOfColor(hoodie, "negro");
+    expect(availabilityOf(s!)).toBe("sold_out");
+    expect(availabilityOf(m!)).toBe("low");
+    expect(colorAvailability(hoodie, "negro")).toBe("low");
+    const pants = productBySlug(sample, "pants-estructura-01")!;
+    expect(colorAvailability(pants, "negro")).toBe("unknown");
+  });
+
+  it("solo se puede pedir con drop activo, existencias y precio", () => {
+    const hoodie = productBySlug(sample, "hoodie-estructura-01")!;
+    const [s, m] = variantsOfColor(hoodie, "negro");
+    expect(checkPurchasable(sample, hoodie, m!, true)).toEqual({ ok: true, unitPriceCents: 129000, maxQuantity: 2 });
+    expect(checkPurchasable(sample, hoodie, s!, true)).toEqual({ ok: false, reason: "sold_out" });
+    expect(checkPurchasable(sample, hoodie, m!, false)).toEqual({ ok: false, reason: "price_pending" });
+    const closedDrop = { drops: sample.drops.map((d) => ({ ...d, status: "scheduled" as const })) };
+    expect(checkPurchasable(closedDrop, hoodie, m!, true)).toEqual({ ok: false, reason: "drop_not_live" });
+    expect(priceOf(hoodie, m!, false)).toEqual({ cents: null, status: "pending" });
+  });
+
+  it("los looks enlazan prendas solo si todas están publicadas", () => {
+    const look = sample.lookbook[1]!;
+    expect(lookProducts(sample, look.products)).toHaveLength(2);
+    expect(lookProducts(pub, look.products)).toEqual([]);
+  });
+});
+
+describe("solicitud y WhatsApp", () => {
+  const lines = [
+    { variantId: "prd_hoodie_estructura_01__negro__m", quantity: 2, seenPriceCents: 129000, addedAt: 1 },
+    { variantId: "prd_hoodie_estructura_01__gris-jaspe__l", quantity: 1, seenPriceCents: 129000, addedAt: 2 },
+  ];
+  const order = buildOrderRequest({
+    cart: resolveCart(lines, sample, true),
+    channel: "whatsapp",
+    reference: "ALV-TEST01",
+    now: new Date("2026-11-27T20:00:00Z"),
+    site: "https://tekataki.github.io/ALVENTO",
+    env: "preview",
+    catalog: "sample",
+  });
+
+  it("arma el contrato con importes en centavos", () => {
+    expect(order.subtotalCents).toBe(387000);
+    expect(order.units).toBe(3);
+    expect(order.totalCents).toBeNull();
+    expect(order.lines[0]).toMatchObject({ sku: "D1-HOODIEES-NEG-M", quantity: 2, lineTotalCents: 258000 });
+  });
+
+  it("codifica el resumen en la URL de WhatsApp", () => {
+    const message = buildOrderMessage(order);
+    expect(message).toContain("Subtotal: $3,870 MXN");
+    expect(message).toContain("Envío: por calcular");
+    const url = buildWhatsAppUrl("5215512345678", message)!;
+    expect(url.startsWith("https://wa.me/5215512345678?text=")).toBe(true);
+    expect(decodeURIComponent(url.split("text=")[1]!)).toBe(message);
+    expect(url).not.toMatch(/\s/);
+  });
+
+  it("no abre un destino sin número válido", () => {
+    expect(buildWhatsAppUrl(null, "hola")).toBeNull();
+    expect(buildWhatsAppUrl("55-12", "hola")).toBeNull();
+    expect(normalizeWhatsAppPhone("+52 1 55 1234 5678")).toBe("5215512345678");
+    expect(normalizeWhatsAppPhone("123")).toBeNull();
+  });
+
+  it("referencias legibles", () => {
+    expect(createReference(() => 0)).toBe("ALV-222222");
+    expect(createReference()).toMatch(/^ALV-[2-9A-HJ-NP-Z]{6}$/);
+  });
+});
+
+describe("contador de drop", () => {
+  const launch = "2026-12-12T19:00:00-06:00";
+  const target = parseLaunchInstant(launch)!;
+
+  it("exige instante con zona", () => {
+    expect(parseLaunchInstant("2026-12-12T19:00:00")).toBeNull();
+    expect(target).toBe(Date.parse("2026-12-13T01:00:00Z"));
+  });
+
+  it("descompone días, horas, minutos y segundos", () => {
+    const now = target - (2 * 86400 + 3 * 3600 + 4 * 60 + 5) * 1000;
+    expect(countdownParts(target, now)).toMatchObject({ days: 2, hours: 3, minutes: 4, seconds: 5, done: false });
+    expect(countdownParts(target, target + 1000)).toMatchObject({ days: 0, seconds: 0, done: true });
+  });
+
+  it("las fases dependen del estado, no solo del reloj", () => {
+    expect(dropPhase({ status: "announced", launchAt: null }, 0)).toBe("tba");
+    expect(dropPhase({ status: "scheduled", launchAt: launch }, target - 1)).toBe("scheduled");
+    expect(dropPhase({ status: "scheduled", launchAt: launch }, target + 1)).toBe("pending");
+    expect(dropPhase({ status: "live", launchAt: launch }, target - 1)).toBe("live");
+  });
+
+  it("muestra la hora del centro de México", () => {
+    const f = formatLaunch(launch);
+    expect(f.date).toBe("sábado, 12 de diciembre de 2026");
+    expect(f.time).toBe("19:00 h");
+  });
+});
+
+describe("adaptador Supabase", () => {
+  it("mapea filas a dominio con referencias estables", () => {
+    const product: ProductRow = {
+      id: "6b0c…",
+      external_ref: "prd_hoodie_estructura_01",
+      slug: "hoodie-estructura-01",
+      name: "Hoodie Estructura 01",
+      category: "hoodies",
+      status: "published",
+      drop_id: "uuid-drop-1",
+      summary: "",
+      description: "",
+      details: [],
+      care: [],
+      price_cents: 129000,
+      price_status: "confirmed",
+      currency: "MXN",
+      size_guide: null,
+      sort_order: 1,
+      product_colors: [{ id: "uuid-color", slug: "negro", name: "Negro", swatch: "#111", images: ["hoodie-negro-frente"], sort_order: 0 }],
+      variants: [
+        {
+          id: "uuid-variant",
+          external_ref: "prd_hoodie_estructura_01__negro__m",
+          color_id: "uuid-color",
+          size: "M",
+          sku: "D1-HOODIEES-NEG-M",
+          price_cents: null,
+          stock: 3,
+          status: "active",
+        },
+      ],
+    };
+    const catalog = mapSupabaseRows({
+      drops: [
+        {
+          id: "uuid-drop-1",
+          external_ref: "drp_001",
+          slug: "drop-001",
+          code: "DROP 001",
+          name: null,
+          sequence: 1,
+          status: "live",
+          launch_at: null,
+          launch_time_zone: "America/Mexico_City",
+          summary: "",
+          hero_image: null,
+        },
+      ],
+      products: [product],
+      settings: {
+        whatsapp_phone: "5215512345678",
+        whatsapp_status: "unconfirmed",
+        instagram_handle: null,
+        tiktok_handle: null,
+        contact_email: null,
+        shipping_status: "unconfirmed",
+        shipping_summary: "",
+        returns_status: "unconfirmed",
+        returns_summary: "",
+        current_drop_id: "uuid-drop-1",
+        next_drop_id: null,
+      },
+    });
+    const p = catalog.products[0]!;
+    expect(p.id).toBe("prd_hoodie_estructura_01");
+    expect(p.dropId).toBe("drp_001");
+    expect(p.variants[0]).toMatchObject({ id: "prd_hoodie_estructura_01__negro__m", colorId: "negro", stock: 3 });
+    expect(catalog.drops[0]!.productIds).toEqual(["prd_hoodie_estructura_01"]);
+    // Un número sin confirmar nunca se expone.
+    expect(catalog.settings.whatsapp).toEqual({ phone: null, status: "unconfirmed" });
+    expect(catalog.settings.currentDropId).toBe("drp_001");
+  });
+});

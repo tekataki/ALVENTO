@@ -1,0 +1,96 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: transparent;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 5, 5, 0.45);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+  will-change: transform;
+}
+
+/* Lateral (carrito) */
+.panel[data-placement="side"] {
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: min(460px, calc(100vw - 24px));
+  border-radius: var(--radius-lg);
+}
+
+/* Vista rápida / guía de tallas: centrado sin transformaciones (GSAP las anima). */
+.panel[data-placement="center"] {
+  inset: 0;
+  margin: auto;
+  width: var(--sheet-width, min(1040px, calc(100vw - 48px)));
+  height: var(--sheet-height, fit-content);
+  max-height: min(760px, calc(100svh - 48px));
+  border-radius: var(--radius-lg);
+}
+
+/* Menú móvil: hoja superior */
+.panel[data-placement="menu"] {
+  top: 0;
+  left: 0;
+  right: 0;
+  max-height: 100svh;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  padding-top: env(safe-area-inset-top);
+}
+
+@media (max-width: 767px) {
+  .panel[data-placement="side"],
+  .panel[data-placement="center"] {
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    height: auto;
+    max-height: calc(100svh - 32px);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .panel[data-placement="side"] {
+    height: auto;
+  }
+
+  .panel[data-placement="side"]::before,
+  .panel[data-placement="center"]::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 4px;
+    background: #d4d4d4;
+    z-index: 2;
+  }
+}

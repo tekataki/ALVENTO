@@ -1,0 +1,64 @@
+# Publica la tienda en GitHub Pages (https://tekataki.github.io/ALVENTO/).
+#
+# Solo se ejecuta a mano (Actions → "Publicar en GitHub Pages" → Run workflow): cualquier
+# despliegue público requiere la aprobación de ALVENTO. Para publicar en cada push a main,
+# agrega `push: { branches: [main] }` en `on`.
+#
+# Requisitos: Settings → Pages → Source: "GitHub Actions".
+# Variables opcionales (Settings → Secrets and variables → Actions → Variables):
+#   NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+#   NEXT_PUBLIC_WHATSAPP_PHONE, NEXT_PUBLIC_WHATSAPP_CONFIRMED, NEXT_PUBLIC_INSTAGRAM_HANDLE,
+#   NEXT_PUBLIC_TIKTOK_HANDLE, NEXT_PUBLIC_CONTACT_EMAIL
+name: Publicar en GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build estático (producción, ruta /ALVENTO)
+        run: npm run build:pages
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://tekataki.github.io/ALVENTO' }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_WHATSAPP_PHONE: ${{ vars.NEXT_PUBLIC_WHATSAPP_PHONE }}
+          NEXT_PUBLIC_WHATSAPP_CONFIRMED: ${{ vars.NEXT_PUBLIC_WHATSAPP_CONFIRMED }}
+          NEXT_PUBLIC_INSTAGRAM_HANDLE: ${{ vars.NEXT_PUBLIC_INSTAGRAM_HANDLE }}
+          NEXT_PUBLIC_TIKTOK_HANDLE: ${{ vars.NEXT_PUBLIC_TIKTOK_HANDLE }}
+          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
+      - name: Evita que Jekyll ignore _next/
+        run: touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
