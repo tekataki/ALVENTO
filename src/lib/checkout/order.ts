@@ -1,16 +1,17 @@
 /**
- * Contrato mínimo de una solicitud de pedido (alvento.order-request/v1).
+ * Contrato de una solicitud de pedido (alvento.order-request/v2).
  *
- * Es lo que la tienda entrega hoy (por WhatsApp o resumen copiado) y lo que la
- * futura integración con Ibis CRM debe mapear: referencias estables, cantidades,
- * importes en centavos y estatus. Ver docs/IBIS-CRM.md.
+ * Es lo que la tienda envía hoy por WhatsApp como ticket y lo que la futura
+ * integración con Ibis CRM debe mapear: referencias estables, cantidades, importes
+ * en centavos, cupón, prendas por cotizar, factura y estatus. Ver docs/IBIS-CRM.md.
  */
 import type { ResolvedCart } from "@/lib/cart/cart";
 import type { CatalogSourceName } from "@/lib/catalog/types";
+import { discountFor, type AppliedDiscount } from "./promo";
 
-export const ORDER_SCHEMA = "alvento.order-request/v1" as const;
+export const ORDER_SCHEMA = "alvento.order-request/v2" as const;
 
-export type OrderChannel = "whatsapp" | "copy";
+export type OrderChannel = "whatsapp";
 /** Ciclo de vida que administrará Ibis CRM. La tienda solo crea `requested`. */
 export type OrderStatus = "requested" | "confirmed" | "paid" | "fulfilled" | "cancelled";
 
@@ -22,8 +23,9 @@ export interface OrderLine {
   color: string;
   size: string;
   quantity: number;
-  unitPriceCents: number;
-  lineTotalCents: number;
+  /** `null` = prenda por cotizar (sin precio confirmado). */
+  unitPriceCents: number | null;
+  lineTotalCents: number | null;
 }
 
 export interface OrderRequest {
@@ -35,10 +37,15 @@ export interface OrderRequest {
   currency: "MXN";
   lines: OrderLine[];
   units: number;
+  /** Piezas sin precio confirmado (la tienda las cotiza). */
+  quoteUnits: number;
+  /** Suma de las líneas con precio. */
   subtotalCents: number;
+  discount: AppliedDiscount | null;
   shipping: { status: "pending" | "quoted"; amountCents: number | null };
-  /** `null` mientras el envío esté pendiente. */
-  totalCents: number | null;
+  /** Subtotal − descuento. `null` si hay prendas por cotizar. El envío se suma después. */
+  estimatedTotalCents: number | null;
+  invoiceRequested: boolean;
   source: { site: string; env: "preview" | "production"; catalog: CatalogSourceName };
 }
 
@@ -53,12 +60,13 @@ export function createReference(random: () => number = Math.random): string {
 
 export function buildOrderRequest(input: {
   cart: ResolvedCart;
-  channel: OrderChannel;
   reference: string;
   now: Date;
   site: string;
   env: "preview" | "production";
   catalog: CatalogSourceName;
+  promoCode?: string | null;
+  invoiceRequested?: boolean;
 }): OrderRequest {
   const lines: OrderLine[] = input.cart.ready.map((l) => ({
     productId: l.product.id,
@@ -68,21 +76,27 @@ export function buildOrderRequest(input: {
     color: l.color.name,
     size: l.variant.size,
     quantity: l.line.quantity,
-    unitPriceCents: l.unitPriceCents!,
-    lineTotalCents: l.lineTotalCents!,
+    unitPriceCents: l.unitPriceCents,
+    lineTotalCents: l.lineTotalCents,
   }));
+  const subtotalCents = lines.reduce((n, l) => n + (l.lineTotalCents ?? 0), 0);
+  const quoteUnits = lines.filter((l) => l.unitPriceCents === null).reduce((n, l) => n + l.quantity, 0);
+  const discount = discountFor(input.promoCode ?? null, subtotalCents);
   return {
     schema: ORDER_SCHEMA,
     reference: input.reference,
     createdAt: input.now.toISOString(),
-    channel: input.channel,
+    channel: "whatsapp",
     status: "requested",
     currency: "MXN",
     lines,
     units: lines.reduce((n, l) => n + l.quantity, 0),
-    subtotalCents: lines.reduce((n, l) => n + l.lineTotalCents, 0),
+    quoteUnits,
+    subtotalCents,
+    discount,
     shipping: { status: "pending", amountCents: null },
-    totalCents: null,
+    estimatedTotalCents: quoteUnits > 0 ? null : subtotalCents - (discount?.amountCents ?? 0),
+    invoiceRequested: Boolean(input.invoiceRequested),
     source: { site: input.site, env: input.env, catalog: input.catalog },
   };
 }

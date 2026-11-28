@@ -1,21 +1,14 @@
 import Link from "next/link";
 import { Photo } from "@/components/Photo";
 import { ArrowIcon } from "@/components/ui/icons";
-import { visibleDrops } from "@/lib/catalog/queries";
+import { pickDrops } from "@/lib/drops/pick";
 import type { Catalog, Drop } from "@/lib/catalog/types";
 import { dropHref } from "@/lib/routes";
 import { Countdown } from "./Countdown";
 import { WindStroke } from "./WindStroke";
 import styles from "./DropsSection.module.css";
 
-export function pickDrops(catalog: Catalog): { current: Drop | null; next: Drop | null } {
-  const drops = visibleDrops(catalog);
-  const current = drops.find((d) => d.status === "live") ?? null;
-  const next =
-    drops.find((d) => d.id !== current?.id && (d.status === "announced" || d.status === "scheduled")) ??
-    (catalog.settings.nextDropId ? (drops.find((d) => d.id === catalog.settings.nextDropId && d.id !== current?.id) ?? null) : null);
-  return { current, next };
-}
+export { pickDrops };
 
 export function DropsSection({ catalog, headingLevel = "h2", showHead = true }: { catalog: Catalog; headingLevel?: "h1" | "h2"; showHead?: boolean }) {
   const { current, next } = pickDrops(catalog);

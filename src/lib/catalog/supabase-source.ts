@@ -103,6 +103,8 @@ export interface SettingsRow {
   whatsapp_status: "confirmed" | "unconfirmed";
   instagram_handle: string | null;
   tiktok_handle: string | null;
+  /** Migración 0003. Opcional para bases que aún no la aplican. */
+  youtube_handle?: string | null;
   contact_email: string | null;
   shipping_status: "confirmed" | "unconfirmed";
   shipping_summary: string;
@@ -199,6 +201,12 @@ export function mapSupabaseRows(input: {
             ? {
                 handle: `@${s.tiktok_handle.replace(/^@/, "")}`,
                 url: `https://www.tiktok.com/@${s.tiktok_handle.replace(/^@/, "")}`,
+              }
+            : null,
+          youtube: s.youtube_handle
+            ? {
+                handle: `@${s.youtube_handle.replace(/^@/, "")}`,
+                url: `https://www.youtube.com/@${s.youtube_handle.replace(/^@/, "")}`,
               }
             : null,
         },

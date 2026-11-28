@@ -743,6 +743,124 @@
     "jpg": "/media/hoodie-gris-espalda.jpg",
     "og": null
   },
+  "pants-negro-frente": {
+    "id": "pants-negro-frente",
+    "kind": "product",
+    "alt": "Pants Estructura 01 en negro sobre maniquí, vista frontal: cintura con cordón, vivos laterales y firma ALVENTO bordada.",
+    "width": 692,
+    "height": 976,
+    "focal": [
+      50,
+      50
+    ],
+    "color": "#787878",
+    "avif": [
+      [
+        480,
+        "/media/pants-negro-frente-480.avif"
+      ],
+      [
+        692,
+        "/media/pants-negro-frente-692.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/pants-negro-frente-480.webp"
+      ],
+      [
+        692,
+        "/media/pants-negro-frente-692.webp"
+      ]
+    ],
+    "jpg": "/media/pants-negro-frente.jpg",
+    "og": "/og/pants-negro-frente.jpg"
+  },
+  "pants-negro-modelo": {
+    "id": "pants-negro-modelo",
+    "kind": "product",
+    "alt": "Modelo de espaldas con Pants Estructura 01 negro de pierna amplia y vivos laterales, en una escalera.",
+    "width": 1024,
+    "height": 1536,
+    "focal": [
+      50,
+      55
+    ],
+    "color": "#181818",
+    "avif": [
+      [
+        480,
+        "/media/pants-negro-modelo-480.avif"
+      ],
+      [
+        768,
+        "/media/pants-negro-modelo-768.avif"
+      ],
+      [
+        1024,
+        "/media/pants-negro-modelo-1024.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/pants-negro-modelo-480.webp"
+      ],
+      [
+        768,
+        "/media/pants-negro-modelo-768.webp"
+      ],
+      [
+        1024,
+        "/media/pants-negro-modelo-1024.webp"
+      ]
+    ],
+    "jpg": "/media/pants-negro-modelo.jpg",
+    "og": null
+  },
+  "pants-gris-modelo": {
+    "id": "pants-gris-modelo",
+    "kind": "product",
+    "alt": "Modelo de espaldas con Pants Estructura 01 gris jaspe de pierna amplia y vivos blancos, en una escalera.",
+    "width": 1024,
+    "height": 1536,
+    "focal": [
+      50,
+      55
+    ],
+    "color": "#483828",
+    "avif": [
+      [
+        480,
+        "/media/pants-gris-modelo-480.avif"
+      ],
+      [
+        768,
+        "/media/pants-gris-modelo-768.avif"
+      ],
+      [
+        1024,
+        "/media/pants-gris-modelo-1024.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/pants-gris-modelo-480.webp"
+      ],
+      [
+        768,
+        "/media/pants-gris-modelo-768.webp"
+      ],
+      [
+        1024,
+        "/media/pants-gris-modelo-1024.webp"
+      ]
+    ],
+    "jpg": "/media/pants-gris-modelo.jpg",
+    "og": "/og/pants-gris-modelo.jpg"
+  },
   "detalle-puff-gris": {
     "id": "detalle-puff-gris",
     "kind": "detail",

@@ -60,12 +60,13 @@ describe("catálogo", () => {
     expect(colorAvailability(pants, "negro")).toBe("unknown");
   });
 
-  it("solo se puede pedir con drop activo, existencias y precio", () => {
+  it("solo se puede pedir con drop activo y existencias; sin precio se cotiza", () => {
     const hoodie = productBySlug(sample, "hoodie-estructura-01")!;
     const [s, m] = variantsOfColor(hoodie, "negro");
-    expect(checkPurchasable(sample, hoodie, m!, true)).toEqual({ ok: true, unitPriceCents: 129000, maxQuantity: 2 });
+    expect(checkPurchasable(sample, hoodie, m!, true)).toEqual({ ok: true, unitPriceCents: 129000, maxQuantity: 2, quote: false });
     expect(checkPurchasable(sample, hoodie, s!, true)).toEqual({ ok: false, reason: "sold_out" });
-    expect(checkPurchasable(sample, hoodie, m!, false)).toEqual({ ok: false, reason: "price_pending" });
+    // Sin precio confirmado se puede pedir, pero la tienda lo cotiza por WhatsApp.
+    expect(checkPurchasable(sample, hoodie, m!, false)).toEqual({ ok: true, unitPriceCents: null, maxQuantity: 2, quote: true });
     const closedDrop = { drops: sample.drops.map((d) => ({ ...d, status: "scheduled" as const })) };
     expect(checkPurchasable(closedDrop, hoodie, m!, true)).toEqual({ ok: false, reason: "drop_not_live" });
     expect(priceOf(hoodie, m!, false)).toEqual({ cents: null, status: "pending" });
@@ -85,7 +86,6 @@ describe("solicitud y WhatsApp", () => {
   ];
   const order = buildOrderRequest({
     cart: resolveCart(lines, sample, true),
-    channel: "whatsapp",
     reference: "ALV-TEST01",
     now: new Date("2026-11-27T20:00:00Z"),
     site: "https://tekataki.github.io/ALVENTO",
@@ -96,14 +96,58 @@ describe("solicitud y WhatsApp", () => {
   it("arma el contrato con importes en centavos", () => {
     expect(order.subtotalCents).toBe(387000);
     expect(order.units).toBe(3);
-    expect(order.totalCents).toBeNull();
+    expect(order.estimatedTotalCents).toBe(387000);
+    expect(order.discount).toBeNull();
+    expect(order.invoiceRequested).toBe(false);
+    expect(order.schema).toBe("alvento.order-request/v2");
     expect(order.lines[0]).toMatchObject({ sku: "D1-HOODIEES-NEG-M", quantity: 2, lineTotalCents: 258000 });
+  });
+
+  it("aplica VIENTO15, marca la factura y deja las prendas sin precio por cotizar", () => {
+    const withPants = [...lines, { variantId: "prd_pants_estructura_01__negro__m", quantity: 1, seenPriceCents: null, addedAt: 3 }];
+    const o = buildOrderRequest({
+      cart: resolveCart(withPants, sample, true),
+      reference: "ALV-TEST02",
+      now: new Date("2026-11-27T20:00:00Z"),
+      site: "https://tekataki.github.io/ALVENTO",
+      env: "preview",
+      catalog: "sample",
+      promoCode: " viento15 ",
+      invoiceRequested: true,
+    });
+    expect(o.quoteUnits).toBe(1);
+    expect(o.units).toBe(4);
+    expect(o.discount).toMatchObject({ code: "VIENTO15", percent: 15, amountCents: 58050 });
+    expect(o.estimatedTotalCents).toBeNull();
+    expect(o.lines[2]).toMatchObject({ unitPriceCents: null, lineTotalCents: null });
+    const message = buildOrderMessage(o);
+    expect(message).toContain("TICKET ALV-TEST02");
+    expect(message).toContain("Precio por cotizar");
+    expect(message).toContain("Descuento VIENTO15");
+    expect(message).toContain("Necesito factura");
+    expect(message).toContain("Por cotizar: 1 pieza");
+  });
+
+  it("cupón desconocido no descuenta", () => {
+    const o = buildOrderRequest({
+      cart: resolveCart(lines, sample, true),
+      reference: "ALV-TEST03",
+      now: new Date("2026-11-27T20:00:00Z"),
+      site: "x",
+      env: "preview",
+      catalog: "sample",
+      promoCode: "GRATIS100",
+    });
+    expect(o.discount).toBeNull();
+    expect(o.estimatedTotalCents).toBe(387000);
   });
 
   it("codifica el resumen en la URL de WhatsApp", () => {
     const message = buildOrderMessage(order);
     expect(message).toContain("Subtotal: $3,870 MXN");
     expect(message).toContain("Envío: por calcular");
+    expect(message).toContain("Total estimado: $3,870 MXN");
+    expect(message).toContain("Factura: no la necesito.");
     const url = buildWhatsAppUrl("5215512345678", message)!;
     expect(url.startsWith("https://wa.me/5215512345678?text=")).toBe(true);
     expect(decodeURIComponent(url.split("text=")[1]!)).toBe(message);

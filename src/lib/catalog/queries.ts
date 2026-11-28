@@ -53,14 +53,18 @@ export function priceOf(product: Product, variant: Variant | null, allowReferenc
 }
 
 export type PurchaseCheck =
-  | { ok: true; unitPriceCents: number; maxQuantity: number }
+  | { ok: true; unitPriceCents: number | null; maxQuantity: number; quote: boolean }
   | { ok: false; reason: BlockReason };
 
 export function dropOf(catalog: Pick<Catalog, "drops">, product: Product): Drop | null {
   return product.dropId ? (catalog.drops.find((d) => d.id === product.dropId) ?? null) : null;
 }
 
-/** ¿Se puede añadir esta variante al carrito? El reloj nunca abre ventas: manda el estado del drop. */
+/**
+ * ¿Se puede añadir esta variante al carrito? El reloj nunca abre ventas: manda el estado del drop.
+ * Una prenda sin precio confirmado sí se puede pedir, pero "por cotizar" (`unitPriceCents: null`):
+ * la tienda confirma el precio por WhatsApp y nunca se inventa un importe.
+ */
 export function checkPurchasable(
   catalog: Pick<Catalog, "drops">,
   product: Product,
@@ -74,9 +78,8 @@ export function checkPurchasable(
   if (availability === "unavailable") return { ok: false, reason: "unavailable" };
   if (availability === "sold_out") return { ok: false, reason: "sold_out" };
   const price = priceOf(product, variant, allowReference);
-  if (price.cents === null) return { ok: false, reason: "price_pending" };
   const maxQuantity = variant.stock === null ? UNCONFIRMED_STOCK_MAX : Math.max(0, variant.stock);
-  return { ok: true, unitPriceCents: price.cents, maxQuantity };
+  return { ok: true, unitPriceCents: price.cents, maxQuantity, quote: price.cents === null };
 }
 
 // ── Consultas ────────────────────────────────────────────────────────────────

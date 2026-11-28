@@ -8,9 +8,12 @@ import { SITE_ENV, SITE_URL } from "@/lib/site";
 
 export type CopyState = "idle" | "copying" | "copied" | "error";
 
-/** Resumen de la solicitud, enlace de WhatsApp (si está confirmado) y copia. */
+/**
+ * Ticket de la solicitud (con cupón y factura), enlace de WhatsApp y copia de respaldo.
+ * El ticket se arma en el navegador con datos del catálogo: no lleva datos personales.
+ */
 export function useCheckout() {
-  const { cart, catalog } = useStore();
+  const { cart, catalog, promoCode, invoiceRequested } = useStore();
   const [copyState, setCopyState] = useState<CopyState>("idle");
 
   // La referencia cambia cuando cambia el contenido del carrito.
@@ -22,15 +25,16 @@ export function useCheckout() {
       cart.ready.length
         ? buildOrderRequest({
             cart,
-            channel: catalog.settings.whatsapp.status === "confirmed" ? "whatsapp" : "copy",
             reference,
             now: new Date(),
             site: SITE_URL,
             env: SITE_ENV,
             catalog: catalog.source,
+            promoCode,
+            invoiceRequested,
           })
         : null,
-    [cart, catalog.settings.whatsapp.status, catalog.source, reference],
+    [cart, catalog.source, reference, promoCode, invoiceRequested],
   );
 
   const message = useMemo(() => (order ? buildOrderMessage(order) : ""), [order]);

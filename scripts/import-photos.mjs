@@ -16,8 +16,11 @@ import sharp from "sharp";
 import { media } from "../assets/photos/media.config.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dirs = (process.env.ALVENTO_PHOTOS_DIRS ?? path.resolve(root, "..", "Primer Drop"))
-  .split(";")
+// Siempre se busca también en assets/photos/originales (fotos que solo viven en el repo).
+const dirs = [
+  ...(process.env.ALVENTO_PHOTOS_DIRS ?? path.resolve(root, "..", "Primer Drop")).split(";"),
+  path.join(root, "assets", "photos", "originales"),
+]
   .map((d) => d.trim())
   .filter(Boolean)
   .map((d) => path.resolve(root, d));

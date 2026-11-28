@@ -70,7 +70,7 @@ describe("persistencia", () => {
 });
 
 describe("resolución y reconciliación", () => {
-  it("calcula subtotal en centavos y excluye líneas no comprables", () => {
+  it("calcula subtotal en centavos; una prenda sin precio se pide por cotizar", () => {
     const lines: CartLine[] = [
       { variantId: blackM, quantity: 2, seenPriceCents: 129000, addedAt: 1 },
       { variantId: pantsM, quantity: 1, seenPriceCents: null, addedAt: 2 }, // precio pendiente
@@ -78,8 +78,9 @@ describe("resolución y reconciliación", () => {
     const cart = resolveCart(lines, catalog, true);
     expect(cart.subtotalCents).toBe(258000);
     expect(cart.units).toBe(3);
-    expect(cart.readyUnits).toBe(2);
-    expect(cart.lines[1]!.state).toBe("price_pending");
+    expect(cart.readyUnits).toBe(3);
+    expect(cart.quoteUnits).toBe(1);
+    expect(cart.lines[1]).toMatchObject({ state: "ok", quote: true, unitPriceCents: null, lineTotalCents: null });
   });
 
   it("ajusta cantidades al stock y avisa cambios de precio", () => {
@@ -100,8 +101,12 @@ describe("resolución y reconciliación", () => {
     expect(resolveCart(next, catalog, true).subtotalCents).toBe(0);
   });
 
-  it("en producción un precio de referencia no se vende", () => {
+  it("en producción un precio de referencia no se muestra: la prenda se cotiza", () => {
     const lines: CartLine[] = [{ variantId: blackM, quantity: 1, seenPriceCents: 129000, addedAt: 1 }];
-    expect(resolveCart(lines, catalog, false).lines[0]!.state).toBe("price_pending");
+    const cart = resolveCart(lines, catalog, false);
+    expect(cart.lines[0]).toMatchObject({ state: "ok", quote: true, unitPriceCents: null });
+    expect(cart.subtotalCents).toBe(0);
+    const { notices } = reconcileCart(lines, catalog, false, formatMXN);
+    expect(notices.map((n) => n.id)).toEqual([`quote:${blackM}`]);
   });
 });

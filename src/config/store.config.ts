@@ -1,8 +1,8 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
  *  CANALES, REDES Y POLÍTICAS DE ALVENTO
- *  Edita este archivo (o las variables de entorno indicadas) antes de lanzar.
- *  Todo lo que no esté confirmado se queda en `null` / "unconfirmed" y la tienda
+ *  Edita este archivo (o las variables de entorno indicadas) para cambiarlos.
+ *  Lo que no esté confirmado se queda en `null` / "unconfirmed" y la tienda
  *  muestra su estado pendiente en lugar de inventarlo.
  * ─────────────────────────────────────────────────────────────────────────────
  */
@@ -20,38 +20,37 @@ export function normalizeWhatsAppPhone(raw: string | null): string | null {
   return digits.length >= 10 && digits.length <= 15 ? digits : null;
 }
 
-const whatsappPhone = normalizeWhatsAppPhone(env("NEXT_PUBLIC_WHATSAPP_PHONE"));
+/** WhatsApp oficial de ventas (confirmado por ALVENTO): 341 218 7008, México (+52). */
+export const WHATSAPP_DEFAULT = "523412187008";
+export const WHATSAPP_DISPLAY = "341 218 7008";
+
+const whatsappPhone = normalizeWhatsAppPhone(env("NEXT_PUBLIC_WHATSAPP_PHONE") ?? WHATSAPP_DEFAULT);
+
+const handle = (value: string | null, fallback: string) => (value ?? fallback).replace(/^@/, "");
+const instagram = handle(env("NEXT_PUBLIC_INSTAGRAM_HANDLE"), "7_wndal1");
+const tiktok = handle(env("NEXT_PUBLIC_TIKTOK_HANDLE"), "alvento.com");
+const youtube = handle(env("NEXT_PUBLIC_YOUTUBE_HANDLE"), "7_wndal1");
 
 export const storeConfig: SiteSettings = {
   whatsapp: {
-    // Número oficial de ventas. Solo se abre WhatsApp si además está confirmado.
     phone: whatsappPhone,
-    status: whatsappPhone && env("NEXT_PUBLIC_WHATSAPP_CONFIRMED") === "true" ? "confirmed" : "unconfirmed",
+    // Confirmado por ALVENTO. Para desactivarlo: NEXT_PUBLIC_WHATSAPP_CONFIRMED=false.
+    status: whatsappPhone && env("NEXT_PUBLIC_WHATSAPP_CONFIRMED") !== "false" ? "confirmed" : "unconfirmed",
   },
   social: {
-    // El historial menciona @7_WNDAL1 como candidato de Instagram, sin confirmación.
-    // Cuando sea oficial: NEXT_PUBLIC_INSTAGRAM_HANDLE=7_WNDAL1
-    instagram: env("NEXT_PUBLIC_INSTAGRAM_HANDLE")
-      ? {
-          handle: `@${env("NEXT_PUBLIC_INSTAGRAM_HANDLE")!.replace(/^@/, "")}`,
-          url: `https://www.instagram.com/${env("NEXT_PUBLIC_INSTAGRAM_HANDLE")!.replace(/^@/, "")}/`,
-        }
-      : null,
-    tiktok: env("NEXT_PUBLIC_TIKTOK_HANDLE")
-      ? {
-          handle: `@${env("NEXT_PUBLIC_TIKTOK_HANDLE")!.replace(/^@/, "")}`,
-          url: `https://www.tiktok.com/@${env("NEXT_PUBLIC_TIKTOK_HANDLE")!.replace(/^@/, "")}`,
-        }
-      : null,
+    // Redes oficiales confirmadas por ALVENTO.
+    instagram: { handle: `@${instagram}`, url: `https://www.instagram.com/${instagram}/` },
+    tiktok: { handle: `@${tiktok}`, url: `https://www.tiktok.com/@${tiktok}` },
+    youtube: { handle: `@${youtube}`, url: `https://www.youtube.com/@${youtube}` },
   },
   contactEmail: env("NEXT_PUBLIC_CONTACT_EMAIL"),
   shipping: {
     status: "unconfirmed",
-    summary: "El costo y los tiempos de envío se confirman contigo antes de pagar.",
+    summary: "El costo y los tiempos de envío se confirman contigo por WhatsApp antes de pagar.",
   },
   returns: {
     status: "unconfirmed",
-    summary: "La política de cambios se publica antes del lanzamiento.",
+    summary: "Los cambios se coordinan por WhatsApp; la política completa se publica antes del lanzamiento.",
   },
   currentDropId: "drp_001",
   nextDropId: "drp_002",
