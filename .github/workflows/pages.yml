@@ -1,8 +1,12 @@
 # Publica la tienda en GitHub Pages (https://tekataki.github.io/ALVENTO/).
 #
 # Solo se ejecuta a mano (Actions → "Publicar en GitHub Pages" → Run workflow): cualquier
-# despliegue público requiere la aprobación de ALVENTO. Para publicar en cada push a main,
-# agrega `push: { branches: [main] }` en `on`.
+# despliegue público requiere la aprobación de ALVENTO.
+#
+# Versión a publicar:
+#   - publica       → solo datos confirmados (src/data/commercial.ts o Supabase). Indexable.
+#   - vista-previa  → datos de muestra señalados con la barra "Vista previa", sin indexar.
+#                     Sirve para revisar la tienda desde cualquier dispositivo.
 #
 # Requisitos: Settings → Pages → Source: "GitHub Actions".
 # Variables opcionales (Settings → Secrets and variables → Actions → Variables):
@@ -13,6 +17,14 @@ name: Publicar en GitHub Pages
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión a publicar"
+        type: choice
+        options:
+          - publica
+          - vista-previa
+        default: publica
 
 permissions:
   contents: read
@@ -36,8 +48,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - name: Build estático (producción, ruta /ALVENTO)
-        run: npm run build:pages
+      - name: Build estático (${{ inputs.version }}, ruta /ALVENTO)
+        run: npm run ${{ inputs.version == 'vista-previa' && 'build:preview-pages' || 'build:pages' }}
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://tekataki.github.io/ALVENTO' }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
