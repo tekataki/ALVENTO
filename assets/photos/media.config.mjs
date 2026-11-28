@@ -141,6 +141,32 @@ export const media = [
     focal: [50, 45],
   },
 
+  // ── Producto: Pants Estructura 01 ─────────────────────────────────────────
+  {
+    id: "pants-negro-frente",
+    source: "pants-negro-maniqui.png",
+    kind: "product",
+    alt: "Pants Estructura 01 en negro sobre maniquí, vista frontal: cintura con cordón, vivos laterales y firma ALVENTO bordada.",
+    focal: [50, 50],
+    og: true,
+    note: "Extraída de la ficha técnica (Alvento Drop.pdf, página 5).",
+  },
+  {
+    id: "pants-negro-modelo",
+    source: "pants-negro-modelo.webp",
+    kind: "product",
+    alt: "Modelo de espaldas con Pants Estructura 01 negro de pierna amplia y vivos laterales, en una escalera.",
+    focal: [50, 55],
+  },
+  {
+    id: "pants-gris-modelo",
+    source: "pants-gris-modelo.webp",
+    kind: "product",
+    alt: "Modelo de espaldas con Pants Estructura 01 gris jaspe de pierna amplia y vivos blancos, en una escalera.",
+    focal: [50, 55],
+    og: true,
+  },
+
   // ── Detalles ───────────────────────────────────────────────────────────────
   {
     id: "detalle-puff-gris",

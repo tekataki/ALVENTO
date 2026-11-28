@@ -2,33 +2,34 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductView } from "@/components/product/ProductView";
+import { RollLabel } from "@/components/ui/RollLabel";
 import { ArrowIcon } from "@/components/ui/icons";
-import styles from "../../page.module.css";
-
-function ComingSoon() {
-  return (
-    <div className="container">
-      <header className={styles.pageHead} style={{ minHeight: "56svh" }}>
-        <p className="label muted">DROP 001</p>
-        <h1 className={styles.pageTitle}>Las prendas se publican pronto.</h1>
-        <p className={styles.pageLead}>Estamos confirmando precios, tallas y existencias. Mientras, mira el drop y el lookbook.</p>
-        <p style={{ marginTop: 28, display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link href="/drops/" className="btn btn--lg">
-            Ver drops <ArrowIcon />
-          </Link>
-          <Link href="/lookbook/" className="btn btn--lg btn--ghost">
-            Ver lookbook
-          </Link>
-        </p>
-      </header>
-    </div>
-  );
-}
 import { getCatalog } from "@/lib/catalog";
 import { availabilityOf, colorOf, priceOf, productBySlug, publishedProducts } from "@/lib/catalog/queries";
 import { getMedia } from "@/lib/media";
 import { productHref } from "@/lib/routes";
 import { absoluteUrl, isPreview, SITE } from "@/lib/site";
+import styles from "../tienda.module.css";
+
+/** Sin prendas publicadas: una sola página de espera (sin indexar). */
+function ComingSoon() {
+  return (
+    <div className={`container ${styles.soon}`}>
+      <p className="eyebrow">DROP 001</p>
+      <h1 className={styles.soonTitle}>Las prendas se publican pronto.</h1>
+      <p className={styles.lead}>Estamos confirmando precios, tallas y existencias. Mientras, mira el drop y el lookbook.</p>
+      <div className={styles.soonActions}>
+        <Link href="/drops/" className="btn btn--lg">
+          <RollLabel>Ver drops</RollLabel>
+          <ArrowIcon className="btn__arrow" />
+        </Link>
+        <Link href="/lookbook/" className="btn btn--lg btn--ghost">
+          <RollLabel>Ver lookbook</RollLabel>
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 /**
  * Con hosting estático cada ruta dinámica necesita al menos una página. Mientras no

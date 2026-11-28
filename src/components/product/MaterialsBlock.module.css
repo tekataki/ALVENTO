@@ -1,0 +1,68 @@
+.block {
+  display: grid;
+  gap: 14px;
+  padding: 18px 18px 16px;
+  border-radius: var(--radius-card);
+  background: var(--sand);
+}
+
+/* 80 / 20 en una sola barra. */
+.bar {
+  display: flex;
+  gap: 4px;
+  height: 8px;
+}
+
+.cotton,
+.poly {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transform-origin: left center;
+}
+
+.cotton {
+  flex: 80;
+  background: var(--ink);
+}
+
+.poly {
+  flex: 20;
+  background: var(--sand-deep);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.12);
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--ink);
+}
+
+.value {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.block[data-compact] {
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.block[data-compact] .item {
+  font-size: 13px;
+}

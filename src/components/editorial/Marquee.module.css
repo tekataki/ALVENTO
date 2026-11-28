@@ -1,0 +1,87 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Cinta en movimiento (Marquee.tsx). Sin JavaScript o con movimiento reducido
+   queda fija y se ve el inicio de cada fila.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.marquee {
+  --mq-bg: var(--black);
+  --mq-fg: var(--white);
+  --mq-line: var(--line-dark);
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(8px, 1.2vw, 18px);
+  background: var(--mq-bg);
+  color: var(--mq-fg);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.marquee[data-tone="light"] {
+  --mq-bg: var(--sand);
+  --mq-fg: var(--ink);
+  --mq-line: rgba(17, 17, 17, 0.12);
+}
+
+.row {
+  overflow: hidden;
+  padding-block: clamp(8px, 1.1vw, 16px);
+  font-size: clamp(2rem, 6vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.row + .row {
+  border-top: 1px solid var(--mq-line);
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.group {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* Cada texto lleva su separador detrás: la unión entre copias mide lo mismo que el resto. */
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34em;
+  padding-right: 0.34em;
+  white-space: nowrap;
+}
+
+.text {
+  display: block;
+  padding-block: 0.04em;
+}
+
+.sep {
+  flex: none;
+  width: 0.6em;
+  height: 0.6em;
+}
+
+/* Segunda fila: solo el contorno, en sentido contrario. */
+.outline .text {
+  color: transparent;
+  -webkit-text-stroke: clamp(1px, 0.09vw, 1.5px) var(--mq-fg);
+}
+
+.outline .sep {
+  opacity: 0.5;
+}
+
+/* Sin soporte de contorno: un fantasma tenue en vez de texto invisible. */
+@supports not (-webkit-text-stroke: 1px black) {
+  .outline .text {
+    color: var(--mq-fg);
+    opacity: 0.28;
+  }
+}

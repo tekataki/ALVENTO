@@ -68,24 +68,41 @@ function variantsFor(productId: string, productName: string, dropSequence: numbe
   );
 }
 
+// Galerías: frente, espalda y 2–3 fotos con modelo (lo que existe de cada color).
 const hoodieColors: ProductColor[] = [
   {
     id: "negro",
     name: "Negro",
     swatch: "#111111",
-    images: ["hoodie-negro-frente", "hoodie-negro-espalda", "hoodie-negro-modelo-frente", "hoodie-negro-modelo-espalda", "detalle-puff-negro"],
+    images: ["hoodie-negro-frente", "hoodie-negro-espalda", "hoodie-negro-modelo-frente", "hoodie-negro-modelo-espalda", "look-calle-negro"],
+    edits: { ella: "hoodie-negro-modelo-frente", el: "hoodie-negro-modelo-espalda" },
   },
   {
     id: "gris-jaspe",
     name: "Gris jaspe",
     swatch: "#9C9C9A",
-    images: ["hoodie-gris-frente", "hoodie-gris-espalda", "look-gris-espalda", "look-gris-perfil", "detalle-puff-gris"],
+    images: ["hoodie-gris-frente", "hoodie-gris-espalda", "look-gris-espalda", "look-gris-perfil", "look-gris-completo"],
+    edits: { ella: "look-gris-espalda" },
   },
 ];
 
+// El pants no tiene foto de espalda sobre fondo neutro: frente (maniquí) y fotos con modelo.
 const pantsColors: ProductColor[] = [
-  { id: "negro", name: "Negro", swatch: "#111111", images: ["look-negro-completo", "campana-jardin-v"] },
-  { id: "gris-jaspe", name: "Gris jaspe", swatch: "#9C9C9A", images: ["look-gris-completo", "campana-jardin-v"] },
+  {
+    id: "negro",
+    name: "Negro",
+    swatch: "#111111",
+    images: ["pants-negro-frente", "pants-negro-modelo", "look-negro-completo"],
+    edits: { ella: "pants-negro-modelo", el: "look-negro-completo" },
+  },
+  {
+    id: "gris-jaspe",
+    name: "Gris jaspe",
+    swatch: "#9C9C9A",
+    images: ["pants-gris-modelo", "look-gris-completo", "campana-jardin-v"],
+    // No hay foto de él en gris: la toma grupal de campaña lo representa en "Para él".
+    edits: { ella: "pants-gris-modelo", el: "campana-jardin-v" },
+  },
 ];
 
 /** Producto base: estado `draft` y sin precio hasta que una capa comercial lo publique. */
@@ -102,11 +119,11 @@ export const baseProducts: BaseProduct[] = [
     description:
       "Hoodie de silueta amplia y hombro caído. Paneles curvos unidos con costura flatlock, wordmark ALVENTO en puff print en la espalda y emblema al frente.",
     details: [
-      "Felpa de 400 g/m²",
-      "80 % algodón, 20 % poliéster",
+      "Felpa de 400 g/m²: se siente sólida sin ser pesada",
+      "80 % algodón: respira y se adapta al calor o al frío",
+      "20 % poliéster: conserva la forma y la caída",
       "Logotipos en puff print",
-      "Costuras flatlock",
-      "Bolsa canguro y puños acanalados",
+      "Costuras flatlock, bolsa canguro y puños acanalados",
     ],
     care: ["Lavar del revés en agua fría", "No planchar sobre el relieve", "Secar a la sombra"],
     currency: "MXN",
@@ -125,10 +142,10 @@ export const baseProducts: BaseProduct[] = [
     description:
       "Pants de pierna amplia y caída recta. Vivos laterales en costura flatlock, cintura elástica con cordón y firma ALVENTO bordada al frente.",
     details: [
-      "Felpa de 400 g/m²",
-      "80 % algodón, 20 % poliéster",
-      "Logotipo bordado",
-      "Costuras flatlock",
+      "Felpa de 400 g/m²: se siente sólida sin ser pesada",
+      "80 % algodón: respira y se adapta al calor o al frío",
+      "20 % poliéster: conserva la forma y la caída",
+      "Firma ALVENTO bordada y vivos laterales en flatlock",
       "Cintura elástica con cordón y bolsas laterales",
     ],
     care: ["Lavar del revés en agua fría", "No usar secadora", "Secar a la sombra"],

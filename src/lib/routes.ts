@@ -10,4 +10,4 @@ export function dropHref(slug: string): string {
 }
 
 export const CATALOG_HREF = "/tienda/";
-export const HOME_CATALOG_ANCHOR = "/#coleccion";
+export const HOME_CATALOG_ANCHOR = "/#prendas";

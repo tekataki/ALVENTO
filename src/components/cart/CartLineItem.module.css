@@ -1,0 +1,316 @@
+/* Una línea del carrito. El alto del <li> se anima al quitarla (el panel la colapsa). */
+.line {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+
+.line:last-child {
+  border-bottom: 0;
+}
+
+/* Mientras sale (animación de quitar) ya no se puede tocar: nada de cambiar la
+   cantidad de una línea que está por desaparecer. */
+.line[data-leaving] {
+  pointer-events: none;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px 0;
+}
+
+/* ── Miniatura ─────────────────────────────────────────────────────────────── */
+.thumb {
+  position: relative;
+  display: block;
+  align-self: start;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+  isolation: isolate;
+}
+
+.thumb picture,
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumb img {
+  transition: transform 0.8s var(--ease-wind);
+}
+
+@media (hover: hover) {
+  .line:hover .thumb img {
+    transform: scale(1.06);
+  }
+}
+
+.line[data-state]:not([data-state="ok"]) .thumb {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+/* ── Texto ─────────────────────────────────────────────────────────────────── */
+.body {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Área táctil de 44 px o más aunque el nombre ocupe una línea (el relleno no mueve el diseño). */
+.name {
+  min-width: 0;
+  padding-block: 13px;
+  margin-block: -13px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color var(--fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .name:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.price {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  flex: none;
+  text-align: right;
+}
+
+.amount {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Sin precio confirmado: ALVENTO lo cotiza por WhatsApp. */
+.quote,
+.none {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.quote {
+  background: var(--sand);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--sand-deep);
+}
+
+.none {
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.meta {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.sku {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.skuLabel {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+
+.warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.warn svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* ── Cantidad y eliminar ───────────────────────────────────────────────────── */
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Contorno con sombra interior: los botones conservan sus 44 × 44 px. */
+.stepper {
+  display: inline-grid;
+  grid-template-columns: 44px minmax(30px, auto) 44px;
+  align-items: center;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--line-control);
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  transition:
+    background-color var(--fast) var(--ease-out),
+    transform var(--fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.step:not(:disabled):active {
+  transform: scale(0.84);
+}
+
+@media (hover: hover) {
+  .step:not(:disabled):hover {
+    background: rgba(0, 0, 0, 0.06);
+  }
+}
+
+.step:disabled {
+  color: #b5b5b5;
+  cursor: not-allowed;
+}
+
+.qty {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.trash {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--muted);
+  transition:
+    color var(--fast) var(--ease-out),
+    background-color var(--fast) var(--ease-out),
+    transform var(--fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.trash:active {
+  transform: scale(0.88);
+}
+
+.trash svg {
+  transform-origin: 50% 85%;
+}
+
+@media (hover: hover) {
+  .trash:hover {
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  .trash:hover svg {
+    animation: trash-tilt 0.55s var(--ease-wind);
+  }
+}
+
+@keyframes trash-tilt {
+  30% {
+    transform: rotate(-14deg);
+  }
+  62% {
+    transform: rotate(8deg);
+  }
+}
+
+.hint {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--muted);
+  animation: hint-in 0.4s var(--ease-wind) both;
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb img,
+  .step,
+  .trash {
+    transition: none;
+  }
+
+  .trash:hover svg,
+  .hint {
+    animation: none;
+  }
+
+  .step:not(:disabled):active,
+  .trash:active {
+    transform: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .inner {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .stepper {
+    grid-template-columns: 44px minmax(26px, auto) 44px;
+  }
+}

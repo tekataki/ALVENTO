@@ -124,6 +124,8 @@ export interface ResolvedLine {
   unitPriceCents: number | null;
   lineTotalCents: number | null;
   maxQuantity: number;
+  /** Se puede pedir pero sin precio confirmado: la tienda lo cotiza por WhatsApp. */
+  quote: boolean;
 }
 
 export interface CartNotice {
@@ -134,11 +136,14 @@ export interface CartNotice {
 
 export interface ResolvedCart {
   lines: ResolvedLine[];
-  /** Líneas que se pueden pedir. */
+  /** Líneas que se pueden pedir (con precio o por cotizar). */
   ready: ResolvedLine[];
   units: number;
   readyUnits: number;
+  /** Suma de las líneas con precio (las por cotizar no cuentan). */
   subtotalCents: number;
+  /** Piezas que se pueden pedir pero esperan cotización. */
+  quoteUnits: number;
 }
 
 export function lineLabel(product: Product, color: ProductColor, variant: Variant): string {
@@ -159,8 +164,9 @@ export function resolveCart(lines: CartLine[], catalog: Pick<Catalog, "products"
       color: ref.color,
       state: check.ok ? "ok" : check.reason,
       unitPriceCents: check.ok ? check.unitPriceCents : null,
-      lineTotalCents: check.ok ? check.unitPriceCents * line.quantity : null,
+      lineTotalCents: check.ok && check.unitPriceCents !== null ? check.unitPriceCents * line.quantity : null,
       maxQuantity: check.ok ? Math.min(check.maxQuantity, MAX_LINE_QUANTITY) : 0,
+      quote: check.ok && check.quote,
     });
   }
   const ready = resolved.filter((l) => l.state === "ok");
@@ -170,6 +176,7 @@ export function resolveCart(lines: CartLine[], catalog: Pick<Catalog, "products"
     units: resolved.reduce((n, l) => n + l.line.quantity, 0),
     readyUnits: ready.reduce((n, l) => n + l.line.quantity, 0),
     subtotalCents: sumCents(ready.map((l) => l.lineTotalCents ?? 0)),
+    quoteUnits: ready.filter((l) => l.quote).reduce((n, l) => n + l.line.quantity, 0),
   };
 }
 
@@ -222,11 +229,17 @@ export function reconcileCart(
         message: `${label}: ajustamos la cantidad a ${max} ${max === 1 ? "pieza" : "piezas"}, lo que hay disponible.`,
       });
     }
-    if (line.seenPriceCents !== null && line.seenPriceCents !== check.unitPriceCents) {
+    if (line.seenPriceCents !== null && check.unitPriceCents !== null && line.seenPriceCents !== check.unitPriceCents) {
       notices.push({
         id: `price:${line.variantId}`,
         variantId: line.variantId,
         message: `${label} cambió de precio a ${formatPrice(check.unitPriceCents)}.`,
+      });
+    } else if (line.seenPriceCents !== null && check.unitPriceCents === null) {
+      notices.push({
+        id: `quote:${line.variantId}`,
+        variantId: line.variantId,
+        message: `${label}: el precio se confirma por WhatsApp.`,
       });
     }
     next.push({ ...line, quantity, seenPriceCents: check.unitPriceCents });

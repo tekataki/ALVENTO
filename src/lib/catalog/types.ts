@@ -31,14 +31,22 @@ export interface Category {
   singular: string;
 }
 
+/** Ediciones del catálogo: las prendas son unisex; cambia la foto de portada. */
+export type Edit = "ella" | "el";
+
 export interface ProductColor {
   /** Slug estable del color dentro del producto: "negro", "gris-jaspe". */
   id: string;
   name: string;
   /** Muestra para el selector. */
   swatch: string;
-  /** Ids del manifiesto de fotos, en orden de galería. */
+  /**
+   * Ids del manifiesto de fotos, en orden de galería:
+   * frente, espalda y 2–3 fotos con modelo (lo que exista).
+   */
   images: string[];
+  /** Portada para las ediciones "Para ella" / "Para él" (si hay foto con modelo). */
+  edits?: Partial<Record<Edit, string>>;
 }
 
 export interface Variant {
@@ -119,6 +127,7 @@ export interface SiteSettings {
   social: {
     instagram: { handle: string; url: string } | null;
     tiktok: { handle: string; url: string } | null;
+    youtube: { handle: string; url: string } | null;
   };
   contactEmail: string | null;
   shipping: { status: ChannelStatus; summary: string };

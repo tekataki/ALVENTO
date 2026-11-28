@@ -29,6 +29,8 @@ export function Sheet({ open, onClose, labelledBy, placement, children, classNam
   const panelRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
+  /** Red de seguridad del cierre: sin cuadros (pestaña oculta) GSAP no termina. */
+  const closeTimer = useRef<number | null>(null);
   const onCloseRef = useRef(onClose);
   const onOpenedRef = useRef(onOpened);
 
@@ -46,6 +48,10 @@ export function Sheet({ open, onClose, labelledBy, placement, children, classNam
     const reduced = prefersReducedMotion();
     const mobile = window.matchMedia("(max-width: 767px)").matches;
     tlRef.current?.kill();
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
 
     const from: gsap.TweenVars =
       placement === "center"
@@ -75,12 +81,19 @@ export function Sheet({ open, onClose, labelledBy, placement, children, classNam
       }
       tlRef.current = tl;
     } else if (dialog.open) {
-      const tl = gsap.timeline({
-        onComplete: () => {
-          if (dialog.open) dialog.close();
-          gsap.set([panel, scrim], { clearProps: "all" });
-        },
-      });
+      const finishClose = () => {
+        if (closeTimer.current !== null) {
+          window.clearTimeout(closeTimer.current);
+          closeTimer.current = null;
+        }
+        if (dialog.open) dialog.close();
+        gsap.set([panel, scrim], { clearProps: "all" });
+      };
+      const tl = gsap.timeline({ onComplete: finishClose });
+      closeTimer.current = window.setTimeout(() => {
+        tl.kill();
+        finishClose();
+      }, 900);
       if (reduced) {
         tl.to([panel, scrim], { opacity: 0, duration: 0.12 });
       } else {
@@ -95,6 +108,7 @@ export function Sheet({ open, onClose, labelledBy, placement, children, classNam
     const dialog = dialogRef.current;
     return () => {
       tlRef.current?.kill();
+      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
       if (dialog?.open) dialog.close();
     };
   }, []);

@@ -1,7 +1,17 @@
 import { expect, test } from "@playwright/test";
 import { noHorizontalOverflow, openWithoutIntro, waitForHydration } from "./helpers";
 
-const PAGES = ["", "tienda/", "tienda/hoodie-estructura-01/", "tienda/pants-estructura-01/gris-jaspe/", "drops/", "drops/drop-001/", "lookbook/"];
+const PAGES = [
+  "",
+  "tienda/",
+  "tienda/?para=ella",
+  "tienda/hoodie-estructura-01/",
+  "tienda/pants-estructura-01/gris-jaspe/",
+  "historia/",
+  "drops/",
+  "drops/drop-001/",
+  "lookbook/",
+];
 const WIDTHS = [320, 390, 768, 1440];
 
 test.describe("Responsive sin desborde horizontal", () => {

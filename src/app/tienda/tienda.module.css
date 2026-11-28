@@ -1,0 +1,100 @@
+.page {
+  padding-bottom: var(--section);
+}
+
+.head {
+  display: grid;
+  gap: 20px;
+  padding-top: calc(var(--header-offset) + clamp(28px, 5vw, 64px));
+  padding-bottom: clamp(24px, 3.4vw, 44px);
+}
+
+.headMain {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.18em;
+  font-size: clamp(3.2rem, 1.2rem + 9vw, 9rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.84;
+  text-transform: uppercase;
+}
+
+.count {
+  margin-top: 0.16em;
+  font-size: 0.2em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.headAside {
+  display: grid;
+  gap: 16px;
+  max-width: 48ch;
+}
+
+.lead {
+  color: var(--muted);
+}
+
+.facts {
+  display: grid;
+  gap: 8px;
+  font-size: var(--text-sm);
+}
+
+.facts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.facts svg {
+  flex: none;
+}
+
+.body {
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+    align-items: end;
+    gap: 40px;
+  }
+}
+
+/* ── Ficha sin prendas publicadas (/tienda/proximamente/) ─────────────────── */
+.soon {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 16px;
+  min-height: 70svh;
+  padding-top: calc(var(--header-offset) + clamp(28px, 5vw, 64px));
+  padding-bottom: var(--section);
+}
+
+.soonTitle {
+  max-width: 14ch;
+  font-size: clamp(2.4rem, 1.2rem + 5vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.soonActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}

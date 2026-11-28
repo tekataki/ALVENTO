@@ -2,17 +2,18 @@
 
 /**
  * Registro único de GSAP y los plugins que usa toda la tienda (solo cliente).
- * Los plugins exclusivos de la intro viven en motion-intro.ts para que solo
- * viajen con la portada.
+ * Los plugins exclusivos de la intro (MorphSVG, MotionPath) viven en motion-intro.ts
+ * para que solo viajen con la portada. SplitText se usa en titulares de toda la tienda.
  */
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { Flip } from "gsap/Flip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(useGSAP, ScrollTrigger, Flip, CustomEase);
+  gsap.registerPlugin(useGSAP, ScrollTrigger, Flip, CustomEase, SplitText);
   // Curva propia de ALVENTO: arranque firme, llegada suave (aire que se asienta).
   CustomEase.create("alvento", "M0,0 C0.18,0.7 0.28,1 1,1");
   CustomEase.create("alvento-in-out", "M0,0 C0.62,0 0.18,1 1,1");
@@ -20,15 +21,19 @@ if (typeof window !== "undefined") {
   CustomEase.create("alvento-burst", "M0,0 C0.07,0.3 0.2,0.38 0.42,0.47 0.62,0.56 0.8,0.74 1,1");
   // Hoja: impulso de la ráfaga, planeo sostenido y frenado cerca del rincón (aún en cuadro).
   CustomEase.create("alvento-leaf", "M0,0 C0.12,0.2 0.3,0.56 0.56,0.8 0.76,0.95 0.88,0.985 1,1");
+  // Viento: salida rápida y llegada muy larga (equivale a --ease-wind en CSS).
+  CustomEase.create("alvento-wind", "M0,0 C0.16,1 0.3,1 1,1");
   gsap.defaults({ ease: "alvento", duration: 0.5 });
 }
 
 export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 /** Para gsap.matchMedia: animaciones solo cuando no se pide movimiento reducido. */
 export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
+/** Puntero fino con hover real (efectos magnéticos, hover de tarjetas). */
+export const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
 export function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION).matches;
 }
 
-export { gsap, useGSAP, ScrollTrigger, Flip, CustomEase };
+export { gsap, useGSAP, ScrollTrigger, Flip, CustomEase, SplitText };

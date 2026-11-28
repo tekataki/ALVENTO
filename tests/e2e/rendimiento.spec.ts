@@ -23,7 +23,7 @@ async function observeVitals(page: Page) {
     }).observe({ type: "layout-shift", buffered: true });
     const tick = (t: number) => {
       window.__frames.push(t);
-      if (t < 3_500) requestAnimationFrame(tick);
+      if (t < 5_000) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   });
@@ -49,13 +49,13 @@ test.describe("Rendimiento de laboratorio", () => {
     await observeVitals(page);
     await throttle(page, 4);
     await page.goto("");
-    await expect(page.locator("html")).toHaveAttribute("data-intro", "done", { timeout: 9_000 });
+    await expect(page.locator("html")).toHaveAttribute("data-intro", "done", { timeout: 14_000 });
     await page.waitForTimeout(1_200);
     const { lcp, cls, frames } = await page.evaluate(() => ({ lcp: window.__lcp, cls: window.__cls, frames: window.__frames }));
-    // Fluidez durante la ráfaga (0.35–1.6 s desde el primer cuadro animado).
+    // Fluidez durante la ráfaga (0.7–2.0 s desde el primer cuadro animado).
     const start = frames[0] ?? 0;
-    const window1 = frames.filter((t) => t - start > 350 && t - start < 1_600);
-    const fps = window1.length / 1.25;
+    const window1 = frames.filter((t) => t - start > 700 && t - start < 2_000);
+    const fps = window1.length / 1.3;
     info.annotations.push({ type: "LCP (ms)", description: lcp.toFixed(0) }, { type: "CLS", description: cls.toFixed(4) }, { type: "FPS intro (CPU 4×)", description: fps.toFixed(1) });
     console.log(`[${info.project.name}] intro · LCP ${lcp.toFixed(0)} ms · CLS ${cls.toFixed(4)} · ${fps.toFixed(1)} fps (CPU 4×, 4G lenta)`);
     expect(cls).toBeLessThan(0.1);

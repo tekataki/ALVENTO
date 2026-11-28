@@ -1,0 +1,61 @@
+.section {
+  padding-block: clamp(64px, 9vw, 140px) var(--section);
+}
+
+.head {
+  display: grid;
+  gap: 18px;
+  margin-bottom: clamp(26px, 4vw, 52px);
+}
+
+.headMain {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Titular de campaña: sans mayúscula + serif itálica, como el eslogan. */
+.title {
+  font-size: clamp(2.6rem, 0.9rem + 7.2vw, 7.75rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  text-wrap: balance;
+}
+
+.titleSans {
+  text-transform: uppercase;
+}
+
+.titleSerif {
+  font-size: 1.08em;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.headAside {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  max-width: 46ch;
+}
+
+.lead {
+  color: var(--muted);
+}
+
+.headLink {
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 900px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 380px);
+    align-items: end;
+    gap: 32px;
+  }
+
+  .headAside {
+    padding-bottom: 0.6em;
+  }
+}

@@ -1,0 +1,56 @@
+/* Doble clase: gana a .btn sin depender del orden de carga del CSS. */
+.button:global(.btn) {
+  gap: 12px;
+  padding-inline: 22px 8px;
+}
+
+/* Aro con la flecha girada hacia arriba; en hover la flecha sube y vuelve a entrar. */
+.ring {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--ink);
+  transition:
+    background-color 0.42s var(--ease-wind),
+    color 0.42s var(--ease-wind);
+}
+
+.arrow {
+  transform: rotate(-90deg);
+}
+
+@media (hover: hover) {
+  .button:hover .ring {
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .button:hover .arrow {
+    animation: rise 0.6s var(--ease-wind);
+  }
+}
+
+@keyframes rise {
+  0% {
+    transform: rotate(-90deg) translateX(0);
+  }
+  45% {
+    transform: rotate(-90deg) translateX(26px);
+  }
+  46% {
+    transform: rotate(-90deg) translateX(-26px);
+  }
+  100% {
+    transform: rotate(-90deg) translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:hover .arrow {
+    animation: none;
+  }
+}

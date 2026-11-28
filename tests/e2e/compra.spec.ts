@@ -1,5 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { cartCount, openWithoutIntro, waitForHydration } from "./helpers";
+
+const WHATSAPP = "https://wa.me/523412187008?text=";
+
+/** Texto decodificado del ticket que lleva el botón de WhatsApp del carrito. */
+async function ticketFromCheckout(page: Page): Promise<string> {
+  const href = (await page.getByTestId("cart-panel").getByTestId("whatsapp-checkout").getAttribute("href")) ?? "";
+  expect(href.startsWith(WHATSAPP), `href de WhatsApp: ${href.slice(0, 60)}`).toBe(true);
+  return decodeURIComponent(href.slice(WHATSAPP.length));
+}
 
 test.describe("Recorrido de compra", () => {
   test.beforeEach(async ({ page }) => {
@@ -7,9 +16,9 @@ test.describe("Recorrido de compra", () => {
     await waitForHydration(page);
   });
 
-  test("del hero al catálogo y vista rápida con dos tallas", async ({ page }) => {
+  test("del hero a las prendas y vista rápida con dos tallas", async ({ page }) => {
     await page.getByTestId("hero-cta").click();
-    await expect(page.locator("#coleccion")).toBeInViewport();
+    await expect(page.locator("#prendas")).toBeInViewport();
 
     await page.getByRole("button", { name: "Vista rápida: Hoodie Estructura 01, Negro" }).click();
     const quick = page.getByTestId("quick-view");
@@ -89,30 +98,94 @@ test.describe("Recorrido de compra", () => {
     await expect.poll(() => cartCount(page)).toBe(2);
   });
 
-  test("precio por confirmar: no se puede pedir", async ({ page }) => {
+  test("prenda sin precio confirmado: se pide por cotizar", async ({ page }) => {
     await page.goto("tienda/pants-estructura-01/");
     await waitForHydration(page);
-    await expect(page.getByTestId("product-price")).toHaveText("Precio por confirmar");
-    await expect(page.getByRole("button", { name: "Precio por confirmar" })).toBeDisabled();
+    await expect(page.getByTestId("product-price")).toHaveText(/Por cotizar/);
+    await expect(page.getByText("El precio se confirma por WhatsApp").first()).toBeVisible();
+    await page.getByTestId("size-M").check();
+    await page.getByTestId("add-to-cart").click();
+    await expect.poll(() => cartCount(page)).toBe(1);
+    await page.getByTestId("header-cart").click();
+    const panel = page.getByTestId("cart-panel");
+    await expect(panel.getByTestId("cart-line").getByText("Por cotizar").first()).toBeVisible();
+    await expect(panel.getByTestId("cart-quote-units")).toBeVisible();
+    const ticket = await ticketFromCheckout(page);
+    expect(ticket).toContain("Pants Estructura 01");
+    expect(ticket).toContain("Precio por cotizar");
   });
 
-  test("salida: sin WhatsApp confirmado se copia el resumen", async ({ page, context, browserName }) => {
-    test.skip(browserName !== "chromium", "permisos de portapapeles de Chromium/Edge");
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("salida: el pedido se envía por WhatsApp con el ticket, y se puede copiar", async ({ page, context, browserName }) => {
     await page.goto("tienda/hoodie-estructura-01/");
     await waitForHydration(page);
     await page.getByTestId("size-L").check();
     await page.getByTestId("add-to-cart").click();
     await page.getByTestId("header-cart").click();
     const panel = page.getByTestId("cart-panel");
-    await expect(panel.getByTestId("whatsapp-checkout")).toHaveCount(0);
-    await expect(panel.getByText(/WhatsApp se activa cuando ALVENTO confirme/)).toBeVisible();
-    await panel.getByTestId("copy-summary").click();
-    await expect(panel.getByTestId("copy-summary")).toHaveText(/Resumen copiado/);
-    const text = await page.evaluate(() => navigator.clipboard.readText());
-    expect(text).toContain("Hoodie Estructura 01 — Negro, talla L × 1 = $1,290 · D1-HOODIEES-NEG-L");
-    expect(text).toContain("Envío: por calcular");
-    expect(text).toMatch(/Referencia: ALV-[2-9A-HJ-NP-Z]{6}/);
+    const checkout = panel.getByTestId("whatsapp-checkout");
+    await expect(checkout).toBeVisible();
+    await expect(checkout).toHaveAttribute("target", "_blank");
+    await expect(checkout).toHaveAccessibleName(/Enviar pedido por WhatsApp/);
+
+    const ticket = await ticketFromCheckout(page);
+    expect(ticket).toMatch(/TICKET ALV-[2-9A-HJ-NP-Z]{6}/);
+    expect(ticket).toContain("Hoodie Estructura 01");
+    expect(ticket).toContain("Negro · Talla L · Cant. 1");
+    expect(ticket).toContain("SKU D1-HOODIEES-NEG-L");
+    expect(ticket).toContain("Subtotal: $1,290 MXN");
+    expect(ticket).toContain("Envío: por calcular");
+    expect(ticket).toContain("Total estimado: $1,290 MXN");
+    expect(ticket).toContain("Factura: no la necesito.");
+
+    // "Ver ticket" muestra exactamente lo que se envía.
+    await panel.getByTestId("ticket-toggle").click();
+    await expect(panel.getByTestId("ticket-preview")).toContainText("Hoodie Estructura 01");
+
+    if (browserName === "chromium") {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await panel.getByTestId("copy-ticket").click();
+      await expect(panel.getByTestId("copy-ticket")).toContainText(/Ticket copiado/);
+      const copied = await page.evaluate(() => navigator.clipboard.readText());
+      // Windows convierte los saltos de línea del portapapeles a CRLF.
+      expect(copied.replace(/\r\n/g, "\n")).toBe(ticket);
+    }
+  });
+
+  test("cupón VIENTO15 y factura viajan en el ticket", async ({ page }) => {
+    await page.goto("tienda/hoodie-estructura-01/negro/");
+    await waitForHydration(page);
+    await page.getByTestId("size-M").check();
+    await page.getByTestId("add-to-cart").click();
+    await page.getByTestId("header-cart").click();
+    const panel = page.getByTestId("cart-panel");
+
+    // Cupón inexistente: error claro.
+    await panel.getByTestId("promo-toggle").click();
+    await panel.getByTestId("promo-input").fill("GRATIS100");
+    await panel.getByTestId("promo-apply").click();
+    await expect(panel.getByTestId("promo-error")).toContainText("Ese cupón no existe.");
+
+    await panel.getByTestId("promo-input").fill("viento15");
+    await panel.getByTestId("promo-apply").click();
+    await expect(panel.getByTestId("promo-chip")).toContainText("VIENTO15");
+    await expect(panel.getByTestId("cart-discount")).toContainText("−$193.50");
+    await expect(panel.getByTestId("cart-total")).toHaveText("$1,096.50");
+
+    await panel.getByTestId("invoice-toggle").click();
+    await expect(panel.getByTestId("invoice-toggle")).toHaveAttribute("aria-checked", "true");
+
+    const ticket = await ticketFromCheckout(page);
+    expect(ticket).toContain("Descuento VIENTO15 (−15 %): −$193.50");
+    expect(ticket).toContain("Total estimado: $1,096.50 MXN");
+    expect(ticket).toContain("Necesito factura");
+
+    // El cupón se recuerda (solo el código), el correo nunca.
+    const stored = await page.evaluate(() => JSON.stringify(localStorage));
+    expect(stored).toContain("VIENTO15");
+    expect(stored).not.toMatch(/@/);
+
+    await panel.getByTestId("promo-remove").click();
+    await expect(panel.getByTestId("cart-discount")).toHaveCount(0);
   });
 
   test("la sección Carrito del pie comparte estado con el panel", async ({ page }) => {
@@ -130,6 +203,7 @@ test.describe("Recorrido de compra", () => {
     await waitForHydration(page);
     await expect(section.getByTestId("cart-section-units")).toHaveText("1 pieza");
     await expect(section.getByTestId("cart-section-subtotal")).toHaveText("$1,290");
+    await expect(section.getByTestId("cart-section-whatsapp")).toHaveAttribute("href", new RegExp(`^${WHATSAPP.replace(/[.?]/g, "\\$&")}`));
     await section.getByTestId("cart-section-edit").click();
     await expect(page.getByTestId("cart-panel").getByTestId("cart-line")).toHaveCount(1);
   });
@@ -146,5 +220,64 @@ test.describe("Recorrido de compra", () => {
     await expect(page.getByTestId("quick-view")).toHaveAttribute("open", "");
     await page.keyboard.press("Escape");
     await expect(page.locator("dialog[open]")).toHaveCount(0);
+  });
+});
+
+test.describe("Menú, registro y contacto", () => {
+  test("el menú abre con las categorías y la historia, Escape lo cierra y un enlace navega", async ({ page }) => {
+    await openWithoutIntro(page, "");
+    await waitForHydration(page);
+    const toggle = page.getByTestId("menu-toggle");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
+    const menu = page.getByTestId("story-menu");
+    await expect(menu).toHaveAttribute("open", "");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    for (const label of ["Toda la colección", "Hoodies", "Pants", "Para ella", "Para él", "Drops", "Nuestra historia"]) {
+      await expect(menu.getByRole("link", { name: new RegExp(label) }).first()).toBeVisible();
+    }
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(toggle).toBeFocused();
+
+    await toggle.click();
+    await menu.getByTestId("menu-link-ella").click();
+    await expect(page).toHaveURL(/\/tienda\/\?para=ella/);
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(page.getByTestId("edit-note")).toContainText(/en ella/);
+  });
+
+  test("registro: el correo da el código del 15 % y se aplica al carrito sin guardarse", async ({ page }) => {
+    await openWithoutIntro(page, "#registro");
+    await waitForHydration(page);
+    const form = page.getByTestId("newsletter-form");
+    await form.getByTestId("newsletter-email").fill("correo-no-valido");
+    await form.getByTestId("newsletter-submit").click();
+    await expect(page.getByTestId("newsletter-error").first()).toBeVisible();
+
+    await form.getByTestId("newsletter-email").fill("prueba@alvento.mx");
+    await form.getByTestId("newsletter-consent").check();
+    await form.getByTestId("newsletter-submit").click();
+    await expect(page.getByTestId("newsletter-code")).toContainText("VIENTO15");
+    // Sin Supabase, la persona puede confirmar su registro por WhatsApp.
+    await expect(page.getByTestId("newsletter-whatsapp")).toHaveAttribute("href", /^https:\/\/wa\.me\/523412187008\?text=/);
+    await page.getByTestId("newsletter-apply").click();
+    await expect(page.getByTestId("newsletter-applied")).toBeVisible();
+
+    const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
+    expect(stored).not.toContain("prueba@alvento.mx");
+    expect(stored).toContain("VIENTO15");
+  });
+
+  test("contacto y pie: WhatsApp, redes oficiales y firma", async ({ page }) => {
+    await openWithoutIntro(page, "#contacto");
+    await waitForHydration(page);
+    const contact = page.getByTestId("contact");
+    await expect(contact.getByTestId("contact-whatsapp")).toBeVisible();
+    await expect(contact.getByText("341 218 7008").first()).toBeVisible();
+    await expect(contact.locator('a[href="https://www.instagram.com/7_wndal1/"]').first()).toBeVisible();
+    await expect(contact.locator('a[href="https://www.tiktok.com/@alvento.com"]').first()).toBeVisible();
+    await expect(contact.locator('a[href="https://www.youtube.com/@7_wndal1"]').first()).toBeVisible();
+    await expect(page.getByTestId("footer-signature")).toHaveText("Hecho por Alejandro Dali");
   });
 });

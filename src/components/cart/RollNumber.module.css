@@ -1,0 +1,24 @@
+/* Valor actual y copia saliente en la misma celda: el ancho es el del más largo y
+   el recorte (clip-path) no altera la línea base del texto que lo rodea. */
+.roll {
+  display: inline-grid;
+  clip-path: inset(0 -0.15em);
+  font-variant-numeric: tabular-nums;
+}
+
+.current,
+.ghost {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.current {
+  display: inline-block;
+}
+
+.ghost {
+  display: inline-block;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}

@@ -1,54 +1,62 @@
 import Link from "next/link";
 import { Photo } from "@/components/Photo";
-import { ArrowIcon } from "@/components/ui/icons";
-import { visibleDrops } from "@/lib/catalog/queries";
-import type { Catalog, Drop } from "@/lib/catalog/types";
+import { RollLabel } from "@/components/ui/RollLabel";
+import { ArrowIcon, MailIcon } from "@/components/ui/icons";
+import type { Catalog } from "@/lib/catalog/types";
+import { pickDrops } from "@/lib/drops/pick";
 import { dropHref } from "@/lib/routes";
 import { Countdown } from "./Countdown";
 import { WindStroke } from "./WindStroke";
 import styles from "./DropsSection.module.css";
 
-export function pickDrops(catalog: Catalog): { current: Drop | null; next: Drop | null } {
-  const drops = visibleDrops(catalog);
-  const current = drops.find((d) => d.status === "live") ?? null;
-  const next =
-    drops.find((d) => d.id !== current?.id && (d.status === "announced" || d.status === "scheduled")) ??
-    (catalog.settings.nextDropId ? (drops.find((d) => d.id === catalog.settings.nextDropId && d.id !== current?.id) ?? null) : null);
-  return { current, next };
-}
+export { pickDrops };
 
-export function DropsSection({ catalog, headingLevel = "h2", showHead = true }: { catalog: Catalog; headingLevel?: "h1" | "h2"; showHead?: boolean }) {
+/**
+ * Estado de los drops: el que está disponible (foto, ficha y enlace) y el siguiente
+ * con su contador y el registro. Solo drops que el catálogo publica (no borradores).
+ * Hay un solo contador por página: el del siguiente drop.
+ */
+export function DropsSection({
+  catalog,
+  tone = "light",
+  showHead = true,
+}: {
+  catalog: Catalog;
+  tone?: "light" | "dark";
+  showHead?: boolean;
+}) {
   const { current, next } = pickDrops(catalog);
-  const Heading = headingLevel;
   if (!current && !next) return null;
+  const dark = tone === "dark";
 
   return (
-    <section id="drops" className={styles.section} aria-labelledby="drops-title">
+    <section id="estado-drops" className={styles.section} data-tone={tone} aria-labelledby="estado-drops-title">
       <div className="container">
         {showHead ? (
-          <div className="section-head">
-            <Heading id="drops-title" className="section-title">
+          <div className={styles.head}>
+            <h2 id="estado-drops-title" className={styles.headTitle}>
               Drops
-            </Heading>
-            <Link href="/drops/" className="link">
-              Calendario de drops
+            </h2>
+            <Link href="/drops/" className="arrow-link">
+              <span className="link-wind">Calendario de drops</span>
+              <ArrowIcon className="btn__arrow" />
             </Link>
           </div>
         ) : (
-          <Heading id="drops-title" className="sr-only">
-            Drops
-          </Heading>
+          <h2 id="estado-drops-title" className="sr-only">
+            Estado de los drops
+          </h2>
         )}
 
         <div className={styles.grid} data-single={!current || !next ? "" : undefined}>
           {current ? (
             <article className={styles.current} aria-labelledby={`drop-${current.slug}`}>
               <Link href={dropHref(current.slug)} className={styles.currentMedia} tabIndex={-1} aria-hidden="true">
-                <Photo id={current.heroImage ?? "campana-jardin-cerca"} sizes="(max-width: 899px) 100vw, 56vw" imgClassName={styles.img} />
+                <Photo id={current.heroImage ?? "campana-jardin-h"} sizes="(max-width: 899px) 100vw, 52vw" imgClassName={styles.img} />
               </Link>
               <div className={styles.currentMeta}>
-                <p className="label">Drop actual</p>
-                <h3 id={`drop-${current.slug}`} className={styles.code}>
+                <p className={`eyebrow ${styles.kicker}`}>Drop actual</p>
+                <h3 id={`drop-${current.slug}`} className={`mono ${styles.code}`}>
                   {current.code}
                   {current.name ? <span className={styles.dropName}> · {current.name}</span> : null}
                 </h3>
@@ -56,8 +64,9 @@ export function DropsSection({ catalog, headingLevel = "h2", showHead = true }: 
                   Disponible
                 </p>
                 <p className={styles.summary}>{current.summary}</p>
-                <Link href={dropHref(current.slug)} className="btn">
-                  Ver drop <ArrowIcon />
+                <Link href={dropHref(current.slug)} className={`btn ${dark ? "btn--light" : ""}`} data-magnetic>
+                  <RollLabel>Ver drop</RollLabel>
+                  <ArrowIcon className="btn__arrow" />
                 </Link>
               </div>
             </article>
@@ -65,13 +74,18 @@ export function DropsSection({ catalog, headingLevel = "h2", showHead = true }: 
 
           {next ? (
             <article className={styles.next} aria-labelledby={`drop-${next.slug}`}>
-              <p className="label">Próximo drop</p>
               <WindStroke className={styles.wind} />
-              <h3 id={`drop-${next.slug}`} className={`${styles.nextCode} mono`}>
+              <p className={`eyebrow ${styles.kicker}`}>Próximo drop</p>
+              <h3 id={`drop-${next.slug}`} className={`mono ${styles.nextCode}`}>
                 {next.code}
               </h3>
-              <Countdown drop={next} />
-              <p className={`${styles.summary} muted`}>{next.summary}</p>
+              <Countdown drop={next} tone={tone} />
+              <p className={styles.summary}>{next.summary}</p>
+              <Link href="/#registro" className={`btn ${dark ? "btn--outline-light" : "btn--ghost"}`} data-testid="drop-notify">
+                <MailIcon size={18} />
+                <RollLabel>Avísame</RollLabel>
+                <ArrowIcon className="btn__arrow" />
+              </Link>
             </article>
           ) : null}
         </div>

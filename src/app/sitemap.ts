@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: absoluteUrl("/"), lastModified: now, priority: 1 },
     { url: absoluteUrl("/tienda/"), lastModified: now, priority: 0.9 },
+    { url: absoluteUrl("/historia/"), lastModified: now, priority: 0.7 },
     { url: absoluteUrl("/drops/"), lastModified: now, priority: 0.7 },
     { url: absoluteUrl("/lookbook/"), lastModified: now, priority: 0.5 },
     ...publishedProducts(catalog).map((p) => ({ url: absoluteUrl(productHref(p.slug)), lastModified: now, priority: 0.8 })),

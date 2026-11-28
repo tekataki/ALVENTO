@@ -1,28 +1,32 @@
 .countdown {
   display: grid;
-  gap: 18px;
+  gap: 16px;
 }
 
 .digits {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(6px, 1.4vw, 16px);
+  gap: clamp(6px, 1.2vw, 12px);
 }
 
 .unit {
   display: grid;
+  justify-items: start;
   gap: 6px;
-  padding: clamp(12px, 1.6vw, 20px) clamp(8px, 1.2vw, 16px);
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius);
+  min-width: 0;
+  padding: clamp(12px, 1.6vw, 20px) clamp(10px, 1.4vw, 18px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--white);
 }
 
 .countdown[data-tone="dark"] .unit {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: var(--line-dark);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .value {
-  font-size: clamp(2rem, 1.2rem + 3.4vw, 4.25rem);
+  font-size: clamp(1.9rem, 1.1rem + 3vw, 4rem);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -30,14 +34,29 @@
 }
 
 .unitLabel {
+  color: var(--muted);
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--muted);
 }
 
 .countdown[data-tone="dark"] .unitLabel {
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--muted-dark);
+}
+
+/* 320–380 px: cuatro casillas dentro de una tarjeta con relleno; que "HORAS" y "00" quepan. */
+@media (max-width: 380px) {
+  .unit {
+    padding-inline: 8px;
+  }
+
+  .value {
+    font-size: 1.75rem;
+  }
+
+  .unitLabel {
+    letter-spacing: 0.04em;
+  }
 }
 
 .when {
@@ -49,10 +68,22 @@
   text-transform: uppercase;
 }
 
+.countdown[data-tone="dark"] .when :global(.muted) {
+  color: var(--muted-dark);
+}
+
 .state {
   display: grid;
   justify-items: start;
   gap: 10px;
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.countdown[data-tone="dark"] .state {
+  border-color: var(--line-dark);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .stateTitle {
@@ -68,5 +99,5 @@
 }
 
 .countdown[data-tone="dark"] .stateText {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--muted-dark);
 }

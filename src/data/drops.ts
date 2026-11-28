@@ -1,7 +1,8 @@
 /**
- * Drops de ALVENTO (identidad). El estado y la fecha vienen de la capa comercial:
- *   - src/data/commercial.public.ts  → tienda pública (solo datos confirmados)
- *   - src/data/commercial.preview.ts → vista previa (muestra señalada)
+ * Drops de ALVENTO (identidad). El estado y la fecha vienen de la capa comercial
+ * (src/data/commercial.ts):
+ *   - publicLayer  → tienda pública (solo datos confirmados)
+ *   - previewLayer → vista previa (muestra señalada)
  */
 import type { Drop } from "@/lib/catalog/types";
 
@@ -31,3 +32,30 @@ export const baseDrops: BaseDrop[] = [
     productIds: [],
   },
 ];
+
+/**
+ * Capítulo editorial de cada drop: fotos con su etiqueta (chip) y los colores
+ * confirmados. Solo se muestra si el catálogo publica el drop (no borrador).
+ */
+export interface DropShot {
+  image: string;
+  chip: string;
+  /** Punto focal opcional para el recorte (en % de la foto). */
+  focal?: [number, number];
+}
+
+export interface DropChapter {
+  shots: DropShot[];
+  colors: string;
+}
+
+export const dropChapters: Record<string, DropChapter> = {
+  drp_001: {
+    shots: [
+      { image: "look-calle-negro", chip: "En la calle", focal: [56, 42] },
+      { image: "hoodie-negro-modelo-espalda", chip: "Hoodie · Negro", focal: [50, 45] },
+      { image: "pants-gris-modelo", chip: "Pants · Gris jaspe", focal: [48, 60] },
+    ],
+    colors: "Negro y gris jaspe",
+  },
+};

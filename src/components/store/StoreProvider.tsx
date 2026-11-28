@@ -15,6 +15,8 @@ import { MAX_LINE_QUANTITY, lineLabel, resolveCart, type CartLine, type CartNoti
 import { createCartStore, hydrationStore } from "@/lib/cart/store";
 import { checkPurchasable, findVariant, type BlockReason } from "@/lib/catalog/queries";
 import type { Catalog } from "@/lib/catalog/types";
+import { discountFor, type AppliedDiscount } from "@/lib/checkout/promo";
+import { promoStore } from "@/lib/checkout/promo-store";
 
 export type Panel = "cart" | "menu" | "quickview" | "sizeguide";
 
@@ -33,6 +35,8 @@ interface Toast {
   id: number;
   title: string;
   detail: string;
+  /** Variante añadida (para la miniatura del aviso). */
+  variantId?: string;
 }
 
 interface StoreContextValue {
@@ -60,6 +64,16 @@ interface StoreContextValue {
   announce: (message: string) => void;
   toast: Toast | null;
   dismissToast: () => void;
+  /** Cupón activo (solo el código; nunca el correo). */
+  promoCode: string | null;
+  /** Aplica un cupón; devuelve false si no existe. */
+  applyPromo: (raw: string) => boolean;
+  clearPromo: () => void;
+  /** Descuento calculado sobre el subtotal con precio. */
+  discount: AppliedDiscount | null;
+  /** "Necesito factura": va en el ticket de WhatsApp. No se persiste. */
+  invoiceRequested: boolean;
+  setInvoiceRequested: (value: boolean) => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -92,6 +106,10 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
 
   const cart = useMemo(() => resolveCart(lines, catalog, allowReference), [lines, catalog, allowReference]);
 
+  const promoCode = useSyncExternalStore(promoStore.subscribe, promoStore.getSnapshot, promoStore.getServerSnapshot);
+  const discount = useMemo(() => discountFor(promoCode, cart.subtotalCents), [promoCode, cart.subtotalCents]);
+  const [invoiceRequested, setInvoiceRequested] = useState(false);
+
   const announce = useCallback((message: string) => {
     setLiveMessage("");
     window.setTimeout(() => setLiveMessage(message), 40);
@@ -114,7 +132,7 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
       store.dispatch({ type: "add", variantId, quantity, max, priceCents: check.unitPriceCents, now: Date.now() });
       setBump((b) => b + 1);
       const units = cart.units + (nextQty - current);
-      setToast({ id: Date.now(), title: "Añadido al carrito", detail: label });
+      setToast({ id: Date.now(), title: "Añadido al carrito", detail: label, variantId });
       announce(`Añadido al carrito: ${label}. Tienes ${units} ${units === 1 ? "pieza" : "piezas"} en el carrito.`);
       return { ok: true, quantity: nextQty, capped: current + quantity > max };
     },
@@ -233,6 +251,20 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
 
   const dismissToast = useCallback(() => setToast(null), []);
 
+  const applyPromo = useCallback(
+    (raw: string) => {
+      const code = promoStore.apply(raw);
+      if (code) announce(`Cupón ${code} aplicado.`);
+      return Boolean(code);
+    },
+    [announce],
+  );
+
+  const clearPromo = useCallback(() => {
+    promoStore.clear();
+    announce("Quitaste el cupón.");
+  }, [announce]);
+
   const value = useMemo<StoreContextValue>(
     () => ({
       catalog,
@@ -259,6 +291,12 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
       announce,
       toast,
       dismissToast,
+      promoCode,
+      applyPromo,
+      clearPromo,
+      discount,
+      invoiceRequested,
+      setInvoiceRequested,
     }),
     [
       catalog,
@@ -285,6 +323,11 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
       announce,
       toast,
       dismissToast,
+      promoCode,
+      applyPromo,
+      clearPromo,
+      discount,
+      invoiceRequested,
     ],
   );
 

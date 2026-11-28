@@ -1,28 +1,39 @@
 .section {
-  border-top: 1px solid var(--line);
-  padding-block: clamp(48px, 7vw, 96px);
+  padding-block: clamp(48px, 7vw, 104px);
+  background: var(--white);
 }
 
-.inner {
+/* ── Con prendas: tarjeta arena con resumen, miniaturas y salida ──────────── */
+.card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
+  grid-template-columns: minmax(0, 1.15fr) auto minmax(0, 1fr);
+  align-items: center;
   gap: 28px clamp(24px, 4vw, 64px);
+  padding: clamp(22px, 4vw, 52px);
+  border-radius: var(--radius-xl);
+  background: var(--sand);
 }
 
-.text {
+.info {
   display: grid;
-  gap: 10px;
+  justify-items: start;
+  min-width: 0;
 }
 
 .title {
-  font-size: var(--text-2xl);
-  letter-spacing: -0.045em;
-  line-height: 0.92;
+  margin-top: 14px;
+  font-size: var(--text-xl);
+  letter-spacing: -0.035em;
+  line-height: 0.98;
 }
 
 .summary {
-  font-size: 1.125rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 16px;
+  font-size: 1.0625rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -30,66 +41,307 @@
   font-weight: 700;
 }
 
-.note {
-  font-size: var(--text-sm);
-  max-width: 52ch;
+.sep {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.4;
 }
 
-.side {
+.notes {
   display: grid;
-  justify-items: end;
-  gap: 18px;
+  gap: 6px;
+  margin-top: 12px;
 }
 
-.thumbs {
+.notes li {
   display: flex;
+  align-items: center;
   gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--muted);
 }
 
-.thumb {
+.notes svg {
+  flex: none;
+  color: var(--ink);
+}
+
+/* Miniaturas apiladas que se abren en abanico al pasar el puntero. */
+.stack {
+  display: flex;
+  align-items: center;
+  padding-left: 20px;
+}
+
+/* El <li> lleva el giro y el abanico (CSS); la tarjeta interior, la entrada (GSAP).
+   --thumb se reduce en móvil para que 4 miniaturas + "+N" quepan en 320 px. */
+.stackItem {
+  --r: 0deg;
   position: relative;
-  width: 64px;
-  aspect-ratio: 2 / 3;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  flex: none;
+  width: var(--thumb, 72px);
+  margin-left: -20px;
+  transform: rotate(var(--r));
+  transition: transform 0.7s var(--ease-wind);
 }
 
-.thumb picture,
-.thumb img {
+.stackCard {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 3px var(--sand),
+    0 12px 26px rgba(64, 48, 32, 0.16);
+}
+
+.stackItem:nth-child(1) {
+  --r: -6deg;
+}
+
+.stackItem:nth-child(2) {
+  --r: 3deg;
+}
+
+.stackItem:nth-child(3) {
+  --r: -2deg;
+}
+
+.stackItem:nth-child(4) {
+  --r: 5deg;
+}
+
+.stackItem:nth-child(5) {
+  --r: -3deg;
+}
+
+.stackCard picture,
+.stackCard img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+@media (hover: hover) {
+  .stack:hover .stackItem {
+    transform: translateX(calc(var(--i, 0) * 14px)) rotate(0deg);
+  }
+}
+
 .qty {
   position: absolute;
-  right: 4px;
-  bottom: 4px;
-  padding: 1px 6px;
+  right: 5px;
+  bottom: 5px;
+  padding: 2px 7px;
   border-radius: var(--radius-pill);
   background: var(--ink);
   color: var(--white);
   font-size: 11px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.more {
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.side {
+  display: grid;
+  justify-items: end;
+  gap: 20px;
+  min-width: 0;
+}
+
+.total {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  text-align: right;
+}
+
+.totalLabel {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.totalValue {
+  font-size: clamp(2rem, 1.3rem + 2.2vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalPending {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.totalHint {
+  max-width: 34ch;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
 }
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 10px;
 }
 
-@media (max-width: 767px) {
-  .inner {
-    grid-template-columns: minmax(0, 1fr);
+/* globals.css (.btn, .btn--lg) se carga después de este módulo: los ajustes del CTA
+   llevan dos clases para ganarle en especificidad. */
+.actions .cta,
+.actions .edit {
+  gap: 10px;
+}
+
+/* ── Vacía: banda con mensaje y registro ───────────────────────────────────── */
+.band {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px clamp(20px, 3vw, 36px);
+  padding: clamp(20px, 3.4vw, 40px);
+  border-radius: var(--radius-xl);
+  background: var(--sand);
+}
+
+.bandIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 10px 24px rgba(64, 48, 32, 0.1);
+}
+
+.bandText {
+  min-width: 0;
+}
+
+.bandTitle {
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.bandBody {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.bandActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stackItem {
+    transition: none;
+  }
+}
+
+/* ── Tableta ───────────────────────────────────────────────────────────────── */
+@media (max-width: 1099px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .side {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    justify-items: stretch;
+    padding-top: 22px;
+    border-top: 1px solid var(--sand-deep);
+  }
+
+  .total {
+    justify-items: start;
+    text-align: left;
+  }
+}
+
+@media (max-width: 899px) {
+  .band {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .bandActions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── Móvil ─────────────────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .stack {
+    --thumb: clamp(52px, 17vw, 72px);
+    order: -1;
+  }
+
+  .side {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .actions {
+    justify-content: stretch;
+  }
+
+  .actions > *,
+  .bandActions > * {
+    flex: 1 1 100%;
+  }
+
+  /* RollLabel recorta lo que no cabe: menos relleno para que la etiqueta entre completa. */
+  .actions .cta {
+    gap: 8px;
+    padding-inline: 20px;
+  }
+}
+
+@media (max-width: 599px) {
+  .band {
+    grid-template-columns: minmax(0, 1fr);
     justify-items: start;
   }
 
-  .actions,
-  .actions > * {
-    width: 100%;
+  .bandIcon {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+/* 320–374 px: la etiqueta del CTA entra completa. */
+@media (max-width: 374px) {
+  .card {
+    padding: 18px;
+  }
+
+  .actions .cta {
+    padding-inline: 14px;
+    font-size: 0.875rem;
   }
 }

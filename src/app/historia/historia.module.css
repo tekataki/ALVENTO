@@ -1,0 +1,338 @@
+/* ── Entrada del primer pliegue (CSS: también sin JavaScript) ─────────────────
+   `backwards`: al terminar no retiene transform. */
+.rise {
+  animation: rise 0.9s var(--ease-wind) backwards;
+}
+
+.rise[data-delay="1"] {
+  animation-delay: 0.08s;
+}
+
+.rise[data-delay="2"] {
+  animation-delay: 0.18s;
+}
+
+.rise[data-delay="3"] {
+  animation-delay: 0.3s;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}
+
+.kicker {
+  color: var(--muted-dark);
+}
+
+/* ── Apertura ─────────────────────────────────────────────────────────────── */
+.hero {
+  position: relative;
+  overflow: clip;
+  padding-bottom: clamp(48px, 8vw, 128px);
+}
+
+.heroInner {
+  position: relative;
+  display: grid;
+  gap: clamp(18px, 2.6vw, 32px);
+  padding-top: calc(var(--header-offset) + clamp(40px, 8vw, 128px));
+  padding-bottom: clamp(40px, 6vw, 88px);
+}
+
+.heroWind {
+  position: absolute;
+  top: calc(var(--header-offset) + 12px);
+  right: var(--gutter);
+  width: min(56vw, 620px);
+  height: auto;
+  color: rgba(255, 255, 255, 0.32);
+  pointer-events: none;
+}
+
+.title {
+  font-size: clamp(2.4rem, 0.9rem + 8vw, 10rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+
+.heroAside {
+  display: grid;
+  gap: clamp(28px, 4vw, 48px);
+  margin-top: clamp(8px, 2vw, 24px);
+}
+
+.intro {
+  max-width: 46ch;
+  font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.35rem);
+  line-height: 1.45;
+}
+
+.index ol {
+  display: grid;
+  border-top: 1px solid var(--line-dark);
+}
+
+.indexLink {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--line-dark);
+  font-weight: 600;
+}
+
+.indexN {
+  color: var(--muted-dark);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+/* Hover: el texto avanza con transform (sin animar el layout). */
+.indexN,
+.indexTitle,
+.indexArrow {
+  transition: transform 0.45s var(--ease-wind);
+}
+
+@media (hover: hover) {
+  .indexLink:hover .indexN,
+  .indexLink:hover .indexTitle {
+    transform: translateX(10px);
+  }
+
+  .indexLink:hover .indexArrow {
+    transform: translateX(4px);
+  }
+}
+
+@media (min-width: 900px) {
+  .heroAside {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    column-gap: clamp(24px, 5vw, 96px);
+    align-items: end;
+  }
+}
+
+/* Foto que se abre a sangre con el scroll (data-expand parte de este recorte). */
+.heroMedia {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  clip-path: inset(0 var(--gutter) round var(--radius-xl));
+  background: var(--smoke);
+}
+
+.heroMedia :global(picture),
+.heroImg {
+  width: 100%;
+  height: 100%;
+}
+
+.heroImg {
+  object-fit: cover;
+}
+
+.heroChip {
+  position: absolute;
+  bottom: 16px;
+  left: calc(var(--gutter) + 16px);
+}
+
+@media (min-width: 768px) {
+  .heroMedia {
+    aspect-ratio: 16 / 9;
+    max-height: 88svh;
+  }
+}
+
+/* ── Capítulos ────────────────────────────────────────────────────────────── */
+.chapters {
+  padding-block: clamp(80px, 11vw, 176px);
+  overflow: clip;
+}
+
+.chapter {
+  display: grid;
+  gap: clamp(20px, 3vw, 40px);
+  align-items: start;
+  scroll-margin-top: calc(var(--header-offset) + 16px);
+}
+
+.chapter + .chapter {
+  margin-top: clamp(72px, 12vw, 200px);
+}
+
+.chapterMedia {
+  min-width: 0;
+}
+
+.chapterFrame {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.chapter[data-shape="portrait"] .chapterFrame {
+  aspect-ratio: 4 / 5;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.layer :global(picture),
+.img {
+  width: 100%;
+  height: 100%;
+}
+
+.img {
+  object-fit: cover;
+}
+
+.chapterText {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.chapterN {
+  color: transparent;
+  font-size: clamp(4.5rem, 2.4rem + 8vw, 11rem);
+  font-weight: 400;
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+  -webkit-text-stroke: 1px var(--ink);
+}
+
+.chapterTitle {
+  max-width: 16ch;
+  font-size: var(--text-xl);
+  letter-spacing: -0.03em;
+}
+
+.chapterBody {
+  max-width: 44ch;
+  color: var(--muted);
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.2rem);
+}
+
+@media (min-width: 900px) {
+  .chapter {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(20px, 2.4vw, 40px);
+  }
+
+  .chapter[data-side="left"] .chapterMedia {
+    grid-column: 1 / 8;
+  }
+
+  .chapter[data-side="left"] .chapterText {
+    grid-column: 9 / 13;
+  }
+
+  .chapter[data-side="right"] .chapterMedia {
+    grid-column: 6 / 13;
+    grid-row: 1;
+  }
+
+  .chapter[data-side="right"] .chapterText {
+    grid-column: 1 / 5;
+    grid-row: 1;
+  }
+
+  .chapter[data-shape="portrait"][data-side="left"] .chapterMedia {
+    grid-column: 2 / 7;
+  }
+
+  .chapter[data-shape="portrait"][data-side="right"] .chapterMedia {
+    grid-column: 7 / 12;
+  }
+
+  .chapter[data-shape="portrait"][data-side="right"] .chapterText {
+    grid-column: 2 / 6;
+  }
+
+  /* El número y el texto se quedan mientras pasa la foto. */
+  .chapterText {
+    position: sticky;
+    top: calc(var(--header-offset) + 48px);
+    padding-top: clamp(24px, 4vw, 64px);
+  }
+}
+
+/* ── Cierre ───────────────────────────────────────────────────────────────── */
+.closing {
+  position: relative;
+  overflow: clip;
+  padding-block: clamp(88px, 12vw, 192px);
+}
+
+.closingGrid {
+  display: grid;
+  gap: clamp(40px, 6vw, 96px);
+  align-items: end;
+}
+
+.closingCopy {
+  display: grid;
+  justify-items: start;
+  gap: clamp(18px, 2.4vw, 28px);
+}
+
+.closingWind {
+  width: min(100%, 520px);
+  height: auto;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.closingTitle {
+  max-width: 14ch;
+  font-size: clamp(2.6rem, 1.2rem + 5vw, 6.5rem);
+  line-height: 0.98;
+}
+
+.join {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(24px, 3vw, 40px);
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.joinTitle {
+  font-size: var(--text-xl);
+  letter-spacing: -0.03em;
+}
+
+.joinText {
+  max-width: 36ch;
+  color: var(--muted-dark);
+}
+
+@media (min-width: 900px) {
+  .closingGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
