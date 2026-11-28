@@ -128,6 +128,25 @@ describe("solicitud y WhatsApp", () => {
     expect(message).toContain("Por cotizar: 1 pieza");
   });
 
+  it("todo por cotizar: subtotal por cotizar y el cupón viaja igual", () => {
+    const pantsOnly = [{ variantId: "prd_pants_estructura_01__negro__m", quantity: 2, seenPriceCents: null, addedAt: 1 }];
+    const o = buildOrderRequest({
+      cart: resolveCart(pantsOnly, sample, true),
+      reference: "ALV-TEST04",
+      now: new Date("2026-11-27T20:00:00Z"),
+      site: "x",
+      env: "preview",
+      catalog: "sample",
+      promoCode: "VIENTO15",
+    });
+    expect(o.discount).toBeNull();
+    expect(o.promo).toEqual({ code: "VIENTO15", percent: 15 });
+    const message = buildOrderMessage(o);
+    expect(message).toContain("Subtotal: por cotizar");
+    expect(message).toContain("Cupón VIENTO15 (−15 %): para aplicar en la cotización");
+    expect(message).not.toContain("$0");
+  });
+
   it("cupón desconocido no descuenta", () => {
     const o = buildOrderRequest({
       cart: resolveCart(lines, sample, true),

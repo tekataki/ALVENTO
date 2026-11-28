@@ -5,109 +5,302 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { useStore } from "@/components/store/StoreProvider";
-import { BagIcon, MenuIcon } from "@/components/ui/icons";
+import { RollLabel } from "@/components/ui/RollLabel";
+import { BagIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { homeConfig } from "@/config/home.config";
-import { gsap, prefersReducedMotion } from "@/lib/motion";
+import { whatsappLink } from "@/lib/checkout/whatsapp";
+import { CART_PULSE } from "@/lib/fly-to-cart";
+import { gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import styles from "./Header.module.css";
 
 const HOME_HERO_OVERLAY = homeConfig.heroVariant === "jardin";
 
-export const NAV = [
-  { href: "/tienda/", label: "Tienda" },
-  { href: "/drops/", label: "Drops" },
-  { href: "/lookbook/", label: "Lookbook" },
-] as const;
+/**
+ * Al bajar más de COLLAPSE_AT px la barra de anuncios se recoge y el encabezado sube;
+ * vuelve al regresar por encima de EXPAND_AT (histéresis: no parpadea en el umbral).
+ * El estado vive en <html data-scrolled> para que cualquier pieza fija lo siga con CSS.
+ */
+const COLLAPSE_AT = 80;
+const EXPAND_AT = 48;
 
+/** id del diálogo del menú (aria-controls de la hamburguesa). */
+export const MENU_ID = "story-menu";
+
+/** Saludo de los accesos directos a WhatsApp (barra de anuncios, encabezado y menú). */
+export const WHATSAPP_GREETING = "Hola, ALVENTO 👋 Tengo una duda.";
+
+/** Enlace de WhatsApp con saludo; null si el canal no está confirmado. */
+export function useWhatsAppHref(message: string = WHATSAPP_GREETING): string | null {
+  const { catalog } = useStore();
+  const { phone, status } = catalog.settings.whatsapp;
+  return status === "confirmed" ? whatsappLink(phone, message) : null;
+}
+
+/** "523412187008" → "341 218 7008" (número nacional de México); otro país → "+…". */
+export function displayPhone(phone: string | null): string | null {
+  if (!phone) return null;
+  const digits = phone.replace(/\D+/g, "");
+  const national =
+    digits.length === 13 && digits.startsWith("521")
+      ? digits.slice(3)
+      : digits.length === 12 && digits.startsWith("52")
+        ? digits.slice(2)
+        : null;
+  return national ? `${national.slice(0, 3)} ${national.slice(3, 6)} ${national.slice(6)}` : `+${digits}`;
+}
+
+/** Botón del carrito del encabezado: recibe el foco al cerrar paneles abiertos desde avisos o el menú. */
+export function headerCartButton(): HTMLElement | null {
+  return document.querySelector<HTMLElement>("[data-site-header] [data-cart-target]");
+}
+
+/** Hamburguesa del encabezado: recibe el foco cuando el menú se cierra sin otro destino. */
+export function menuToggleButton(): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`[data-site-header] [aria-controls="${MENU_ID}"]`);
+}
+
+/**
+ * Hamburguesa de tres trazos (decorativa). En hover los trazos se desplazan como
+ * ráfagas; se vuelve X con `aria-expanded="true"` en su botón o `[data-glyph-x]` en
+ * un ancestro (lo usa el botón de cerrar del menú).
+ */
+export function MenuGlyph() {
+  return (
+    <span className={styles.glyph} aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+}
+
+interface Badge {
+  value: number;
+  /** Número saliente mientras rueda el contador. */
+  prev: number | null;
+  up: boolean;
+  key: number;
+}
+
+/**
+ * Encabezado: hamburguesa a la izquierda, wordmark centrado, WhatsApp y carrito a la
+ * derecha. Transparente sobre la foto del hero ([data-header-overlay]) y sólido al bajar.
+ */
 export function Header() {
-  const { cart, hydrated, bump, openPanel, panel } = useStore();
+  const { cart, hydrated, openPanel, panel } = useStore();
   const pathname = usePathname();
+  const headerRef = useRef<HTMLElement>(null);
+  const bagRef = useRef<HTMLSpanElement>(null);
+  const ringRef = useRef<HTMLSpanElement>(null);
+  const liveRef = useRef(false);
   const [observed, setObserved] = useState<{ path: string; on: boolean } | null>(null);
-  const badgeRef = useRef<HTMLSpanElement>(null);
+  const [badge, setBadge] = useState<Badge>({ value: 0, prev: null, up: true, key: 0 });
   const units = hydrated ? cart.units : 0;
+  const waHref = useWhatsAppHref();
+  const menuOpen = panel === "menu";
 
-  // Sobre una foto oscura el header es transparente; al pasarla se vuelve sólido.
-  // Antes de la primera observación se usa lo que la portada declara en su config.
+  // Scroll (sistema externo: la ventana). Un solo listener con rAF decide:
+  //  · html[data-scrolled]: la barra de anuncios se recoge y el header sube (solo transform).
+  //  · overlay: transparente mientras la foto del hero respalde la franja del header.
   useEffect(() => {
+    const html = document.documentElement;
+    const header = headerRef.current;
     const target = document.querySelector<HTMLElement>("[data-header-overlay]");
-    if (!target) return;
+    let collapsed = html.hasAttribute("data-scrolled");
+    let first = true;
     let frame = 0;
+    let instant = 0;
+
     const measure = () => {
       frame = 0;
-      const rect = target.getBoundingClientRect();
-      // Transparente mientras la foto ocupe la franja del header.
-      setObserved({ path: pathname, on: rect.top < 28 && rect.bottom > 28 });
+      const y = window.scrollY;
+      const next = collapsed ? y > EXPAND_AT : y > COLLAPSE_AT;
+      if (next !== collapsed) {
+        collapsed = next;
+        // Si la página carga ya desplazada (ancla, recarga), se recoge sin animar.
+        if (first) {
+          html.setAttribute("data-chrome-instant", "");
+          instant = window.requestAnimationFrame(() => {
+            instant = window.requestAnimationFrame(() => html.removeAttribute("data-chrome-instant"));
+          });
+        }
+        if (next) html.setAttribute("data-scrolled", "");
+        else html.removeAttribute("data-scrolled");
+      }
+      first = false;
+
+      let on = false;
+      if (target && header) {
+        const band = header.getBoundingClientRect();
+        const probe = band.top + band.height / 2;
+        const rect = target.getBoundingClientRect();
+        on = rect.top <= probe && rect.bottom > probe;
+      }
+      setObserved((prev) => (prev && prev.path === pathname && prev.on === on ? prev : { path: pathname, on }));
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(measure);
     };
+
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
       window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(instant);
+      html.removeAttribute("data-chrome-instant");
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
   }, [pathname]);
-  const overlay = observed?.path === pathname ? observed.on : pathname === "/" && HOME_HERO_OVERLAY;
 
-  // Rebote corto del contador al añadir.
+  // Al desmontar el encabezado no queda el estado colgado en <html>.
+  useEffect(
+    () => () => {
+      document.documentElement.removeAttribute("data-scrolled");
+      document.documentElement.removeAttribute("data-chrome-instant");
+    },
+    [],
+  );
+
+  // Hasta la primera medición de la página vale el HTML del servidor (y, con JS, el CSS de
+  // Header.module.css: transparente si la página abre con [data-header-overlay]).
+  const measured = observed?.path === pathname;
+  const overlay = measured ? observed.on : pathname === "/" && HOME_HERO_OVERLAY;
+
+  // Contador que rueda. La primera lectura (al hidratar) no anima; si una prenda va
+  // volando al carrito (lib/fly-to-cart), el número cambia cuando aterriza.
   useEffect(() => {
-    if (!bump || !badgeRef.current || prefersReducedMotion()) return;
-    gsap.fromTo(
-      badgeRef.current,
-      { scale: 1 },
-      { keyframes: [{ scale: 1.45, duration: 0.16, ease: "power2.out" }, { scale: 1, duration: 0.42, ease: "elastic.out(1, 0.45)" }] },
-    );
-  }, [bump]);
+    if (!hydrated) return;
+    const animate = liveRef.current;
+    liveRef.current = true;
+    const apply = () =>
+      setBadge((b) =>
+        b.value === units ? b : { value: units, prev: animate ? b.value : null, up: units > b.value, key: b.key + 1 },
+      );
+    let done = false;
+    const land = () => {
+      if (done) return;
+      done = true;
+      apply();
+    };
+    const flying = animate && document.querySelector(".fly-ghost") !== null;
+    if (!flying) {
+      // Microtarea: se aplica antes del siguiente cuadro (y también en pestañas en segundo plano).
+      queueMicrotask(land);
+      return () => {
+        done = true;
+      };
+    }
+    window.addEventListener(CART_PULSE, land);
+    const timer = window.setTimeout(land, 1400);
+    return () => {
+      window.removeEventListener(CART_PULSE, land);
+      window.clearTimeout(timer);
+    };
+  }, [units, hydrated]);
 
-  const isActive = (href: string) => pathname?.startsWith(href.replace(/\/$/, ""));
+  // Rebote del icono (y un anillo que se expande) cuando algo llega al carrito.
+  const { contextSafe } = useGSAP({ scope: headerRef });
+  useEffect(() => {
+    const onPulse = contextSafe(() => {
+      const bag = bagRef.current;
+      const ring = ringRef.current;
+      if (!bag || prefersReducedMotion()) return;
+      gsap.killTweensOf(ring ? [bag, ring] : bag);
+      gsap
+        .timeline()
+        .fromTo(bag, { y: 0, scale: 1, rotation: 0 }, { y: -5, scale: 1.18, rotation: -9, duration: 0.16, ease: "power2.out" })
+        .to(bag, { y: 0, scale: 1, rotation: 0, duration: 0.8, ease: "elastic.out(1, 0.38)" });
+      if (ring) gsap.fromTo(ring, { scale: 0.55, opacity: 0.6 }, { scale: 1.85, opacity: 0, duration: 0.75, ease: "power2.out" });
+    });
+    window.addEventListener(CART_PULSE, onPulse);
+    return () => window.removeEventListener(CART_PULSE, onPulse);
+  }, [contextSafe]);
+
+  const piezas = `${units} ${units === 1 ? "pieza" : "piezas"}`;
+  const dir = badge.up ? "up" : "down";
 
   return (
-    <header className={styles.header} data-site-header data-overlay={overlay ? "" : undefined}>
+    <header
+      ref={headerRef}
+      className={styles.header}
+      data-site-header
+      data-overlay={overlay ? "" : undefined}
+      data-measured={measured ? "" : undefined}
+    >
       <div className={styles.inner}>
-        <button
-          type="button"
-          className={`icon-btn ${styles.menuBtn}`}
-          aria-label="Abrir menú"
-          aria-haspopup="dialog"
-          aria-expanded={panel === "menu"}
-          onClick={(e) => openPanel("menu", e.currentTarget)}
-        >
-          <MenuIcon />
-        </button>
+        <div className={styles.start}>
+          <button
+            type="button"
+            className={`${styles.menuBtn} roll-host`}
+            aria-label="Abrir menú"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            aria-controls={MENU_ID}
+            data-testid="menu-toggle"
+            onClick={(e) => openPanel("menu", e.currentTarget)}
+          >
+            <MenuGlyph />
+            <span className={styles.menuLabel} aria-hidden="true">
+              <RollLabel>Menú</RollLabel>
+            </span>
+          </button>
+        </div>
 
         <Link href="/" className={styles.logo} aria-label="ALVENTO, inicio">
           <Wordmark decorative className={styles.wordmark} />
         </Link>
 
-        <nav aria-label="Principal" className={styles.nav}>
-          <ul>
-            {NAV.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={styles.navLink} aria-current={isActive(item.href) ? "page" : undefined}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className={styles.end}>
+          {waHref ? (
+            <a
+              className={styles.iconLink}
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp de ALVENTO (se abre en otra pestaña)"
+              data-testid="header-whatsapp"
+            >
+              <span className={styles.lift}>
+                <WhatsAppIcon size={21} />
+              </span>
+            </a>
+          ) : null}
 
-        <button
-          type="button"
-          className={styles.cartBtn}
-          aria-haspopup="dialog"
-          aria-expanded={panel === "cart"}
-          aria-label={`Carrito, ${units} ${units === 1 ? "pieza" : "piezas"}`}
-          data-testid="header-cart"
-          onClick={(e) => openPanel("cart", e.currentTarget)}
-        >
-          <BagIcon className={styles.bagIcon} />
-          <span className={styles.cartLabel}>Carrito</span>
-          <span ref={badgeRef} className={styles.badge} data-empty={units === 0 ? "" : undefined} aria-hidden="true">
-            {units}
-          </span>
-        </button>
+          <button
+            type="button"
+            className={styles.cartBtn}
+            aria-haspopup="dialog"
+            aria-expanded={panel === "cart"}
+            aria-label={`Carrito, ${piezas}`}
+            data-testid="header-cart"
+            data-cart-target
+            onClick={(e) => openPanel("cart", e.currentTarget)}
+          >
+            <span className={styles.lift}>
+              <span ref={bagRef} className={styles.bag}>
+                <BagIcon />
+              </span>
+              <span ref={ringRef} className={styles.ring} aria-hidden="true" />
+            </span>
+            <span className={styles.badge} data-empty={badge.value === 0 ? "" : undefined} aria-hidden="true">
+              {badge.prev !== null ? (
+                <span
+                  key={`o${badge.key}`}
+                  className={styles.digit}
+                  data-out={dir}
+                  onAnimationEnd={() => setBadge((b) => (b.prev === null ? b : { ...b, prev: null }))}
+                >
+                  {badge.prev}
+                </span>
+              ) : null}
+              <span key={`i${badge.key}`} className={styles.digit} data-in={badge.prev !== null ? dir : undefined}>
+                {badge.value}
+              </span>
+            </span>
+          </button>
+        </div>
       </div>
     </header>
   );

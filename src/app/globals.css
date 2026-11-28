@@ -42,6 +42,9 @@
   --announce-h: 34px;
   --chrome-top: calc(var(--preview-h) + var(--announce-h));
   --header-offset: calc(var(--header-h) + var(--chrome-top));
+  /* Lo que se ve en vivo: al bajar, la barra de anuncios se recoge (html[data-scrolled]). */
+  --chrome-live: var(--chrome-top);
+  --header-live: calc(var(--header-h) + var(--chrome-live));
   --max: 1680px;
 
   /* Forma */
@@ -75,6 +78,11 @@
 /* Vista previa: barra superior que señala los datos de muestra. */
 html[data-preview] {
   --preview-h: 30px;
+}
+
+/* Encabezado recogido (lo marca Header al bajar): piezas fijas usan --header-live. */
+html[data-scrolled] {
+  --chrome-live: var(--preview-h);
 }
 
 /* ── Reset ─────────────────────────────────────────────────────────────────── */

@@ -1,0 +1,544 @@
+.section {
+  padding-block: clamp(80px, 11vw, 176px);
+  overflow: clip;
+}
+
+.section[data-variant="page"] {
+  padding-top: calc(var(--header-offset) + clamp(32px, 5vw, 80px));
+}
+
+/* ── Encabezado ───────────────────────────────────────────────────────────── */
+.layout {
+  display: grid;
+  gap: clamp(28px, 4vw, 64px);
+}
+
+.intro {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 14px;
+}
+
+.kicker {
+  color: var(--muted);
+}
+
+.title {
+  max-width: 10ch;
+  font-size: var(--text-2xl);
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+}
+
+.section[data-variant="page"] .title {
+  max-width: 11ch;
+  font-size: clamp(2.8rem, 1rem + 7vw, 8rem);
+  line-height: 0.88;
+}
+
+.text {
+  max-width: 34ch;
+  color: var(--muted);
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.2rem);
+}
+
+.hintDot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+  vertical-align: 0.02em;
+  animation: hintPulse 2.6s var(--ease-out) infinite;
+}
+
+@keyframes hintPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(17, 17, 17, 0.28);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px rgba(17, 17, 17, 0);
+  }
+}
+
+.all {
+  margin-top: 4px;
+}
+
+@media (min-width: 900px) {
+  .section[data-variant="page"] .intro {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    column-gap: clamp(24px, 4vw, 64px);
+  }
+
+  .section[data-variant="page"] .kicker {
+    grid-column: 1 / -1;
+  }
+
+  .section[data-variant="page"] .text {
+    justify-self: end;
+  }
+}
+
+@media (min-width: 1024px) {
+  .section[data-variant="home"] .layout {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: start;
+  }
+
+  .section[data-variant="home"] .intro {
+    position: sticky;
+    top: calc(var(--header-offset) + 32px);
+  }
+}
+
+/* ── Looks ────────────────────────────────────────────────────────────────── */
+.looks {
+  display: grid;
+  gap: clamp(14px, 2vw, 28px);
+}
+
+.looks[data-variant="home"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.looks[data-variant="home"] > .look:nth-child(2) {
+  margin-top: clamp(40px, 8vw, 128px);
+}
+
+/* Celular: los looks de la portada se deslizan de lado (sin desbordar la página). */
+@media (max-width: 767px) {
+  .looks[data-variant="home"] {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(80vw, 380px);
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-bottom: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .looks[data-variant="home"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  .looks[data-variant="home"] > .look {
+    scroll-snap-align: start;
+  }
+
+  .looks[data-variant="home"] > .look:nth-child(2) {
+    margin-top: 0;
+  }
+}
+
+.looks[data-variant="page"] {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  row-gap: clamp(44px, 6vw, 88px);
+}
+
+@media (min-width: 768px) {
+  .looks[data-variant="page"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .looks[data-variant="page"] > .look:nth-child(2n) {
+    margin-top: clamp(48px, 9vw, 160px);
+  }
+}
+
+@media (min-width: 1200px) {
+  .looks[data-variant="page"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .looks[data-variant="page"] > .look:nth-child(2n) {
+    margin-top: 0;
+  }
+
+  .looks[data-variant="page"] > .look:nth-child(3n + 2) {
+    margin-top: clamp(64px, 8vw, 140px);
+  }
+}
+
+.look {
+  min-width: 0;
+}
+
+.figure {
+  display: grid;
+  gap: 14px;
+}
+
+.frame {
+  position: relative;
+  container-type: inline-size;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-card);
+  background: var(--sand-deep);
+}
+
+.photoInner,
+.photoInner :global(picture) {
+  width: 100%;
+  height: 100%;
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.lookTitle {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lookCaption {
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+  line-height: 1.15;
+}
+
+/* Prendas del look como enlaces (también sin JavaScript). */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pills > li {
+  max-width: 100%;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 14px 8px 16px;
+  border: 1px solid rgba(17, 17, 17, 0.1);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    background-color 0.3s var(--ease-out),
+    color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out);
+}
+
+.pillName {
+  min-width: 0;
+}
+
+.pillPrice {
+  flex: none;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.pillArrow {
+  flex: none;
+  transition: transform 0.45s var(--ease-wind);
+}
+
+@media (hover: hover) {
+  .pill:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .pill:hover .pillPrice {
+    color: var(--muted-dark);
+  }
+
+  .pill:hover .pillArrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* ── Puntos ───────────────────────────────────────────────────────────────── */
+.spot {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.spot::before,
+.spot::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  opacity: 0;
+  animation: spotPulse 2.8s var(--ease-out) infinite;
+  pointer-events: none;
+}
+
+.spot::after {
+  animation-delay: 1.4s;
+}
+
+@keyframes spotPulse {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.spotCore {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  transition:
+    transform 0.45s var(--ease-wind),
+    background-color 0.25s var(--ease-out),
+    color 0.25s var(--ease-out);
+}
+
+.spotCore svg {
+  transition: transform 0.45s var(--ease-wind);
+}
+
+.spot[aria-expanded="true"] .spotCore {
+  background: var(--ink);
+  color: var(--white);
+  transform: scale(1.08);
+}
+
+.spot[aria-expanded="true"] .spotCore svg {
+  transform: rotate(45deg);
+}
+
+.spot[aria-expanded="true"]::before,
+.spot[aria-expanded="true"]::after {
+  animation: none;
+  opacity: 0;
+}
+
+.spot[data-hover] .spotCore {
+  transform: scale(1.18);
+}
+
+@media (hover: hover) {
+  .spot:hover .spotCore {
+    transform: scale(1.14);
+  }
+}
+
+/* ── Tarjeta del punto ────────────────────────────────────────────────────── */
+.card {
+  position: absolute;
+  z-index: 3;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 12px;
+  padding: 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.97);
+  color: var(--ink);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.08);
+  animation: lookCardIn 0.5s var(--ease-wind) both;
+}
+
+.card[hidden] {
+  display: none;
+}
+
+.card[data-vpos="top"] {
+  top: 10px;
+  bottom: auto;
+}
+
+@keyframes lookCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+.thumb {
+  width: 60px;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.thumb :global(picture),
+.thumbImg {
+  width: 100%;
+  height: 100%;
+}
+
+.thumbImg {
+  object-fit: cover;
+}
+
+.cardInfo {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding-right: 36px;
+}
+
+.cardName {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cardColor {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.cardPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.cardActions {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 8px;
+}
+
+.cardBtn {
+  min-height: 44px;
+  padding: 0 12px;
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+
+.cardClose {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--muted);
+  transition:
+    color var(--fast) var(--ease-out),
+    background-color var(--fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .cardClose:hover {
+    background: rgba(0, 0, 0, 0.05);
+    color: var(--ink);
+  }
+}
+
+/* Foto amplia: la tarjeta flota junto al punto. */
+@container (min-width: 600px) {
+  .card,
+  .card[data-vpos="top"] {
+    top: clamp(130px, calc(var(--y) * 1%), calc(100% - 130px));
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 270px;
+    translate: 0 -50%;
+  }
+
+  .card[data-side="right"] {
+    left: calc(var(--x) * 1% + 26px);
+  }
+
+  .card[data-side="left"] {
+    right: calc((100 - var(--x)) * 1% + 26px);
+  }
+}
+
+/* ── Cierre de la página ──────────────────────────────────────────────────── */
+.pageCta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: clamp(56px, 8vw, 128px);
+  padding-top: clamp(24px, 3vw, 40px);
+  border-top: 1px solid rgba(17, 17, 17, 0.12);
+}
+
+.pageCtaText {
+  font-size: clamp(1.8rem, 1.2rem + 2.4vw, 3.5rem);
+  line-height: 1.05;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hintDot,
+  .spot::after,
+  .card {
+    animation: none;
+  }
+
+  .spot::before {
+    animation: none;
+    opacity: 0.6;
+    transform: scale(1.4);
+  }
+}

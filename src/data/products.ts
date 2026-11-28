@@ -100,7 +100,8 @@ const pantsColors: ProductColor[] = [
     name: "Gris jaspe",
     swatch: "#9C9C9A",
     images: ["pants-gris-modelo", "look-gris-completo", "campana-jardin-v"],
-    edits: { ella: "pants-gris-modelo" },
+    // No hay foto de él en gris: la toma grupal de campaña lo representa en "Para él".
+    edits: { ella: "pants-gris-modelo", el: "campana-jardin-v" },
   },
 ];
 

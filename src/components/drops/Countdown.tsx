@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useStore } from "@/components/store/StoreProvider";
+import { RollLabel } from "@/components/ui/RollLabel";
 import { ArrowIcon } from "@/components/ui/icons";
 import type { Drop, DropStatus } from "@/lib/catalog/types";
 import { clock, noopSubscribe } from "@/lib/drops/clock";
@@ -23,12 +24,12 @@ export function Countdown({ drop: initial, tone = "light" }: { drop: Drop; tone?
   const [anchor] = useState(() => Date.now());
   const drop = useMemo(() => simulateDrop(initial, sim, anchor), [initial, sim, anchor]);
 
-  // Solo hay tic mientras exista una fecha por delante.
-  const needsClock = drop.launchAt !== null && drop.status !== "live" && drop.status !== "closed";
-  const now = useSyncExternalStore(needsClock ? clock.subscribe : noopSubscribe, clock.getSnapshot, clock.getServerSnapshot);
-
-  const phase = now === null ? null : dropPhase(drop, now);
+  // Publicado, cerrado o sin fecha no dependen del reloj: el HTML del servidor (y sin
+  // JavaScript) ya muestra ese estado. Solo hay tic mientras exista una fecha por delante.
   const target = parseLaunchInstant(drop.launchAt);
+  const clockFree = drop.status === "live" || drop.status === "closed" || target === null;
+  const now = useSyncExternalStore(clockFree ? noopSubscribe : clock.subscribe, clock.getSnapshot, clock.getServerSnapshot);
+  const phase = clockFree ? dropPhase(drop, 0) : now === null ? null : dropPhase(drop, now);
   const checkKey = `${drop.id}:${drop.launchAt ?? ""}`;
   const [check, setCheck] = useState<{ key: string; status: DropStatus | null; error: boolean } | null>(null);
 
@@ -61,7 +62,8 @@ export function Countdown({ drop: initial, tone = "light" }: { drop: Drop; tone?
         <div className={styles.state}>
           <p className={styles.stateTitle}>Disponible ahora</p>
           <Link href={dropHref(drop.slug)} className={`btn ${tone === "dark" ? "btn--light" : ""}`}>
-            Ver drop <ArrowIcon />
+            <RollLabel>Ver drop</RollLabel>
+            <ArrowIcon className="btn__arrow" />
           </Link>
         </div>
       ) : effective === "tba" || (effective === null && !drop.launchAt) ? (

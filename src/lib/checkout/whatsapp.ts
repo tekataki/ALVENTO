@@ -26,9 +26,15 @@ export function buildOrderMessage(order: OrderRequest): string {
     ];
   });
 
-  const totals = [`Subtotal: ${formatMXN(order.subtotalCents)} MXN`];
+  const allQuoted = order.quoteUnits > 0 && order.quoteUnits === order.units;
+  const totals = [allQuoted ? "Subtotal: por cotizar" : `Subtotal: ${formatMXN(order.subtotalCents)} MXN`];
   if (order.quoteUnits > 0) totals.push(`Por cotizar: ${order.quoteUnits} ${order.quoteUnits === 1 ? "pieza" : "piezas"}`);
-  if (order.discount) totals.push(`Descuento ${order.discount.code} (−${order.discount.percent} %): −${formatMXN(order.discount.amountCents)}`);
+  if (order.discount) {
+    totals.push(`Descuento ${order.discount.code} (−${order.discount.percent} %): −${formatMXN(order.discount.amountCents)}`);
+  } else if (order.promo) {
+    // Sin subtotal con precio todavía: el cupón viaja para aplicarse al cotizar.
+    totals.push(`Cupón ${order.promo.code} (−${order.promo.percent} %): para aplicar en la cotización`);
+  }
   totals.push("Envío: por calcular");
   totals.push(
     order.estimatedTotalCents !== null

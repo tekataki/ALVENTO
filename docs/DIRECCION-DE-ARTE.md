@@ -2,71 +2,81 @@
 
 ## Dirección visual
 
-Negro para abrir y cerrar; blanco para comprar; la foto manda. Una tipografía en tres registros:
+Negro para abrir y cerrar; blanco para comprar; la foto manda. La v2 suma una superficie cálida
+(arena, la luz del atardecer de la campaña) y más movimiento, sin cambiar la paleta.
 
 | Registro | Fuente (OFL, con acentos) | Uso |
 | --- | --- | --- |
-| Titulares, wordmark e interfaz | **Archivo** (variable) | Wordmark en trazos (ExtraBold, espaciado óptico por par en `scripts/build-wordmark.mjs`), títulos, tallas, botones. |
-| Línea de campaña | **Instrument Serif Italic** | «El viento marca el camino» (una sola vez, en el hero), pies de lookbook y la firma. |
-| Datos de lanzamiento | **IBM Plex Mono** | Contador, códigos de drop. |
+| Titulares, wordmark e interfaz | **Archivo** (variable) | Wordmark en trazos (ExtraBold, espaciado óptico por par en `scripts/build-wordmark.mjs`), titulares grandes en mayúsculas, tallas, botones. |
+| Línea de campaña | **Instrument Serif Italic** | «El viento» del eslogan, palabras de acento («movimiento», «gritar.») y la firma. |
+| Datos | **IBM Plex Mono** | Contador, códigos de drop, SKU y el ticket. |
 
-Color: `#050505` (apertura y cierre), `#FFFFFF` (compra), `#111111` (texto), `#5F5F5F` (secundario,
-6.4:1), `#E7E7E7` (divisiones decorativas) y `#8A8A8A` para bordes de controles (3.4:1, se reconocen
-como control). Las fotos conservan el color real de las prendas.
+Color: `#050505` (apertura, manifiesto, contacto y cierre), `#FFFFFF` (compra), `#111111` (texto),
+`#5F5F5F` (secundario, 6.4:1), `#A3A3A3` (secundario sobre negro, 8:1), arena `#F2EDE7`
+(construcción, registro, carrito del pie; `#5F5F5F` sobre arena: 5.4:1), `#E7E7E7` (divisiones) y
+`#8A8A8A` para bordes de controles. Las fotos conservan el color real de las prendas.
 
-Forma: botones en píldora de 48–56 px, tallas en rectángulos de 14 px de radio, paneles de 24 px con
-sombra suave solo donde algo se abrió. Fotos con esquinas rectas (editorial).
+Forma: tarjetas y fotos con esquinas redondeadas (`--radius-card`, 16–24 px), bloques grandes con
+`--radius-xl`, botones en píldora de 44–56 px, chips sobre foto (`.chip`). Iconos de trazo 1.6
+(`src/components/ui/icons.tsx`): bolsa, WhatsApp, ticket, cupón, sol/frío (algodón), cubo
+(poliéster), viento.
 
-## Decisiones tomadas de las referencias
+## Lo que se tomó de la tienda anterior de ALVENTO
 
-1. **COS — la campaña termina en producto.** La foto presenta el drop y «Ver colección» baja
-   directo a la retícula comprable, sin bloques intermedios.
-2. **ARKET — fichas que se escanean rápido.** Texto pequeño y jerarquía estricta bajo cada foto:
-   nombre, color (+ número de colores), precio en MXN o «Precio por confirmar», disponibilidad con
-   indicador. Filtros en píldora solo para categorías con prendas publicadas.
-3. **Acne Studios — la imagen es la entrada.** La foto del hero y las del drop son enlaces; el wordmark
-   a gran escala vuelve en el cierre negro. Nighthawks confirmó la sobriedad en móvil: carrito como
-   hoja inferior, menú a pantalla completa, controles grandes.
+Inspiración, no rediseño: el texto sobre la foto del hero («El viento / MARCA EL CAMINO.») que se
+reduce al bajar, la cinta en movimiento («ALVENTO · PRESENCIA EN MOVIMIENTO · DROP 001…»), el
+manifiesto («El viento no pide permiso.»), «Hecho con intención» con cuatro pilares, «Nada que
+gritar.», las fotos redondeadas con chips y el contacto por WhatsApp con redes.
 
-## Hero: dos composiciones comparadas
+## Recorrido de la portada
 
-| | A · Toma grupal sobre blanco | B · Jardín al atardecer (elegida) |
-| --- | --- | --- |
-| Escritorio 1440 | La foto queda contenida al centro con bordes visibles; pierde escala. | A sangre, los cuatro modelos completos, header transparente legible. |
-| Móvil 390 | Recorte a dos modelos: no hace justicia al grupo. | Recorte vertical propio (`celular.png`): los cuatro modelos de cabeza a tenis. |
-| Texto | Banda inferior | Banda inferior: ni el titular ni el CTA tapan caras o prendas. |
+Intro → hero con texto sobre la foto → cinta → prendas (filtros, para ella / para él) → manifiesto →
+construcción 80/20 → historia del drop (DROP 001 y adelanto del siguiente) → shop the look (puntos
+sobre la foto) → detalle → registro con 15 % → contacto → carrito → pie. Cada bloque responde una
+pregunta de quien compra: qué es, cómo se siente, de qué está hecho, cómo se lleva y cómo lo pido.
 
-Se puede volver a A con `NEXT_PUBLIC_HERO_VARIANT=blanco`.
+## Movimiento
 
-## Los tres movimientos protagonistas
+Todo con GSAP (`src/lib/motion.ts`: ScrollTrigger, Flip, SplitText, CustomEase; DrawSVG en el hero;
+MorphSVG y MotionPath solo en la intro) y siempre dentro de `gsap.matchMedia` con
+`prefers-reduced-motion: no-preference`. Sin JavaScript o con movimiento reducido, todo el contenido
+se ve completo.
 
-### 1. La apertura (`src/components/intro/`)
+### 1. La apertura (`src/components/intro/`), ~4.15 s
 
 | Tiempo | Qué pasa |
 | --- | --- |
-| 0.00–0.35 s | Negro y wordmark blanco centrado (trazo SVG: legible desde el primer cuadro, sin esperar fuentes). Se asienta con escala 1.035 → 1 y enfoque. |
-| 0.35–1.10 s | Ráfaga: una sola máscara SVG (`clipPath`) orgánica nace del centro y revela la capa blanca con el wordmark negro alineado (mismo trazo, mismo centro). Dos trazos finos viajan en el frente y se disipan. El radio se calcula para cubrir las cuatro esquinas, también en vertical. |
-| 0.75–1.55 s | La hoja (silueta propia, monocroma) sale del frente de la onda, sube por la izquierda, gira sobre su eje, se flexiona (MorphSVG) al cambiar de dirección y frena cerca del rincón superior antes de salir. |
-| 1.66–2.32 s | Instante de ALVENTO negro sobre blanco; la capa se retira hacia arriba y entra la campaña: la foto se asienta (1.08 → 1), el titular sube por líneas (SplitText con máscara y texto accesible intacto), aparecen el CTA y el header. |
+| 0.00–0.90 s | Negro y wordmark blanco centrado (trazo SVG, legible desde el primer cuadro); se asienta despacio (escala 1.06 → 1 y enfoque). |
+| 0.70–2.00 s | Ráfaga: una máscara SVG orgánica nace del centro y revela la capa blanca con el wordmark negro alineado; dos trazos viajan en el frente. |
+| 1.20–2.75 s | La hoja sale del frente de la onda, planea con un segundo aleteo (MorphSVG) y frena cerca del rincón. |
+| 1.95–3.05 s | **El eslogan** «El viento marca el camino.» llega letra por letra bajo el wordmark negro. |
+| 3.40–4.15 s | La capa se retira hacia arriba con wordmark y eslogan; entra la campaña. |
 
-Un único origen de coordenadas (el centro del viewport) gobierna wordmark, onda y salida de la hoja
-(`geometry.ts`). Seguridad: script de arranque en `<head>` (decide antes del primer cuadro), salto
-con botón y Escape incluso antes de hidratar, salida automática si el JS no llega (4.5 s), red de
-seguridad de 4 s, liberación al navegar, y sesión marcada (volver atrás no la repite). Con
-`prefers-reduced-motion`: solo un fundido de 0.3 s.
+Seguridad: script de arranque en `<head>`, salto con botón y Escape incluso antes de hidratar,
+guarda interna de 6.5 s, salida automática del arranque a los 7 s si el JS no toma el control,
+sesión marcada (volver atrás no la repite). Con movimiento reducido: fundido de ~1.25 s con el
+eslogan fijo.
 
-### 2. El reveal de la campaña
+### 2. Hero y viento al bajar
 
-En la intro, la foto y el titular entran con la retirada de la capa. Después, la **pausa a sangre**
-(`Pause.tsx`) abre su encuadre con el scroll en escritorio (recorte + escala, scroll nativo, distancia
-moderada) y entra una sola vez en táctil; nada con movimiento reducido. El trazo de aire reaparece
-como línea breve al presentar el próximo drop.
+El texto vive en el HTML del servidor. Tras la intro: la foto hace zoom-out, «El viento» llega con
+desenfoque y «MARCA EL CAMINO.» sube por palabras. Al bajar (scrub): el eslogan se reduce a 0.6 y se
+desvanece, la foto hace parallax y cuatro trazos de viento (DrawSVG) cruzan la pantalla.
 
-### 3. El carrito
+### 3. Comprar
 
-Panel lateral en escritorio y hoja inferior en móvil sobre `<dialog>` nativo (foco atrapado, Escape,
-retorno de foco, scroll contenido, safe areas), con apertura/cierre GSAP; la lista se recompone con
-Flip al cambiar cantidades o eliminar; el contador del header rebota al añadir y un aviso accesible
-confirma la acción. La vista rápida viaja desde la miniatura (FLIP con un clon dentro del diálogo).
+- **Botones**: barrido de viento en hover (relleno con borde curvo que sube y se aplana), texto que
+  rueda (`RollLabel`), flecha que avanza y CTAs magnéticos (`data-magnetic`, `MagneticLayer`).
+- **Tarjetas**: segunda foto con zoom suave, tallas rápidas en hover (escritorio) y «+» en táctil.
+- **Agregar**: la foto vuela en arco hasta la bolsa (`src/lib/fly-to-cart.ts`), la bolsa rebota y el
+  contador rueda.
+- **Carrito**: entrada en cascada, líneas que colapsan al quitar, números que ruedan, ticket que se
+  «imprime» y botón «Enviar pedido por WhatsApp» con ráfaga.
 
-Microinteracciones de 150–250 ms (selección de talla, hover, foco) se resuelven en CSS.
+### 4. Historia
+
+Manifiesto que se ilumina palabra por palabra con el scroll, contadores 0 → 80/20 con anillos que se
+llenan, fotos con parallax y aperturas con clip-path, cinta con velocidad que reacciona al scroll y
+wordmark gigante que emerge en el pie.
+
+Microinteracciones de 150–250 ms (selección de talla, foco) se resuelven en CSS.

@@ -1,0 +1,143 @@
+.tile {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-card);
+  background: var(--black);
+  color: var(--white);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tile:focus-visible {
+  border-radius: var(--radius-card);
+  outline-offset: 4px;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: block;
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease-out);
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(5, 5, 5, 0) 28%, rgba(5, 5, 5, 0.74) 100%),
+    linear-gradient(90deg, rgba(5, 5, 5, 0.28) 0%, rgba(5, 5, 5, 0) 60%);
+}
+
+.body {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: clamp(20px, 3vw, 40px);
+}
+
+.eyebrow {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.title {
+  max-width: 12ch;
+  font-size: clamp(2rem, 1.2rem + 3vw, 3.75rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.text {
+  max-width: 38ch;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+/* Botón visual (el enlace es toda la tarjeta): mismo barrido de viento que .btn--light. */
+.cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.42s var(--ease-wind);
+}
+
+.cta::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--black);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  transform: translateY(102%);
+  transition:
+    transform 0.6s var(--ease-wind),
+    border-radius 0.6s var(--ease-wind);
+}
+
+.arrow {
+  flex: none;
+  transition: transform 0.45s var(--ease-wind);
+}
+
+@media (hover: hover) {
+  .tile:hover .cta {
+    color: var(--white);
+  }
+
+  .tile:hover .cta::before {
+    transform: translateY(0);
+    border-radius: 0;
+  }
+
+  .tile:hover .arrow {
+    transform: translateX(4px);
+  }
+
+  .tile:hover .img {
+    transform: scale(1.04);
+  }
+}
+
+.tile:active .cta {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .img,
+  .cta,
+  .cta::before,
+  .arrow {
+    transition-duration: 0.01ms !important;
+  }
+
+  .tile:hover .img {
+    transform: none;
+  }
+}

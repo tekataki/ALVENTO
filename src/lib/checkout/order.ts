@@ -7,7 +7,7 @@
  */
 import type { ResolvedCart } from "@/lib/cart/cart";
 import type { CatalogSourceName } from "@/lib/catalog/types";
-import { discountFor, type AppliedDiscount } from "./promo";
+import { discountFor, findPromo, type AppliedDiscount } from "./promo";
 
 export const ORDER_SCHEMA = "alvento.order-request/v2" as const;
 
@@ -42,6 +42,8 @@ export interface OrderRequest {
   /** Suma de las líneas con precio. */
   subtotalCents: number;
   discount: AppliedDiscount | null;
+  /** Cupón presentado (aunque aún no haya subtotal sobre el cual descontar). */
+  promo: { code: string; percent: number } | null;
   shipping: { status: "pending" | "quoted"; amountCents: number | null };
   /** Subtotal − descuento. `null` si hay prendas por cotizar. El envío se suma después. */
   estimatedTotalCents: number | null;
@@ -82,6 +84,7 @@ export function buildOrderRequest(input: {
   const subtotalCents = lines.reduce((n, l) => n + (l.lineTotalCents ?? 0), 0);
   const quoteUnits = lines.filter((l) => l.unitPriceCents === null).reduce((n, l) => n + l.quantity, 0);
   const discount = discountFor(input.promoCode ?? null, subtotalCents);
+  const promo = findPromo(input.promoCode ?? null);
   return {
     schema: ORDER_SCHEMA,
     reference: input.reference,
@@ -94,6 +97,7 @@ export function buildOrderRequest(input: {
     quoteUnits,
     subtotalCents,
     discount,
+    promo: promo ? { code: promo.code, percent: promo.percent } : null,
     shipping: { status: "pending", amountCents: null },
     estimatedTotalCents: quoteUnits > 0 ? null : subtotalCents - (discount?.amountCents ?? 0),
     invoiceRequested: Boolean(input.invoiceRequested),

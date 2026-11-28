@@ -1,26 +1,40 @@
+.page {
+  padding-bottom: var(--section);
+}
+
+/* Móvil primero: ruta, galería a sangre y compra debajo. */
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "crumbs crumbs"
-    "gallery info";
-  gap: 0 clamp(28px, 4vw, 72px);
+    "crumbs"
+    "gallery"
+    "info";
   max-width: var(--max);
   margin-inline: auto;
-  padding: calc(var(--header-offset) + 18px) var(--gutter) var(--section);
+  padding: calc(var(--header-offset) + 8px) 0 0;
 }
 
 .crumbs {
   grid-area: crumbs;
-  margin-bottom: 18px;
+  min-width: 0;
+  padding-inline: var(--gutter);
+  margin-bottom: 6px;
 }
 
 .crumbs ol {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
+  align-items: center;
+  gap: 0 10px;
   font-size: var(--text-sm);
   color: var(--muted);
+}
+
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
 }
 
 .crumbs li + li::before {
@@ -32,20 +46,23 @@
 .crumbs a {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-width: 44px;
+  min-height: 44px;
 }
 
-.crumbs a:hover {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+@media (hover: hover) {
+  .crumbs a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 .crumbs [aria-current] {
-  color: var(--ink);
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 44px;
+  color: var(--ink);
 }
 
 .gallery {
@@ -56,95 +73,237 @@
 .info {
   grid-area: info;
   min-width: 0;
+  padding: 30px var(--gutter) 0;
 }
 
 .sticky {
-  position: sticky;
-  top: calc(var(--header-offset) + 24px);
   display: grid;
   gap: 32px;
-  padding-top: 8px;
 }
 
-.details {
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas:
+      "crumbs crumbs"
+      "gallery info";
+    column-gap: clamp(32px, 4.5vw, 88px);
+    padding: calc(var(--header-offset) + 16px) var(--gutter) 0;
+  }
+
+  .crumbs {
+    padding-inline: 0;
+    margin-bottom: 14px;
+  }
+
+  .info {
+    padding: 0;
+  }
+
+  .sticky {
+    position: sticky;
+    top: calc(var(--header-offset) + 24px);
+    padding-top: 4px;
+  }
+}
+
+/* ── Acordeones (details nativo; altura animada donde el navegador lo permite) ── */
+.accordions {
   border-top: 1px solid var(--line);
 }
 
-.details details {
+.acc {
   border-bottom: 1px solid var(--line);
+  interpolate-size: allow-keywords;
 }
 
-.details summary {
-  display: flex;
+.acc::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  opacity: 0;
+  transition:
+    block-size 0.5s var(--ease-wind),
+    opacity 0.35s var(--ease-out),
+    content-visibility 0.5s allow-discrete;
+}
+
+.acc[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  min-height: 56px;
+  gap: 14px;
+  min-height: 64px;
   font-weight: 600;
   cursor: pointer;
   list-style: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.details summary::-webkit-details-marker {
+.summary::-webkit-details-marker {
   display: none;
 }
 
-.details summary::after {
-  content: "+";
-  font-size: 1.25rem;
-  font-weight: 400;
-  transition: transform var(--base) var(--ease-out);
+.accIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--surface);
+  transition:
+    background-color var(--base) var(--ease-out),
+    color var(--base) var(--ease-out);
 }
 
-.details details[open] summary::after {
-  transform: rotate(45deg);
+.acc[open] .accIcon {
+  background: var(--ink);
+  color: var(--white);
 }
 
-.details details > :not(summary) {
-  margin-bottom: 14px;
+@media (hover: hover) {
+  .summary:hover .accIcon {
+    background: var(--ink);
+    color: var(--white);
+  }
+}
+
+.chev {
+  transition: transform 0.45s var(--ease-wind);
+}
+
+.acc[open] .chev {
+  transform: rotate(180deg);
+}
+
+.accBody {
+  display: grid;
+  gap: 12px;
+  padding: 0 0 22px 52px;
   color: #333;
   font-size: 0.9375rem;
 }
 
-.details ul {
+.list {
   display: grid;
-  gap: 6px;
+  gap: 7px;
 }
 
-.details li {
-  padding-left: 16px;
+.list li {
   position: relative;
+  padding-left: 16px;
 }
 
-.details li::before {
+.list li::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.7em;
-  width: 6px;
+  top: 0.72em;
+  width: 7px;
   height: 1px;
   background: currentColor;
 }
 
-@media (max-width: 899px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "crumbs"
-      "gallery"
-      "info";
-    padding-inline: 0;
+.note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--sand);
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+
+/* ── Completa el look ─────────────────────────────────────────────────────── */
+.related {
+  max-width: var(--max);
+  margin: clamp(64px, 9vw, 140px) auto 0;
+  padding-inline: var(--gutter);
+}
+
+.relatedHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: clamp(20px, 3vw, 36px);
+}
+
+.relatedHeading {
+  display: grid;
+  gap: 12px;
+}
+
+.relatedTitle {
+  font-size: clamp(2rem, 1.2rem + 3.4vw, 4.25rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+/* Móvil: fila deslizable; escritorio: retícula de 4. */
+.relatedRow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 64%;
+  gap: 12px;
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 4px var(--gutter) 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.relatedRow::-webkit-scrollbar {
+  display: none;
+}
+
+.relatedItem,
+.relatedTile {
+  display: grid;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.relatedTile {
+  min-height: 0;
+}
+
+@media (min-width: 600px) {
+  .relatedRow {
+    grid-auto-columns: 40%;
+  }
+}
+
+@media (min-width: 900px) {
+  .relatedRow {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(32px, 3vw, 48px) var(--gap);
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
   }
 
-  .crumbs {
-    padding-inline: var(--gutter);
-    margin-bottom: 10px;
+  .relatedTile {
+    grid-column: span var(--span, 1);
   }
+}
 
-  .info {
-    padding: 28px var(--gutter) 0;
-  }
-
-  .sticky {
-    position: static;
+@media (prefers-reduced-motion: reduce) {
+  .acc::details-content,
+  .chev,
+  .accIcon {
+    transition-duration: 0.01ms;
   }
 }

@@ -8,6 +8,8 @@
  * Uso (después de un addToCart exitoso):
  *   flyToCart(imagenOContenedor);
  *
+ * Dentro de un <dialog> modal la miniatura vive en el propio diálogo (la capa superior
+ * taparía cualquier cosa agregada a <body>); se detecta solo o se pasa `host`.
  * Si se agrega sin foto (p. ej. desde el carrito), llama pulseCart().
  */
 import { gsap, prefersReducedMotion } from "./motion";
@@ -20,7 +22,7 @@ export function pulseCart(): void {
 }
 
 function visibleCartTarget(): HTMLElement | null {
-  const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-cart-target]"));
+  const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-cart-target], [data-testid='header-cart']"));
   return (
     targets.find((el) => {
       const r = el.getBoundingClientRect();
@@ -29,7 +31,15 @@ function visibleCartTarget(): HTMLElement | null {
   );
 }
 
-export function flyToCart(source: Element | null | undefined): Promise<void> {
+/** Diálogo modal abierto que contiene la foto de origen (o el último abierto). */
+function modalHost(source: Element): HTMLElement | null {
+  const inside = source.closest("dialog[open]");
+  if (inside instanceof HTMLElement) return inside;
+  const open = Array.from(document.querySelectorAll<HTMLDialogElement>("dialog[open]"));
+  return open.at(-1) ?? null;
+}
+
+export function flyToCart(source: Element | null | undefined, options?: { host?: HTMLElement | null }): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   const target = visibleCartTarget();
   if (!source || !target || prefersReducedMotion()) {
@@ -52,7 +62,8 @@ export function flyToCart(source: Element | null | undefined): Promise<void> {
   ghost.style.width = `${size}px`;
   ghost.style.height = `${size * 1.25}px`;
   if (img && (img.currentSrc || img.src)) ghost.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
-  document.body.appendChild(ghost);
+  const host = options?.host ?? modalHost(source) ?? document.body;
+  host.appendChild(ghost);
 
   const startX = from.left + from.width / 2 - size / 2;
   const startY = from.top + from.height / 2 - (size * 1.25) / 2;
@@ -60,19 +71,26 @@ export function flyToCart(source: Element | null | undefined): Promise<void> {
   const endY = to.top + to.height / 2 - (size * 1.25) / 2;
 
   return new Promise((resolve) => {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      ghost.remove();
+      pulseCart();
+      resolve();
+    };
     // x y y con curvas distintas dibujan un arco (la ráfaga lleva la prenda).
-    const tl = gsap.timeline({
-      onComplete: () => {
-        ghost.remove();
-        pulseCart();
-        resolve();
-      },
-    });
+    const tl = gsap.timeline({ onComplete: finish });
     tl.set(ghost, { x: startX, y: startY, scale: 0.9, opacity: 0 })
       .to(ghost, { opacity: 1, scale: 1, duration: 0.16, ease: "power2.out" })
       .to(ghost, { x: endX, duration: 0.78, ease: "power2.inOut" }, 0.1)
       .to(ghost, { y: endY, duration: 0.78, ease: "back.in(1.6)" }, 0.1)
       .to(ghost, { scale: 0.16, borderRadius: "50%", rotation: 12, duration: 0.78, ease: "power3.in" }, 0.1)
       .to(ghost, { opacity: 0, duration: 0.14, ease: "none" }, 0.76);
+    // Red de seguridad: sin cuadros (pestaña oculta) el pulso llega igual.
+    window.setTimeout(() => {
+      tl.kill();
+      finish();
+    }, 1400);
   });
 }

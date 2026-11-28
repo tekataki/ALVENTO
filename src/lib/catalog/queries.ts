@@ -5,7 +5,7 @@ import { SIZE_ORDER, type Catalog, type Drop, type Product, type ProductColor, t
 
 export type Availability = "available" | "low" | "sold_out" | "unknown" | "unavailable";
 
-/** Umbral de "Últimas piezas". */
+/** Umbral de "Pocas piezas". */
 export const LOW_STOCK = 2;
 /** Tope por línea cuando no hay existencias confirmadas (la tienda confirma después). */
 export const UNCONFIRMED_STOCK_MAX = 5;
@@ -20,7 +20,7 @@ export function availabilityOf(variant: Pick<Variant, "status" | "stock">): Avai
 
 export const availabilityLabel: Record<Availability, string> = {
   available: "Disponible",
-  low: "Últimas piezas",
+  low: "Pocas piezas",
   sold_out: "Agotado",
   unknown: "Disponibilidad por confirmar",
   unavailable: "No disponible",

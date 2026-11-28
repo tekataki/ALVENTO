@@ -1,20 +1,33 @@
+/* Tarjeta producto × color. Móvil primero; el hover vive en (hover: hover) and (pointer: fine). */
+
 .card {
+  position: relative;
   display: grid;
-  gap: 14px;
+  align-content: start;
+  gap: 12px;
   min-width: 0;
+  container-type: inline-size;
 }
 
+/* ── Foto ─────────────────────────────────────────────────────────────────── */
 .media {
   position: relative;
+  z-index: 1;
   aspect-ratio: 2 / 3;
   overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-card);
   background: var(--surface);
+  transition:
+    box-shadow 0.6s var(--ease-out),
+    transform 0.6s var(--ease-out);
 }
 
 .imageLink {
   position: absolute;
   inset: 0;
   display: block;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .track {
@@ -25,44 +38,19 @@
 .frame {
   position: absolute;
   inset: 0;
+  display: block;
 }
 
 .img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition:
-    transform 900ms var(--ease-out),
-    opacity 380ms var(--ease-out);
+  transition: transform 0.9s var(--ease-out);
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
-/* Puntero fino: la segunda foto aparece en hover. */
-@media (hover: hover) and (pointer: fine) {
-  .frame:nth-child(n + 3) {
-    display: none;
-  }
-
-  /* Se oculta el marco completo (su fondo de color también tapaba la primera foto). */
-  .frame:nth-child(2) {
-    opacity: 0;
-    transition: opacity 380ms var(--ease-out);
-  }
-
-  .card:hover .frame:nth-child(2),
-  .card:focus-within .frame:nth-child(2) {
-    opacity: 1;
-  }
-
-  .card:hover .img {
-    transform: scale(1.025);
-  }
-
-  .dots {
-    display: none !important;
-  }
-}
-
-/* Táctil: galería deslizable con scroll-snap. */
+/* Táctil: galería deslizable con scroll-snap (hasta 3 fotos). */
 @media (hover: none), (pointer: coarse) {
   .track {
     display: flex;
@@ -82,13 +70,54 @@
     height: 100%;
     scroll-snap-align: start;
   }
+
+  /* Dentro de una fila que ya se desliza de lado: solo la portada, el gesto mueve la fila. */
+  .card[data-swipe="off"] .track {
+    overflow: hidden;
+  }
+
+  .card[data-swipe="off"] .frame:nth-child(n + 2),
+  .card[data-swipe="off"] .dots {
+    display: none;
+  }
+}
+
+/* Puntero fino: segunda foto con fundido y zoom suave al pasar. */
+@media (hover: hover) and (pointer: fine) {
+  .frame:nth-child(n + 3) {
+    display: none;
+  }
+
+  .frame:nth-child(2) {
+    opacity: 0;
+    transition: opacity 0.55s var(--ease-out);
+  }
+
+  .card:hover .frame:nth-child(2),
+  .card:focus-within .frame:nth-child(2) {
+    opacity: 1;
+  }
+
+  .card:hover .img {
+    transform: scale(1.04);
+  }
+
+  .card:hover .media {
+    transform: translateY(-3px);
+    box-shadow: 0 26px 46px -22px rgba(5, 5, 5, 0.42);
+  }
+
+  .dots {
+    display: none !important;
+  }
 }
 
 .dots {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 12px;
+  bottom: 16px;
+  z-index: 2;
   display: flex;
   justify-content: center;
   gap: 5px;
@@ -98,131 +127,399 @@
 .dots span {
   width: 5px;
   height: 5px;
-  border-radius: 50%;
-  background: rgba(17, 17, 17, 0.28);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 0 0.5px rgba(5, 5, 5, 0.18);
   transition:
-    background-color var(--fast),
-    width var(--base) var(--ease-out);
+    width var(--base) var(--ease-out),
+    background-color var(--fast);
 }
 
 .dots span[data-active] {
   width: 14px;
-  border-radius: 4px;
-  background: var(--ink);
+  background: var(--white);
 }
 
-.badge {
+/* Tarjeta angosta (2 columnas a 320–340 px): centrados chocaban con el botón "+". */
+@container (max-width: 150px) {
+  .dots {
+    justify-content: flex-start;
+    padding-left: 14px;
+  }
+}
+
+/* ── Chips sobre la foto ──────────────────────────────────────────────────── */
+.chips {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  background: rgba(255, 255, 255, 0.92);
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  pointer-events: none;
 }
 
-:global(.tag--solid).badge {
-  background: var(--ink);
+.chip {
+  min-height: 22px;
+  padding: 0 9px;
+  font-size: 10px;
 }
 
+.chip[data-state="low"]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: chip-pulse 1.8s var(--ease-out) infinite;
+}
+
+.chip[data-state="sold_out"],
+.chip[data-state="unavailable"] {
+  color: var(--muted);
+}
+
+@keyframes chip-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(17, 17, 17, 0.45);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px rgba(17, 17, 17, 0);
+  }
+}
+
+@container (min-width: 260px) {
+  .chips {
+    top: 14px;
+    left: 14px;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    min-height: 26px;
+    padding: 0 11px;
+    font-size: 11px;
+  }
+}
+
+/* ── Vista rápida ("+" en táctil, ojo en escritorio) ──────────────────────── */
 .quick {
   position: absolute;
   right: 10px;
   bottom: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
   height: 44px;
-  min-width: 44px;
-  padding: 0 13px;
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.94);
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 20px -6px rgba(5, 5, 5, 0.28);
+  -webkit-tap-highlight-color: transparent;
   transition:
+    transform 0.45s var(--ease-wind),
     background-color var(--fast) var(--ease-out),
-    transform var(--fast) var(--ease-out);
-}
-
-.quick:hover {
-  background: var(--white);
+    color var(--fast) var(--ease-out);
 }
 
 .quick:active {
-  transform: scale(0.96);
+  transform: scale(0.92);
 }
 
-.quickLabel {
-  max-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  opacity: 0;
-  transition:
-    max-width var(--base) var(--ease-out),
-    opacity var(--fast) var(--ease-out);
+.iconFine {
+  display: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .card:hover .quickLabel,
-  .quick:focus-visible .quickLabel {
-    max-width: 120px;
+  .iconTouch {
+    display: none;
+  }
+
+  .iconFine {
+    display: block;
+  }
+
+  .quick {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .quick:hover {
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  /* Etiqueta flotante en hover/foco. */
+  .quick::after {
+    content: attr(data-tip);
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    padding: 6px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(4px);
+    pointer-events: none;
+    transition:
+      opacity var(--fast) var(--ease-out),
+      transform var(--base) var(--ease-out);
+  }
+
+  .quick:hover::after,
+  .quick:focus-visible::after {
     opacity: 1;
+    transform: none;
+  }
+
+  /* Con la barra de tallas visible, el botón sube para dejarle espacio. */
+  .card:hover .quick[data-lift],
+  .card:has(.quickAdd:focus-within) .quick[data-lift],
+  .card:has(.quickAdd[data-flash]) .quick[data-lift] {
+    transform: translateY(-56px);
   }
 }
 
+/* ── Agregar rápido por talla (solo puntero fino) ─────────────────────────── */
+.quickAdd {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quickAdd {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 46px;
+    padding: 5px 5px 5px 16px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 10px 26px -10px rgba(5, 5, 5, 0.3);
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition:
+      opacity 0.3s var(--ease-out),
+      transform 0.5s var(--ease-wind);
+  }
+
+  .card:hover .quickAdd,
+  .quickAdd:focus-within,
+  .quickAdd[data-flash] {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+.quickAddLabel {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  animation: label-in 0.35s var(--ease-out);
+}
+
+.quickAdd[data-flash="limit"] .quickAddLabel,
+.quickAdd[data-flash="blocked"] .quickAddLabel {
+  color: var(--muted);
+}
+
+@keyframes label-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+.sizes {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+
+.sizePill {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition:
+    background-color var(--fast) var(--ease-out),
+    color var(--fast) var(--ease-out),
+    transform var(--fast) var(--ease-out);
+}
+
+.sizePill:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.sizePill:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.sizePill:disabled {
+  color: #9a9a9a;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  cursor: not-allowed;
+}
+
+.sizePill[data-flash="added"] {
+  background: var(--ink);
+  color: var(--white);
+  animation: pill-pop 0.45s var(--ease-wind);
+}
+
+@keyframes pill-pop {
+  40% {
+    transform: scale(1.14);
+  }
+}
+
+@container (max-width: 289px) {
+  .quickAddLabel {
+    display: none;
+  }
+
+  .quickAdd {
+    justify-content: center;
+    padding-left: 5px;
+  }
+}
+
+/* ── Texto ────────────────────────────────────────────────────────────────── */
 .meta {
   display: grid;
   gap: 3px;
-  font-size: var(--text-sm);
+  padding-inline: 2px;
 }
 
 .name {
   font-size: 0.9375rem;
   font-weight: 600;
-  letter-spacing: -0.005em;
-  line-height: 1.3;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
 }
 
+/* Toda la tarjeta lleva a la ficha (la foto y los botones quedan por encima). */
 .nameLink::after {
   content: "";
   position: absolute;
   inset: 0;
 }
 
-.card {
-  position: relative;
+@media (hover: hover) {
+  .nameLink:hover,
+  .card:hover .nameLink {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
 }
 
-.nameLink:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.colorRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .color {
-  color: var(--ink);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.swatches {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  padding-right: 2px;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.swatch[data-active] {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.18),
+    0 0 0 2px var(--white),
+    0 0 0 3px var(--ink);
 }
 
 .price {
-  margin-top: 4px;
+  margin-top: 3px;
+  font-size: 0.9375rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .price [data-price="pending"] {
+  color: var(--muted);
   font-weight: 500;
-  color: var(--muted);
 }
 
-.status {
-  color: var(--muted);
-  font-size: 13px;
+@container (min-width: 300px) {
+  .name {
+    font-size: 1rem;
+  }
 }
 
-/* El botón de vista rápida queda por encima del enlace extendido del nombre. */
-.quick,
-.track {
-  z-index: 1;
-}
+@media (prefers-reduced-motion: reduce) {
+  .media,
+  .img,
+  .quick,
+  .quickAdd,
+  .frame {
+    transition-duration: 0.01ms !important;
+  }
 
-.media {
-  z-index: 1;
+  .card:hover .img {
+    transform: none;
+  }
+
+  .card:hover .media {
+    transform: none;
+  }
+
+  .chip[data-state="low"]::before,
+  .sizePill[data-flash="added"],
+  .quickAddLabel {
+    animation: none;
+  }
 }

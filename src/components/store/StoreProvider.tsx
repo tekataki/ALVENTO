@@ -35,6 +35,8 @@ interface Toast {
   id: number;
   title: string;
   detail: string;
+  /** Variante añadida (para la miniatura del aviso). */
+  variantId?: string;
 }
 
 interface StoreContextValue {
@@ -130,7 +132,7 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
       store.dispatch({ type: "add", variantId, quantity, max, priceCents: check.unitPriceCents, now: Date.now() });
       setBump((b) => b + 1);
       const units = cart.units + (nextQty - current);
-      setToast({ id: Date.now(), title: "Añadido al carrito", detail: label });
+      setToast({ id: Date.now(), title: "Añadido al carrito", detail: label, variantId });
       announce(`Añadido al carrito: ${label}. Tienes ${units} ${units === 1 ? "pieza" : "piezas"} en el carrito.`);
       return { ok: true, quantity: nextQty, capped: current + quantity > max };
     },

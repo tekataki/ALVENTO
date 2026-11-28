@@ -5,6 +5,9 @@
 
 /* ── Intro: estado controlado por <html data-intro> desde el script de arranque ── */
 .intro {
+  /* Ancho del wordmark: también ubica el eslogan sin mover el centro del logo. */
+  --mark-w: min(56vw, 980px);
+  --slogan-gap: clamp(20px, 2.6vw, 40px);
   display: none;
   position: fixed;
   inset: 0;
@@ -12,8 +15,17 @@
   overflow: hidden;
   background: var(--black);
   contain: layout paint;
+  /* iOS no siempre respeta overflow: hidden en <html>: el gesto sobre la capa no desplaza
+     la portada de abajo (el toque en "Saltar intro" sigue funcionando). */
+  touch-action: none;
   -webkit-user-select: none;
   user-select: none;
+}
+
+@media (max-width: 767px) {
+  .intro {
+    --mark-w: 78vw;
+  }
 }
 
 html[data-intro="play"] .intro,
@@ -26,6 +38,7 @@ html[data-intro="reduced"] {
   overflow: hidden;
 }
 
+/* El encabezado espera a la revelación (la intro pone data-intro-header al retirarse). */
 html[data-intro="play"]:not([data-intro-header]) [data-site-header],
 html[data-intro="reduced"] [data-site-header] {
   opacity: 0;
@@ -43,7 +56,7 @@ html[data-intro="reduced"] [data-site-header] {
   color: var(--white);
 }
 
-/* La capa que entra lleva juntos su fondo y su logo; una sola máscara la revela. */
+/* La capa que entra lleva juntos su fondo, su logo y el eslogan; una sola máscara la revela. */
 .intro__layer--light {
   background: var(--white);
   color: var(--black);
@@ -51,22 +64,97 @@ html[data-intro="reduced"] [data-site-header] {
 }
 
 .intro__mark {
-  width: min(56vw, 980px);
+  width: var(--mark-w);
   height: auto;
   overflow: visible;
   will-change: transform;
 }
 
-@media (max-width: 767px) {
-  .intro__mark {
-    width: 78vw;
+/* Asentamiento del wordmark (escala y enfoque) en CSS: corre desde el primer cuadro aunque
+   el JavaScript tarde o no llegue, así el nombre nunca se queda desenfocado esperando.
+   Es el único asentamiento: Intro.tsx no lo repite (al hidratar tarde se vería un salto). */
+html[data-intro="play"] [data-intro-mark="dark"] {
+  animation: intro-settle 0.9s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+
+@keyframes intro-settle {
+  from {
+    transform: scale(1.06);
+    filter: blur(2px);
   }
 }
 
-/* Estado inicial del asentamiento (escala y enfoque), visible desde el primer cuadro. */
-html[data-intro="play"] [data-intro-mark="dark"] {
-  transform: scale(1.035);
-  filter: blur(1.2px);
+/* ── Eslogan bajo el wordmark ─────────────────────────────────────────────────
+   Fuera del flujo: el wordmark sigue centrado en el viewport (mismo origen que la
+   onda) y el eslogan cuelga debajo. Alto del wordmark = ancho / 7.149. */
+.intro__slogan {
+  position: absolute;
+  top: calc(50% + var(--mark-w) / 14.3 + var(--slogan-gap));
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em clamp(12px, 1.4vw, 20px);
+  margin: 0;
+  padding-inline: 16px;
+  line-height: 1;
+  text-align: center;
+  will-change: transform, opacity;
+}
+
+.intro__slogan-lead {
+  font-family: var(--font-serif);
+  font-size: clamp(1.55rem, 1rem + 2.1vw, 3rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  /* Aire para la itálica: la última letra no se recorta al animarse. */
+  padding-right: 0.06em;
+}
+
+.intro__slogan-rule {
+  flex: none;
+  width: clamp(22px, 3vw, 44px);
+  height: 1px;
+  background: currentColor;
+  transform-origin: 0 50%;
+}
+
+.intro__slogan-rest {
+  margin-right: -0.22em; /* compensa el espaciado tras la última letra */
+  font-family: var(--font-sans);
+  font-size: clamp(0.78rem, 0.64rem + 0.5vw, 1.15rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Pantallas muy angostas (320 px): el eslogan se apila en vez de partirse a la mitad. */
+@media (max-width: 359px) {
+  .intro__slogan {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .intro__slogan-rule {
+    display: none;
+  }
+}
+
+/* Con intro animada el eslogan espera su turno (lo muestra la línea de tiempo). */
+html[data-intro="play"] [data-intro-slogan] {
+  opacity: 0;
+}
+
+/* La versión fija solo existe para movimiento reducido. */
+.intro__slogan--still {
+  display: none;
+}
+
+html[data-intro="reduced"] .intro__slogan--still {
+  display: flex;
 }
 
 .intro__clip {
@@ -107,14 +195,15 @@ html[data-intro="play"] [data-intro-mark="dark"] {
   box-shadow: none;
 }
 
-/* Movimiento reducido: solo un fundido breve (también sin JavaScript). */
+/* Movimiento reducido: wordmark y eslogan fijos, luego un fundido breve (también sin JavaScript).
+   La intro (Intro.tsx) espera a que termine esta animación para liberar la portada. */
 html[data-intro="reduced"] .intro__layer--light,
 html[data-intro="reduced"] .intro__fx {
   display: none;
 }
 
 html[data-intro="reduced"] .intro {
-  animation: intro-fade 0.3s ease-out 0.45s forwards;
+  animation: intro-fade 0.35s ease-out 0.9s forwards;
 }
 
 @keyframes intro-fade {

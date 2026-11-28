@@ -9,9 +9,10 @@
   min-height: 0;
 }
 
+/* La galería flota dentro del panel con su propio radio. */
 .media {
   min-height: 0;
-  background: var(--surface);
+  padding: 12px 0 12px 12px;
 }
 
 .side {
@@ -24,26 +25,83 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 14px 0 32px;
+  gap: 12px;
+  padding: 16px 16px 0 32px;
+}
+
+.kicker {
+  color: var(--muted);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  transition:
+    background-color var(--fast) var(--ease-out),
+    color var(--fast) var(--ease-out),
+    transform var(--base) var(--ease-wind);
+}
+
+.close:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+@media (hover: hover) {
+  .close:hover {
+    background: var(--ink);
+    color: var(--white);
+    transform: rotate(90deg);
+  }
 }
 
 .scroll {
+  display: grid;
+  align-content: start;
+  gap: 8px;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 8px 32px 32px;
+  padding: 10px 32px 32px;
+}
+
+.materials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--sand);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.matIcons {
+  display: inline-flex;
+  gap: 1px;
+  margin-left: 4px;
+}
+
+.matIcons:first-child {
+  margin-left: 0;
 }
 
 .full {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--touch);
-  margin-top: 8px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
+  justify-self: start;
+  font-size: var(--text-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .close,
+  .close:hover {
+    transform: none;
+  }
 }
 
 @media (max-width: 767px) {
@@ -61,10 +119,9 @@
 
   .media {
     flex: none;
-    width: min(100%, 360px);
-    margin: 28px auto 0;
-    border-radius: var(--radius);
-    overflow: hidden;
+    width: min(100%, 380px);
+    margin: 26px auto 0;
+    padding: 0 16px;
   }
 
   .side {
@@ -74,16 +131,22 @@
   .top {
     position: absolute;
     top: 12px;
-    right: 8px;
+    right: 12px;
+    z-index: 4;
     padding: 0;
   }
 
-  .top p {
+  .kicker {
     display: none;
+  }
+
+  .close {
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 6px 18px -6px rgba(5, 5, 5, 0.3);
   }
 
   .scroll {
     overflow: visible;
-    padding: 20px 18px 28px;
+    padding: 18px 18px 28px;
   }
 }

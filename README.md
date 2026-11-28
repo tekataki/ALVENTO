@@ -25,26 +25,28 @@ npm run dev            # http://localhost:3000 · vista previa con datos de mues
 | `npm run images:import` | Reimporta las fotos originales (`ALVENTO_PHOTOS_DIRS`, por defecto `../Primer Drop`). |
 | `npm run seed:generate` | Regenera `supabase/seed.sql` (desarrollo) desde la muestra. |
 
-Variables: copia `.env.example` a `.env.local`. Todo lo no confirmado se queda vacío y la tienda
-muestra su estado pendiente.
+Variables: copia `.env.example` a `.env.local`. WhatsApp (341 218 7008) y redes ya vienen
+confirmados por defecto; lo no confirmado (precios, existencias, envíos) muestra su estado pendiente.
 
 ## Recorrido
 
-Intro (primer acceso de la sesión) → campaña → colección (fichas por color, vista rápida) → pausa a
-sangre → drops (contador) → lookbook → «Carrito» → cierre editorial. Fichas compartibles por prenda y
-color: `/tienda/hoodie-estructura-01/gris-jaspe/`. Carrito con un solo estado para el panel del
-header y la sección al pie; salida por WhatsApp (cuando el número esté confirmado) o «Copiar resumen».
+Intro (~4 s con el eslogan, primer acceso de la sesión) → hero con texto sobre la foto → cinta →
+prendas (2 hoodies y 2 pants, filtros «para ella / para él») → manifiesto → construcción 80/20 →
+historia del drop → shop the look → detalle → registro con 15 % → contacto → «Carrito» → pie.
+Menú hamburguesa con categorías e historia; página `/historia/`. Fichas compartibles por prenda y
+color: `/tienda/hoodie-estructura-01/gris-jaspe/`. El pedido sale como **ticket por WhatsApp** con
+SKU, cupón `VIENTO15`, factura opcional y prendas «por cotizar» cuando no hay precio confirmado.
 
 ## Estructura
 
 ```
-src/app/                 rutas (portada, tienda, ficha/[color], drops, lookbook, 404, robots, sitemap)
-src/components/          intro, hero, catálogo, ficha, carrito, drops, editorial, layout, ui
+src/app/                 rutas (portada, tienda, ficha/[color], historia, drops, lookbook, 404, robots, sitemap)
+src/components/          intro, hero, catálogo, ficha, carrito, story, community, drops, editorial, layout, ui
 src/lib/catalog/         modelo de dominio, reglas, adaptadores (muestra, confirmados, Supabase)
 src/lib/cart/            reducer puro, persistencia y reconciliación contra el catálogo
-src/lib/checkout/        contrato de pedido y mensaje de WhatsApp
+src/lib/checkout/        contrato de pedido v2, ticket de WhatsApp y cupones
 src/lib/drops/           contador (instante con zona, hora de México) y reloj compartido
-src/data/                identidad de prendas, drops, lookbook, capas comerciales, manifiesto de fotos
+src/data/                prendas, drops, looks, textos de marca (story.ts), navegación, capas comerciales, fotos
 src/config/              canales, redes, políticas y composición de la portada
 assets/photos/           masters de fotografía + inventario (alt, punto focal, recortes)
 supabase/                migraciones con RLS y semilla de desarrollo
@@ -59,6 +61,7 @@ docs/                    dirección de arte, datos, Ibis CRM, lanzamiento, QA
 - [Datos y Supabase](docs/DATOS-Y-SUPABASE.md)
 - [Integración con Ibis CRM](docs/IBIS-CRM.md)
 - [Pruebas y resultados](docs/QA.md)
+- [Especificación de la v2](docs/specs/v2.md)
 
 ## Despliegue
 

@@ -2,20 +2,30 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useStore } from "@/components/store/StoreProvider";
+import { useStore, type QuickViewTarget } from "@/components/store/StoreProvider";
 import { Sheet } from "@/components/ui/Sheet";
-import { ArrowIcon, CloseIcon } from "@/components/ui/icons";
+import { ArrowIcon, CloseIcon, CubeIcon, LayersIcon, SnowIcon, SunIcon } from "@/components/ui/icons";
 import { colorOf, productById } from "@/lib/catalog/queries";
+import { flyToCart } from "@/lib/fly-to-cart";
 import { gsap, prefersReducedMotion } from "@/lib/motion";
 import { productHref } from "@/lib/routes";
 import { ProductGallery } from "./ProductGallery";
 import { VariantPicker } from "./VariantPicker";
 import styles from "./QuickView.module.css";
 
+/** Foto con la que se abrió la vista rápida (la tarjeta marca sus fotos con data-media-id). */
+function startImageOf(target: QuickViewTarget | null): string | null {
+  const source = target?.sourceImage;
+  if (!source) return null;
+  const img = source instanceof HTMLImageElement ? source : source.querySelector("img");
+  return img?.getAttribute("data-media-id") ?? null;
+}
+
 /**
  * Vista rápida desde el catálogo. La foto viaja desde la miniatura hasta el panel
- * (FLIP con un clon dentro del <dialog> para no recortarla); con movimiento
- * reducido solo aparece. Siempre ofrece la ficha completa para elegir otra variante.
+ * (FLIP con un clon dentro del <dialog> para no recortarla) y la galería empieza en
+ * esa misma foto; con movimiento reducido solo aparece. Al agregar, la miniatura vuela
+ * al carrito por encima del velo. Siempre ofrece la ficha completa.
  */
 export function QuickView() {
   const { panel, closePanel, quickView, catalog } = useStore();
@@ -23,70 +33,103 @@ export function QuickView() {
   const product = quickView ? productById(catalog, quickView.productId) : null;
   const [colorId, setColorId] = useState<string | null>(null);
   const [changed, setChanged] = useState(false);
+  const [start, setStart] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  /** Apertura que ya hizo el vuelo tarjeta → panel (volver de la guía no lo repite). */
+  const flown = useRef<QuickViewTarget | null>(null);
   const activeColor = product ? colorOf(product, colorId ?? quickView?.colorId) : null;
 
-  // Reinicia el color cuando se abre otra prenda.
-  const target = quickView ? `${quickView.productId}:${quickView.colorId}` : "";
-  const [lastTarget, setLastTarget] = useState(target);
-  if (target !== lastTarget) {
-    setLastTarget(target);
-    setColorId(null);
-    setChanged(false);
+  // Cada apertura desde una tarjeta (openQuickView crea un objeto nuevo, aunque sea la
+  // misma) empieza limpia: color y foto de esa tarjeta, sin talla ni avisos de la anterior.
+  // Volver desde la guía de tallas conserva el mismo objeto, y con él lo elegido.
+  const [seen, setSeen] = useState<QuickViewTarget | null>(null);
+  const [session, setSession] = useState(0);
+  if (quickView !== seen) {
+    setSeen(quickView);
+    if (quickView) {
+      setSession((s) => s + 1);
+      setColorId(null);
+      setChanged(false);
+      setStart(startImageOf(quickView));
+    }
   }
+
+  const images = activeColor
+    ? !changed && start && activeColor.images.includes(start)
+      ? [start, ...activeColor.images.filter((id) => id !== start)]
+      : activeColor.images
+    : [];
 
   useEffect(() => {
     if (!open || !quickView?.sourceImage || prefersReducedMotion()) return;
-    const source = quickView.sourceImage.querySelector("img") ?? quickView.sourceImage;
+    if (flown.current === quickView) return;
+    const sourceEl = quickView.sourceImage instanceof HTMLImageElement ? quickView.sourceImage : quickView.sourceImage.querySelector("img");
     const dialog = rootRef.current?.closest("dialog");
     const main = rootRef.current?.querySelector<HTMLImageElement>("[data-gallery-main]");
-    if (!(source instanceof HTMLImageElement) || !dialog || !main) return;
+    if (!(sourceEl instanceof HTMLImageElement) || !dialog || !main) return;
 
-    const from = source.getBoundingClientRect();
-    const to = main.getBoundingClientRect();
-    if (!from.width || !to.width) return;
+    const from = sourceEl.getBoundingClientRect();
+    if (!from.width || !from.height || !main.getBoundingClientRect().width) return;
 
+    const radius = getComputedStyle(main.closest("figure") ?? main).borderRadius || "16px";
     const clone = document.createElement("img");
-    clone.src = source.currentSrc || source.src;
+    clone.src = sourceEl.currentSrc || sourceEl.src;
     clone.alt = "";
     clone.setAttribute("aria-hidden", "true");
     Object.assign(clone.style, {
       position: "fixed",
-      left: `${to.left}px`,
-      top: `${to.top}px`,
-      width: `${to.width}px`,
-      height: `${to.height}px`,
+      left: "0px",
+      top: "0px",
+      maxWidth: "none",
       objectFit: "cover",
       objectPosition: getComputedStyle(main).objectPosition,
       zIndex: "5",
       pointerEvents: "none",
-      transformOrigin: "0 0",
-      borderRadius: "2px",
+      borderRadius: radius,
+      willChange: "transform",
     });
+    // El panel entra animado (sube desde abajo en móvil, se escala en escritorio): el clon
+    // persigue en cada cuadro la posición viva de la foto, no una medida tomada antes de que
+    // el panel se moviera (en móvil esa medida caía fuera de la pantalla). Ancho y alto con
+    // object-fit: cover, sin escalar: la foto no se deforma aunque cambie la proporción.
+    const place = (p: number) => {
+      const to = p > 0 ? main.getBoundingClientRect() : from;
+      const x = from.left + (to.left - from.left) * p;
+      const y = from.top + (to.top - from.top) * p;
+      clone.style.width = `${from.width + (to.width - from.width) * p}px`;
+      clone.style.height = `${from.height + (to.height - from.height) * p}px`;
+      clone.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    };
+    place(0);
     dialog.appendChild(clone);
     gsap.set(main, { opacity: 0 });
-    const tl = gsap.timeline({
+    flown.current = quickView;
+    const flight = { p: 0 };
+    const tween = gsap.to(flight, {
+      p: 1,
+      duration: 0.62,
+      ease: "alvento-in-out",
+      onUpdate: () => place(flight.p),
       onComplete: () => {
-        gsap.set(main, { opacity: 1 });
+        gsap.set(main, { clearProps: "opacity" });
         clone.remove();
       },
     });
-    tl.fromTo(
-      clone,
-      {
-        x: from.left - to.left,
-        y: from.top - to.top,
-        scaleX: from.width / to.width,
-        scaleY: from.height / to.height,
-      },
-      { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.62, ease: "alvento-in-out" },
-    );
     return () => {
-      tl.kill();
+      // Vuelo interrumpido (p. ej. el doble montaje de desarrollo): la próxima apertura vuela.
+      if (tween.progress() < 1) flown.current = null;
+      tween.kill();
       clone.remove();
-      gsap.set(main, { opacity: 1 });
+      gsap.set(main, { clearProps: "opacity" });
     };
   }, [open, quickView]);
+
+  // Dentro del <dialog> la miniatura vuela por encima del velo hasta el carrito
+  // (el diálogo es su anfitrión: lo agregado a <body> quedaría bajo la capa superior).
+  const fly = (src: Element | null) => {
+    const root = rootRef.current;
+    void flyToCart(src ?? root?.querySelector("[data-gallery-active]") ?? null, { host: root?.closest("dialog") ?? null });
+  };
 
   return (
     <Sheet open={open} onClose={() => closePanel()} labelledBy="quickview-title" placement="center" className={styles.panel} testId="quick-view">
@@ -94,8 +137,8 @@ export function QuickView() {
         <div ref={rootRef} className={styles.grid}>
           <div className={styles.media}>
             <ProductGallery
-              key={activeColor.id}
-              images={activeColor.images}
+              key={`${session}-${activeColor.id}-${changed ? "c" : start ?? "s"}`}
+              images={images}
               productName={product.name}
               colorName={activeColor.name}
               variant="quick"
@@ -104,13 +147,14 @@ export function QuickView() {
           </div>
           <div className={styles.side}>
             <div className={styles.top}>
-              <p className="label muted">Vista rápida</p>
-              <button type="button" className="icon-btn" aria-label="Cerrar vista rápida" onClick={() => closePanel()} data-autofocus>
+              <p className={`label ${styles.kicker}`}>Vista rápida</p>
+              <button type="button" className={styles.close} aria-label="Cerrar vista rápida" onClick={() => closePanel()} data-autofocus>
                 <CloseIcon />
               </button>
             </div>
             <div className={styles.scroll}>
               <VariantPicker
+                key={session}
                 product={product}
                 colorId={activeColor.id}
                 onColorChange={(c) => {
@@ -120,13 +164,27 @@ export function QuickView() {
                 compact
                 headingLevel="h2"
                 titleId="quickview-title"
-              />
-              <Link
-                href={productHref(product.slug, activeColor.id)}
-                className={styles.full}
-                onClick={() => closePanel({ restoreFocus: false })}
+                onFly={fly}
               >
-                Ver ficha completa <ArrowIcon />
+                <p className={styles.materials}>
+                  <span className={styles.matIcons} aria-hidden="true">
+                    <SunIcon size={16} />
+                    <SnowIcon size={16} />
+                  </span>
+                  80 % algodón
+                  <span className={styles.matIcons} aria-hidden="true">
+                    <CubeIcon size={16} />
+                  </span>
+                  20 % poliéster
+                  <span className={styles.matIcons} aria-hidden="true">
+                    <LayersIcon size={16} />
+                  </span>
+                  400 g/m²
+                </p>
+              </VariantPicker>
+              <Link href={productHref(product.slug, activeColor.id)} className={`arrow-link ${styles.full}`} onClick={() => closePanel({ restoreFocus: false })}>
+                <span className="link-wind">Ver ficha completa</span>
+                <ArrowIcon className="btn__arrow" />
               </Link>
             </div>
           </div>

@@ -1,30 +1,97 @@
 .panel {
-  --sheet-width: min(680px, calc(100vw - 48px));
+  --sheet-width: min(700px, calc(100vw - 48px));
 }
 
 .head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 24px 14px 12px 28px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 16px 12px 24px;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+}
+
+.titles {
+  min-width: 0;
 }
 
 .title {
-  margin-top: 6px;
-  font-size: 1.6rem;
-  letter-spacing: -0.03em;
+  margin-top: 4px;
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  transition:
+    background-color var(--fast) var(--ease-out),
+    color var(--fast) var(--ease-out),
+    transform var(--base) var(--ease-wind);
+}
+
+.close:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+@media (hover: hover) {
+  .close:hover {
+    background: var(--ink);
+    color: var(--white);
+    transform: rotate(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .close,
+  .close:hover {
+    transform: none;
+  }
 }
 
 .body {
+  display: grid;
+  gap: 14px;
   overflow-y: auto;
-  padding: 8px 28px 28px;
+  overscroll-behavior: contain;
+  padding: 8px 24px 26px;
 }
 
+.how {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--sand);
+  font-size: var(--text-sm);
+}
+
+/* `position: relative` contiene los .sr-only (absolutos) dentro del scroll de la tabla. */
 .tableWrap {
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
+}
+
+.tableWrap:focus-visible {
+  border-radius: var(--radius-card);
 }
 
 .table {
@@ -49,6 +116,16 @@
 
 .table thead th {
   background: var(--surface);
+  font-weight: 700;
+}
+
+.table thead th[data-measured] {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.table td[data-measured] {
+  background: rgba(242, 237, 231, 0.6);
   font-weight: 600;
 }
 
@@ -56,8 +133,22 @@
   font-weight: 500;
 }
 
+/* La primera columna queda fija al desplazar la tabla en móvil. */
+.table th[scope="row"],
+.table thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--white);
+}
+
+.table thead th:first-child {
+  background: var(--surface);
+}
+
+/* Pendiente: más tenue que una medida, pero legible (AA). */
 .table td[data-pending] {
-  color: #8f8f8f;
+  color: var(--muted);
 }
 
 .code {
@@ -68,16 +159,27 @@
 }
 
 .note {
-  margin-top: 14px;
   font-size: var(--text-sm);
+}
+
+.ask {
+  justify-self: start;
+}
+
+.ask:focus-visible {
+  border-radius: var(--radius-pill);
 }
 
 @media (max-width: 767px) {
   .head {
-    padding: 28px 10px 8px 18px;
+    padding: 28px 12px 8px 18px;
   }
 
   .body {
     padding: 8px 18px 24px;
+  }
+
+  .ask {
+    justify-self: stretch;
   }
 }
