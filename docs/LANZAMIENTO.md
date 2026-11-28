@@ -34,6 +34,14 @@
 
 ## Publicar (requiere tu aprobación)
 
+El workflow **Publicar en GitHub Pages** (Actions → Run workflow) pide la versión:
+
+- `vista-previa`: la tienda con datos de muestra señalados y sin indexar, para revisarla desde
+  cualquier dispositivo en `https://tekataki.github.io/ALVENTO/`.
+- `publica` (por defecto): solo datos confirmados. Úsala para el lanzamiento.
+
+Para lanzar:
+
 1. Llena `publicLayer` (o Supabase) con lo confirmado y las variables de canales.
 2. Revisa localmente el perfil público: `npm run build:pages && npm run preview` → `http://localhost:4173/ALVENTO/`.
-3. En GitHub: Settings → Pages → Source: **GitHub Actions**; luego Actions → **Publicar en GitHub Pages** → Run workflow.
+3. Corre el workflow con la versión `publica` (Settings → Pages → Source ya debe decir **GitHub Actions**).

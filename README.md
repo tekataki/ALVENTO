@@ -62,8 +62,9 @@ docs/                    dirección de arte, datos, Ibis CRM, lanzamiento, QA
 
 ## Despliegue
 
-Pendiente de aprobación. El workflow `.github/workflows/pages.yml` solo corre a mano
-(Actions → «Publicar en GitHub Pages»). Ver [Lanzamiento](docs/LANZAMIENTO.md).
+GitHub Pages con el workflow `.github/workflows/pages.yml`, que solo corre a mano
+(Actions → «Publicar en GitHub Pages») y pide la versión: `vista-previa` (datos de muestra
+señalados, sin indexar) o `publica` (solo datos confirmados). Ver [Lanzamiento](docs/LANZAMIENTO.md).
 
 ---
 
