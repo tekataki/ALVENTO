@@ -1,0 +1,136 @@
+.gallery {
+  position: relative;
+  min-width: 0;
+}
+
+.track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.track:focus-visible {
+  outline-offset: -3px;
+}
+
+.slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  aspect-ratio: 2 / 3;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.slide picture,
+.img {
+  width: 100%;
+  height: 100%;
+}
+
+.img {
+  object-fit: cover;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 0 0;
+}
+
+.counter {
+  min-width: 56px;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.navBtn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-control);
+  transition: background-color var(--fast) var(--ease-out);
+}
+
+.navBtn:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.navBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Escritorio: retícula de dos columnas, sin carrusel. */
+@media (min-width: 900px) {
+  .gallery[data-variant="page"] .track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .gallery[data-variant="page"] .slide:first-child {
+    grid-column: span 2;
+    aspect-ratio: 4 / 5;
+  }
+
+  .gallery[data-variant="page"] .controls {
+    display: none;
+  }
+}
+
+/* Vista rápida: carrusel también en escritorio, con altura contenida. */
+.gallery[data-variant="quick"] .slide {
+  aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 768px) {
+  .gallery[data-variant="quick"] {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gallery[data-variant="quick"] .track {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .gallery[data-variant="quick"] .slide {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+
+  .gallery[data-variant="quick"] .controls {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    padding: 0;
+  }
+
+  .gallery[data-variant="quick"] .navBtn {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: transparent;
+  }
+
+  .gallery[data-variant="quick"] .counter {
+    padding: 6px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.9);
+  }
+}

@@ -1,0 +1,105 @@
+.footer {
+  background: var(--black);
+  color: var(--white);
+  padding-top: clamp(56px, 8vw, 112px);
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+.inner {
+  display: grid;
+  gap: clamp(40px, 6vw, 88px);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr);
+  gap: 32px clamp(24px, 3vw, 48px);
+}
+
+.col {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.col :global(.label) {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.col ul {
+  display: grid;
+  gap: 6px;
+}
+
+.col a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 0.9375rem;
+}
+
+.col a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.term {
+  display: block;
+  font-size: 0.9375rem;
+}
+
+.def {
+  display: block;
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.68);
+  margin-bottom: 8px;
+}
+
+.manifest {
+  grid-column: -2 / -1;
+  max-width: 34ch;
+  justify-self: end;
+  font-size: 0.9375rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.wordmark {
+  width: 100%;
+  height: auto;
+  color: var(--white);
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.signature {
+  font-size: 1.25rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+@media (max-width: 899px) {
+  .cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .manifest {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 479px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

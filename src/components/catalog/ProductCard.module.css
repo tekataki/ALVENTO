@@ -1,0 +1,228 @@
+.card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.imageLink {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.track {
+  position: absolute;
+  inset: 0;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform 900ms var(--ease-out),
+    opacity 380ms var(--ease-out);
+}
+
+/* Puntero fino: la segunda foto aparece en hover. */
+@media (hover: hover) and (pointer: fine) {
+  .frame:nth-child(n + 3) {
+    display: none;
+  }
+
+  /* Se oculta el marco completo (su fondo de color también tapaba la primera foto). */
+  .frame:nth-child(2) {
+    opacity: 0;
+    transition: opacity 380ms var(--ease-out);
+  }
+
+  .card:hover .frame:nth-child(2),
+  .card:focus-within .frame:nth-child(2) {
+    opacity: 1;
+  }
+
+  .card:hover .img {
+    transform: scale(1.025);
+  }
+
+  .dots {
+    display: none !important;
+  }
+}
+
+/* Táctil: galería deslizable con scroll-snap. */
+@media (hover: none), (pointer: coarse) {
+  .track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .frame {
+    position: relative;
+    flex: 0 0 100%;
+    height: 100%;
+    scroll-snap-align: start;
+  }
+}
+
+.dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(17, 17, 17, 0.28);
+  transition:
+    background-color var(--fast),
+    width var(--base) var(--ease-out);
+}
+
+.dots span[data-active] {
+  width: 14px;
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+.badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+:global(.tag--solid).badge {
+  background: var(--ink);
+}
+
+.quick {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transition:
+    background-color var(--fast) var(--ease-out),
+    transform var(--fast) var(--ease-out);
+}
+
+.quick:hover {
+  background: var(--white);
+}
+
+.quick:active {
+  transform: scale(0.96);
+}
+
+.quickLabel {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    max-width var(--base) var(--ease-out),
+    opacity var(--fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .quickLabel,
+  .quick:focus-visible .quickLabel {
+    max-width: 120px;
+    opacity: 1;
+  }
+}
+
+.meta {
+  display: grid;
+  gap: 3px;
+  font-size: var(--text-sm);
+}
+
+.name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+}
+
+.nameLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card {
+  position: relative;
+}
+
+.nameLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.color {
+  color: var(--ink);
+}
+
+.price {
+  margin-top: 4px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.price [data-price="pending"] {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.status {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* El botón de vista rápida queda por encima del enlace extendido del nombre. */
+.quick,
+.track {
+  z-index: 1;
+}
+
+.media {
+  z-index: 1;
+}

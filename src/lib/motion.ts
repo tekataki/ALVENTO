@@ -1,0 +1,34 @@
+"use client";
+
+/**
+ * Registro único de GSAP y los plugins que usa toda la tienda (solo cliente).
+ * Los plugins exclusivos de la intro viven en motion-intro.ts para que solo
+ * viajen con la portada.
+ */
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { CustomEase } from "gsap/CustomEase";
+import { Flip } from "gsap/Flip";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(useGSAP, ScrollTrigger, Flip, CustomEase);
+  // Curva propia de ALVENTO: arranque firme, llegada suave (aire que se asienta).
+  CustomEase.create("alvento", "M0,0 C0.18,0.7 0.28,1 1,1");
+  CustomEase.create("alvento-in-out", "M0,0 C0.62,0 0.18,1 1,1");
+  // Ráfaga de la intro: empuje inicial, avance sostenido y llegada a las esquinas.
+  CustomEase.create("alvento-burst", "M0,0 C0.07,0.3 0.2,0.38 0.42,0.47 0.62,0.56 0.8,0.74 1,1");
+  // Hoja: impulso de la ráfaga, planeo sostenido y frenado cerca del rincón (aún en cuadro).
+  CustomEase.create("alvento-leaf", "M0,0 C0.12,0.2 0.3,0.56 0.56,0.8 0.76,0.95 0.88,0.985 1,1");
+  gsap.defaults({ ease: "alvento", duration: 0.5 });
+}
+
+export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+/** Para gsap.matchMedia: animaciones solo cuando no se pide movimiento reducido. */
+export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
+
+export function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION).matches;
+}
+
+export { gsap, useGSAP, ScrollTrigger, Flip, CustomEase };

@@ -1,0 +1,72 @@
+.countdown {
+  display: grid;
+  gap: 18px;
+}
+
+.digits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(6px, 1.4vw, 16px);
+}
+
+.unit {
+  display: grid;
+  gap: 6px;
+  padding: clamp(12px, 1.6vw, 20px) clamp(8px, 1.2vw, 16px);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+}
+
+.countdown[data-tone="dark"] .unit {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.value {
+  font-size: clamp(2rem, 1.2rem + 3.4vw, 4.25rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.unitLabel {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.countdown[data-tone="dark"] .unitLabel {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.when {
+  font-size: var(--text-sm);
+  text-transform: none;
+}
+
+.when time::first-letter {
+  text-transform: uppercase;
+}
+
+.state {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.stateTitle {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.stateText {
+  max-width: 42ch;
+  color: var(--muted);
+}
+
+.countdown[data-tone="dark"] .stateText {
+  color: rgba(255, 255, 255, 0.72);
+}

@@ -1,0 +1,43 @@
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 8px var(--gutter);
+  min-height: var(--header-h);
+}
+
+.nav {
+  padding: 8px var(--gutter) 12px;
+}
+
+.nav li + li {
+  border-top: 1px solid var(--line);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--white);
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.foot {
+  padding: 16px var(--gutter) 28px;
+  font-size: var(--text-sm);
+}

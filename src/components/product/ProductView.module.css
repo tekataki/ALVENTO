@@ -1,0 +1,150 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-areas:
+    "crumbs crumbs"
+    "gallery info";
+  gap: 0 clamp(28px, 4vw, 72px);
+  max-width: var(--max);
+  margin-inline: auto;
+  padding: calc(var(--header-offset) + 18px) var(--gutter) var(--section);
+}
+
+.crumbs {
+  grid-area: crumbs;
+  margin-bottom: 18px;
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.crumbs li + li::before {
+  content: "/";
+  margin-right: 10px;
+  color: #a3a3a3;
+}
+
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+.crumbs a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.crumbs [aria-current] {
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+.gallery {
+  grid-area: gallery;
+  min-width: 0;
+}
+
+.info {
+  grid-area: info;
+  min-width: 0;
+}
+
+.sticky {
+  position: sticky;
+  top: calc(var(--header-offset) + 24px);
+  display: grid;
+  gap: 32px;
+  padding-top: 8px;
+}
+
+.details {
+  border-top: 1px solid var(--line);
+}
+
+.details details {
+  border-bottom: 1px solid var(--line);
+}
+
+.details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.details summary::-webkit-details-marker {
+  display: none;
+}
+
+.details summary::after {
+  content: "+";
+  font-size: 1.25rem;
+  font-weight: 400;
+  transition: transform var(--base) var(--ease-out);
+}
+
+.details details[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.details details > :not(summary) {
+  margin-bottom: 14px;
+  color: #333;
+  font-size: 0.9375rem;
+}
+
+.details ul {
+  display: grid;
+  gap: 6px;
+}
+
+.details li {
+  padding-left: 16px;
+  position: relative;
+}
+
+.details li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 6px;
+  height: 1px;
+  background: currentColor;
+}
+
+@media (max-width: 899px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "crumbs"
+      "gallery"
+      "info";
+    padding-inline: 0;
+  }
+
+  .crumbs {
+    padding-inline: var(--gutter);
+    margin-bottom: 10px;
+  }
+
+  .info {
+    padding: 28px var(--gutter) 0;
+  }
+
+  .sticky {
+    position: static;
+  }
+}

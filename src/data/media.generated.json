@@ -1,0 +1,814 @@
+{
+  "campana-jardin-h": {
+    "id": "campana-jardin-h",
+    "kind": "campaign",
+    "alt": "Cuatro modelos de espaldas con hoodies y pants ALVENTO en negro y gris jaspe, frente a un muro de concreto cubierto de vegetación al atardecer.",
+    "width": 1672,
+    "height": 941,
+    "focal": [
+      52,
+      46
+    ],
+    "color": "#080808",
+    "avif": [
+      [
+        480,
+        "/media/campana-jardin-h-480.avif"
+      ],
+      [
+        768,
+        "/media/campana-jardin-h-768.avif"
+      ],
+      [
+        1080,
+        "/media/campana-jardin-h-1080.avif"
+      ],
+      [
+        1440,
+        "/media/campana-jardin-h-1440.avif"
+      ],
+      [
+        1672,
+        "/media/campana-jardin-h-1672.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/campana-jardin-h-480.webp"
+      ],
+      [
+        768,
+        "/media/campana-jardin-h-768.webp"
+      ],
+      [
+        1080,
+        "/media/campana-jardin-h-1080.webp"
+      ],
+      [
+        1440,
+        "/media/campana-jardin-h-1440.webp"
+      ],
+      [
+        1672,
+        "/media/campana-jardin-h-1672.webp"
+      ]
+    ],
+    "jpg": "/media/campana-jardin-h.jpg",
+    "og": "/og/campana-jardin-h.jpg"
+  },
+  "campana-jardin-v": {
+    "id": "campana-jardin-v",
+    "kind": "campaign",
+    "alt": "Cuatro modelos de espaldas con hoodies y pants ALVENTO en negro y gris jaspe junto a un muro con vegetación, en luz dorada.",
+    "width": 941,
+    "height": 1672,
+    "focal": [
+      50,
+      52
+    ],
+    "color": "#080808",
+    "avif": [
+      [
+        480,
+        "/media/campana-jardin-v-480.avif"
+      ],
+      [
+        768,
+        "/media/campana-jardin-v-768.avif"
+      ],
+      [
+        941,
+        "/media/campana-jardin-v-941.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/campana-jardin-v-480.webp"
+      ],
+      [
+        768,
+        "/media/campana-jardin-v-768.webp"
+      ],
+      [
+        941,
+        "/media/campana-jardin-v-941.webp"
+      ]
+    ],
+    "jpg": "/media/campana-jardin-v.jpg",
+    "og": null
+  },
+  "campana-grupo-blanco": {
+    "id": "campana-grupo-blanco",
+    "kind": "campaign",
+    "alt": "Cuatro modelos de espaldas sobre fondo blanco: dos con hoodie ALVENTO negro y dos con hoodie gris jaspe, todos con el wordmark en relieve.",
+    "width": 2000,
+    "height": 1414,
+    "focal": [
+      56,
+      62
+    ],
+    "color": "#f8f8f8",
+    "avif": [
+      [
+        480,
+        "/media/campana-grupo-blanco-480.avif"
+      ],
+      [
+        768,
+        "/media/campana-grupo-blanco-768.avif"
+      ],
+      [
+        1080,
+        "/media/campana-grupo-blanco-1080.avif"
+      ],
+      [
+        1440,
+        "/media/campana-grupo-blanco-1440.avif"
+      ],
+      [
+        1920,
+        "/media/campana-grupo-blanco-1920.avif"
+      ],
+      [
+        2000,
+        "/media/campana-grupo-blanco-2000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/campana-grupo-blanco-480.webp"
+      ],
+      [
+        768,
+        "/media/campana-grupo-blanco-768.webp"
+      ],
+      [
+        1080,
+        "/media/campana-grupo-blanco-1080.webp"
+      ],
+      [
+        1440,
+        "/media/campana-grupo-blanco-1440.webp"
+      ],
+      [
+        1920,
+        "/media/campana-grupo-blanco-1920.webp"
+      ],
+      [
+        2000,
+        "/media/campana-grupo-blanco-2000.webp"
+      ]
+    ],
+    "jpg": "/media/campana-grupo-blanco.jpg",
+    "og": null
+  },
+  "campana-campo": {
+    "id": "campana-campo",
+    "kind": "campaign",
+    "alt": "Cuatro modelos de espaldas en un campo de pasto dorado al atardecer, con hoodies ALVENTO negros y grises.",
+    "width": 1492,
+    "height": 1054,
+    "focal": [
+      50,
+      55
+    ],
+    "color": "#f8e8c8",
+    "avif": [
+      [
+        480,
+        "/media/campana-campo-480.avif"
+      ],
+      [
+        768,
+        "/media/campana-campo-768.avif"
+      ],
+      [
+        1080,
+        "/media/campana-campo-1080.avif"
+      ],
+      [
+        1440,
+        "/media/campana-campo-1440.avif"
+      ],
+      [
+        1492,
+        "/media/campana-campo-1492.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/campana-campo-480.webp"
+      ],
+      [
+        768,
+        "/media/campana-campo-768.webp"
+      ],
+      [
+        1080,
+        "/media/campana-campo-1080.webp"
+      ],
+      [
+        1440,
+        "/media/campana-campo-1440.webp"
+      ],
+      [
+        1492,
+        "/media/campana-campo-1492.webp"
+      ]
+    ],
+    "jpg": "/media/campana-campo.jpg",
+    "og": "/og/campana-campo.jpg"
+  },
+  "campana-jardin-cerca": {
+    "id": "campana-jardin-cerca",
+    "kind": "campaign",
+    "alt": "Cuatro modelos de espaldas en un jardín de concreto y helechos; la luz del atardecer marca el relieve del wordmark ALVENTO.",
+    "width": 1491,
+    "height": 1055,
+    "focal": [
+      55,
+      50
+    ],
+    "color": "#080808",
+    "avif": [
+      [
+        480,
+        "/media/campana-jardin-cerca-480.avif"
+      ],
+      [
+        768,
+        "/media/campana-jardin-cerca-768.avif"
+      ],
+      [
+        1080,
+        "/media/campana-jardin-cerca-1080.avif"
+      ],
+      [
+        1440,
+        "/media/campana-jardin-cerca-1440.avif"
+      ],
+      [
+        1491,
+        "/media/campana-jardin-cerca-1491.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/campana-jardin-cerca-480.webp"
+      ],
+      [
+        768,
+        "/media/campana-jardin-cerca-768.webp"
+      ],
+      [
+        1080,
+        "/media/campana-jardin-cerca-1080.webp"
+      ],
+      [
+        1440,
+        "/media/campana-jardin-cerca-1440.webp"
+      ],
+      [
+        1491,
+        "/media/campana-jardin-cerca-1491.webp"
+      ]
+    ],
+    "jpg": "/media/campana-jardin-cerca.jpg",
+    "og": null
+  },
+  "look-calle-negro": {
+    "id": "look-calle-negro",
+    "kind": "look",
+    "alt": "Modelo de espaldas en una calle de cantera con hoodie ALVENTO negro; se ven el wordmark en relieve y los paneles curvos de la espalda.",
+    "width": 1024,
+    "height": 1536,
+    "focal": [
+      58,
+      45
+    ],
+    "color": "#181818",
+    "avif": [
+      [
+        480,
+        "/media/look-calle-negro-480.avif"
+      ],
+      [
+        768,
+        "/media/look-calle-negro-768.avif"
+      ],
+      [
+        1024,
+        "/media/look-calle-negro-1024.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/look-calle-negro-480.webp"
+      ],
+      [
+        768,
+        "/media/look-calle-negro-768.webp"
+      ],
+      [
+        1024,
+        "/media/look-calle-negro-1024.webp"
+      ]
+    ],
+    "jpg": "/media/look-calle-negro.jpg",
+    "og": "/og/look-calle-negro.jpg"
+  },
+  "look-gris-perfil": {
+    "id": "look-gris-perfil",
+    "kind": "look",
+    "alt": "Modelo de perfil y de espaldas con hoodie ALVENTO gris jaspe; el wordmark tono sobre tono resalta sobre la felpa.",
+    "width": 1024,
+    "height": 1536,
+    "focal": [
+      55,
+      40
+    ],
+    "color": "#e8d8c8",
+    "avif": [
+      [
+        480,
+        "/media/look-gris-perfil-480.avif"
+      ],
+      [
+        768,
+        "/media/look-gris-perfil-768.avif"
+      ],
+      [
+        1024,
+        "/media/look-gris-perfil-1024.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/look-gris-perfil-480.webp"
+      ],
+      [
+        768,
+        "/media/look-gris-perfil-768.webp"
+      ],
+      [
+        1024,
+        "/media/look-gris-perfil-1024.webp"
+      ]
+    ],
+    "jpg": "/media/look-gris-perfil.jpg",
+    "og": null
+  },
+  "look-gris-espalda": {
+    "id": "look-gris-espalda",
+    "kind": "look",
+    "alt": "Modelo de espaldas con hoodie ALVENTO gris jaspe de hombro caído y mangas amplias.",
+    "width": 1024,
+    "height": 1536,
+    "focal": [
+      55,
+      45
+    ],
+    "color": "#d8c8a8",
+    "avif": [
+      [
+        480,
+        "/media/look-gris-espalda-480.avif"
+      ],
+      [
+        768,
+        "/media/look-gris-espalda-768.avif"
+      ],
+      [
+        1024,
+        "/media/look-gris-espalda-1024.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/look-gris-espalda-480.webp"
+      ],
+      [
+        768,
+        "/media/look-gris-espalda-768.webp"
+      ],
+      [
+        1024,
+        "/media/look-gris-espalda-1024.webp"
+      ]
+    ],
+    "jpg": "/media/look-gris-espalda.jpg",
+    "og": null
+  },
+  "look-negro-completo": {
+    "id": "look-negro-completo",
+    "kind": "look",
+    "alt": "Modelo de espaldas con hoodie y pants ALVENTO negros de pierna amplia y tenis blancos.",
+    "width": 1024,
+    "height": 1536,
+    "focal": [
+      50,
+      55
+    ],
+    "color": "#d8c8b8",
+    "avif": [
+      [
+        480,
+        "/media/look-negro-completo-480.avif"
+      ],
+      [
+        768,
+        "/media/look-negro-completo-768.avif"
+      ],
+      [
+        1024,
+        "/media/look-negro-completo-1024.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/look-negro-completo-480.webp"
+      ],
+      [
+        768,
+        "/media/look-negro-completo-768.webp"
+      ],
+      [
+        1024,
+        "/media/look-negro-completo-1024.webp"
+      ]
+    ],
+    "jpg": "/media/look-negro-completo.jpg",
+    "og": null
+  },
+  "look-gris-completo": {
+    "id": "look-gris-completo",
+    "kind": "look",
+    "alt": "Modelo de espaldas con hoodie y pants ALVENTO gris jaspe; el pants cae amplio hasta el tenis.",
+    "width": 1024,
+    "height": 1535,
+    "focal": [
+      50,
+      55
+    ],
+    "color": "#d8c8b8",
+    "avif": [
+      [
+        480,
+        "/media/look-gris-completo-480.avif"
+      ],
+      [
+        768,
+        "/media/look-gris-completo-768.avif"
+      ],
+      [
+        1024,
+        "/media/look-gris-completo-1024.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/look-gris-completo-480.webp"
+      ],
+      [
+        768,
+        "/media/look-gris-completo-768.webp"
+      ],
+      [
+        1024,
+        "/media/look-gris-completo-1024.webp"
+      ]
+    ],
+    "jpg": "/media/look-gris-completo.jpg",
+    "og": null
+  },
+  "hoodie-negro-frente": {
+    "id": "hoodie-negro-frente",
+    "kind": "product",
+    "alt": "Hoodie Estructura 01 en negro, vista frontal: emblema ALVENTO en el pecho, bolsa canguro y puños acanalados.",
+    "width": 1024,
+    "height": 1536,
+    "focal": [
+      50,
+      48
+    ],
+    "color": "#c8b8a8",
+    "avif": [
+      [
+        480,
+        "/media/hoodie-negro-frente-480.avif"
+      ],
+      [
+        768,
+        "/media/hoodie-negro-frente-768.avif"
+      ],
+      [
+        1024,
+        "/media/hoodie-negro-frente-1024.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/hoodie-negro-frente-480.webp"
+      ],
+      [
+        768,
+        "/media/hoodie-negro-frente-768.webp"
+      ],
+      [
+        1024,
+        "/media/hoodie-negro-frente-1024.webp"
+      ]
+    ],
+    "jpg": "/media/hoodie-negro-frente.jpg",
+    "og": "/og/hoodie-negro-frente.jpg"
+  },
+  "hoodie-negro-espalda": {
+    "id": "hoodie-negro-espalda",
+    "kind": "product",
+    "alt": "Hoodie Estructura 01 en negro, vista de espalda: wordmark ALVENTO en puff print atravesado por un trazo.",
+    "width": 1024,
+    "height": 1536,
+    "focal": [
+      50,
+      45
+    ],
+    "color": "#d8c8b8",
+    "avif": [
+      [
+        480,
+        "/media/hoodie-negro-espalda-480.avif"
+      ],
+      [
+        768,
+        "/media/hoodie-negro-espalda-768.avif"
+      ],
+      [
+        1024,
+        "/media/hoodie-negro-espalda-1024.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/hoodie-negro-espalda-480.webp"
+      ],
+      [
+        768,
+        "/media/hoodie-negro-espalda-768.webp"
+      ],
+      [
+        1024,
+        "/media/hoodie-negro-espalda-1024.webp"
+      ]
+    ],
+    "jpg": "/media/hoodie-negro-espalda.jpg",
+    "og": null
+  },
+  "hoodie-negro-modelo-frente": {
+    "id": "hoodie-negro-modelo-frente",
+    "kind": "product",
+    "alt": "Modelo con Hoodie Estructura 01 negro, vista frontal; la caída amplia de la manga cubre la muñeca.",
+    "width": 1024,
+    "height": 1536,
+    "focal": [
+      50,
+      38
+    ],
+    "color": "#181818",
+    "avif": [
+      [
+        480,
+        "/media/hoodie-negro-modelo-frente-480.avif"
+      ],
+      [
+        768,
+        "/media/hoodie-negro-modelo-frente-768.avif"
+      ],
+      [
+        1024,
+        "/media/hoodie-negro-modelo-frente-1024.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/hoodie-negro-modelo-frente-480.webp"
+      ],
+      [
+        768,
+        "/media/hoodie-negro-modelo-frente-768.webp"
+      ],
+      [
+        1024,
+        "/media/hoodie-negro-modelo-frente-1024.webp"
+      ]
+    ],
+    "jpg": "/media/hoodie-negro-modelo-frente.jpg",
+    "og": null
+  },
+  "hoodie-negro-modelo-espalda": {
+    "id": "hoodie-negro-modelo-espalda",
+    "kind": "product",
+    "alt": "Modelo de espaldas con Hoodie Estructura 01 negro y wordmark en puff print.",
+    "width": 1024,
+    "height": 1536,
+    "focal": [
+      50,
+      42
+    ],
+    "color": "#181818",
+    "avif": [
+      [
+        480,
+        "/media/hoodie-negro-modelo-espalda-480.avif"
+      ],
+      [
+        768,
+        "/media/hoodie-negro-modelo-espalda-768.avif"
+      ],
+      [
+        1024,
+        "/media/hoodie-negro-modelo-espalda-1024.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/hoodie-negro-modelo-espalda-480.webp"
+      ],
+      [
+        768,
+        "/media/hoodie-negro-modelo-espalda-768.webp"
+      ],
+      [
+        1024,
+        "/media/hoodie-negro-modelo-espalda-1024.webp"
+      ]
+    ],
+    "jpg": "/media/hoodie-negro-modelo-espalda.jpg",
+    "og": null
+  },
+  "hoodie-gris-frente": {
+    "id": "hoodie-gris-frente",
+    "kind": "product",
+    "alt": "Hoodie Estructura 01 en gris jaspe, vista frontal: emblema tono sobre tono y bolsa canguro.",
+    "width": 1024,
+    "height": 1536,
+    "focal": [
+      50,
+      48
+    ],
+    "color": "#c8b8a8",
+    "avif": [
+      [
+        480,
+        "/media/hoodie-gris-frente-480.avif"
+      ],
+      [
+        768,
+        "/media/hoodie-gris-frente-768.avif"
+      ],
+      [
+        1024,
+        "/media/hoodie-gris-frente-1024.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/hoodie-gris-frente-480.webp"
+      ],
+      [
+        768,
+        "/media/hoodie-gris-frente-768.webp"
+      ],
+      [
+        1024,
+        "/media/hoodie-gris-frente-1024.webp"
+      ]
+    ],
+    "jpg": "/media/hoodie-gris-frente.jpg",
+    "og": "/og/hoodie-gris-frente.jpg"
+  },
+  "hoodie-gris-espalda": {
+    "id": "hoodie-gris-espalda",
+    "kind": "product",
+    "alt": "Hoodie Estructura 01 en gris jaspe, vista de espalda: wordmark ALVENTO en puff print gris.",
+    "width": 1024,
+    "height": 1536,
+    "focal": [
+      50,
+      45
+    ],
+    "color": "#d8c8b8",
+    "avif": [
+      [
+        480,
+        "/media/hoodie-gris-espalda-480.avif"
+      ],
+      [
+        768,
+        "/media/hoodie-gris-espalda-768.avif"
+      ],
+      [
+        1024,
+        "/media/hoodie-gris-espalda-1024.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/hoodie-gris-espalda-480.webp"
+      ],
+      [
+        768,
+        "/media/hoodie-gris-espalda-768.webp"
+      ],
+      [
+        1024,
+        "/media/hoodie-gris-espalda-1024.webp"
+      ]
+    ],
+    "jpg": "/media/hoodie-gris-espalda.jpg",
+    "og": null
+  },
+  "detalle-puff-gris": {
+    "id": "detalle-puff-gris",
+    "kind": "detail",
+    "alt": "Detalle del wordmark ALVENTO en puff print sobre felpa gris jaspe.",
+    "width": 560,
+    "height": 700,
+    "focal": [
+      50,
+      50
+    ],
+    "color": "#b8b8b8",
+    "avif": [
+      [
+        480,
+        "/media/detalle-puff-gris-480.avif"
+      ],
+      [
+        560,
+        "/media/detalle-puff-gris-560.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/detalle-puff-gris-480.webp"
+      ],
+      [
+        560,
+        "/media/detalle-puff-gris-560.webp"
+      ]
+    ],
+    "jpg": "/media/detalle-puff-gris.jpg",
+    "og": null
+  },
+  "detalle-puff-negro": {
+    "id": "detalle-puff-negro",
+    "kind": "detail",
+    "alt": "Detalle del wordmark ALVENTO negro sobre negro en la espalda del hoodie.",
+    "width": 560,
+    "height": 700,
+    "focal": [
+      50,
+      50
+    ],
+    "color": "#181818",
+    "avif": [
+      [
+        480,
+        "/media/detalle-puff-negro-480.avif"
+      ],
+      [
+        560,
+        "/media/detalle-puff-negro-560.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/detalle-puff-negro-480.webp"
+      ],
+      [
+        560,
+        "/media/detalle-puff-negro-560.webp"
+      ]
+    ],
+    "jpg": "/media/detalle-puff-negro.jpg",
+    "og": null
+  }
+}
