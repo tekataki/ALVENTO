@@ -72,8 +72,8 @@ async function pared(nombre, w, h, luz, medio, c, anchos) {
   const img = sharp(data, { raw: { width: w, height: h, channels: 4 } });
   const png = await img.png().toBuffer();
   for (const an of anchos) {
-    await sharp(png).resize(an).avif({ quality: 46, effort: 6 }).toFile(path.join(out, `${nombre}-${an}.avif`));
-    await sharp(png).resize(an).webp({ quality: 38, alphaQuality: 60, effort: 6 }).toFile(path.join(out, `${nombre}-${an}.webp`));
+    await sharp(png).resize(an).avif({ quality: 74, effort: 6, chromaSubsampling: "4:4:4" }).toFile(path.join(out, `${nombre}-${an}.avif`));
+    await sharp(png).resize(an).webp({ quality: 62, alphaQuality: 100, effort: 6 }).toFile(path.join(out, `${nombre}-${an}.webp`));
     console.log(nombre, an, ["avif", "webp"].map((e) => `${e} ${Math.round(statSync(path.join(out, `${nombre}-${an}.${e}`)).size / 1024)} KB`).join(" · "));
   }
 }
