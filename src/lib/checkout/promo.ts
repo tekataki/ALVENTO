@@ -1,15 +1,21 @@
 /**
- * Cupones de ALVENTO.
+ * Códigos de descuento de ALVENTO: cupones propios y códigos de atleta.
  *
- * VIENTO15: 15 % en la primera compra al registrarse con su correo. Como el pedido es una
- * solicitud por WhatsApp, la tienda valida el cupón (y el registro) antes de cobrar.
- * Para cambiar o agregar cupones, edita PROMOS.
+ * VIENTO15: 15 % en la primera compra al registrarse con su correo.
+ * Atletas: cada quien trae su código en src/data/atletas.ts.
+ *
+ * Como el pedido es una solicitud por WhatsApp, la tienda valida el código antes de cobrar.
+ * Solo se aplica un código por pedido.
  */
+import { atletas } from "@/data/atletas";
+import { isPreview } from "@/lib/site";
 
 export interface Promo {
   code: string;
   percent: number;
   label: string;
+  /** Código de atleta: a quién se apoya. */
+  athlete?: { name: string; discipline: string };
 }
 
 export const PROMOS: Record<string, Promo> = {
@@ -18,14 +24,32 @@ export const PROMOS: Record<string, Promo> = {
 
 export const SIGNUP_PROMO = PROMOS.VIENTO15!;
 
-/** Normaliza lo que escribe la persona: sin espacios, en mayúsculas. */
+/** Normaliza lo que escribe la persona: sin espacios ni acentos, en mayúsculas. */
 export function normalizeCode(raw: string): string {
-  return raw.replace(/\s+/g, "").toUpperCase();
+  return raw
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, "")
+    .toUpperCase();
+}
+
+/** Códigos de atleta vigentes. Los de "prueba" solo existen en la vista previa. */
+export function athletePromos(preview: boolean = isPreview): Promo[] {
+  return atletas
+    .filter((a) => a.estado === "activo" || (preview && a.estado === "prueba"))
+    .map((a) => ({
+      code: normalizeCode(a.codigo),
+      percent: a.descuento,
+      label: `Apoyas a ${a.nombre}`,
+      athlete: { name: a.nombre, discipline: a.disciplina },
+    }));
 }
 
 export function findPromo(raw: string | null | undefined): Promo | null {
   if (!raw) return null;
-  return PROMOS[normalizeCode(raw)] ?? null;
+  const code = normalizeCode(raw);
+  if (!code) return null;
+  return PROMOS[code] ?? athletePromos().find((p) => p.code === code) ?? null;
 }
 
 export interface AppliedDiscount {
@@ -46,6 +70,9 @@ export function discountFor(code: string | null, subtotalCents: number): Applied
     amountCents: Math.round((subtotalCents * promo.percent) / 100),
   };
 }
+
+/** Parámetros de la URL que aplican un código solos: ?atleta=DALI10 (o ?codigo=). */
+export const PROMO_PARAMS = ["atleta", "codigo"] as const;
 
 /** Validación básica de correo (el servidor o la tienda confirman después). */
 export function isValidEmail(value: string): boolean {

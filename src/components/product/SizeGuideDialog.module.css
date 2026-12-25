@@ -1,185 +1,106 @@
-.panel {
-  --sheet-width: min(700px, calc(100vw - 48px));
+.panel.panel {
+  --sheet-width: min(560px, calc(100vw - 48px));
+  background: var(--papel);
 }
 
 .head {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 14px;
-  padding: 22px 16px 12px 24px;
-}
-
-.badge {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--white);
-}
-
-.titles {
-  min-width: 0;
+  padding: 20px 14px 6px 28px;
 }
 
 .title {
-  margin-top: 4px;
-  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-size: clamp(1.75rem, 1.5rem + 0.9vw, 2.125rem);
+  font-stretch: 116%;
+  letter-spacing: -0.04em;
 }
 
 .close {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  transition:
-    background-color var(--fast) var(--ease-out),
-    color var(--fast) var(--ease-out),
-    transform var(--base) var(--ease-wind);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
 }
 
-.close:focus-visible {
-  border-radius: var(--radius-pill);
+.close svg {
+  transition: transform 0.5s var(--ease-wind);
 }
 
 @media (hover: hover) {
-  .close:hover {
-    background: var(--ink);
-    color: var(--white);
+  .close:hover svg {
     transform: rotate(90deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .close,
-  .close:hover {
-    transform: none;
   }
 }
 
 .body {
   display: grid;
-  gap: 14px;
+  gap: 18px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 8px 24px 26px;
+  padding: 8px 28px 28px;
 }
 
 .how {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-  padding: 12px 14px;
-  border-radius: var(--radius);
-  background: var(--sand);
-  font-size: var(--text-sm);
-}
-
-/* `position: relative` contiene los .sr-only (absolutos) dentro del scroll de la tabla. */
-.tableWrap {
-  position: relative;
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-
-.tableWrap:focus-visible {
-  border-radius: var(--radius-card);
+  max-width: 40ch;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
+}
+
+.table caption {
+  margin-bottom: 4px;
+  font-weight: 650;
+  text-align: left;
 }
 
 .table th,
 .table td {
-  padding: 12px 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--sand-deep);
   text-align: left;
-  border-bottom: 1px solid var(--line);
-  white-space: nowrap;
-}
-
-.table tbody tr:last-child th,
-.table tbody tr:last-child td {
-  border-bottom: 0;
 }
 
 .table thead th {
-  background: var(--surface);
-  font-weight: 700;
-}
-
-.table thead th[data-measured] {
-  background: var(--ink);
-  color: var(--white);
-}
-
-.table td[data-measured] {
-  background: rgba(242, 237, 231, 0.6);
-  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
 }
 
 .table tbody th {
   font-weight: 500;
 }
 
-/* La primera columna queda fija al desplazar la tabla en móvil. */
-.table th[scope="row"],
-.table thead th:first-child {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  background: var(--white);
+.table td,
+.table thead th:not(:first-child) {
+  text-align: right;
 }
 
-.table thead th:first-child {
-  background: var(--surface);
-}
-
-/* Pendiente: más tenue que una medida, pero legible (AA). */
-.table td[data-pending] {
-  color: var(--muted);
-}
-
-.code {
-  display: inline-block;
-  width: 22px;
-  color: var(--muted);
-  font-size: 12px;
+.table td {
+  font-size: 1.125rem;
+  font-weight: 700;
 }
 
 .note {
-  font-size: var(--text-sm);
-}
-
-.ask {
-  justify-self: start;
-}
-
-.ask:focus-visible {
-  border-radius: var(--radius-pill);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
 @media (max-width: 767px) {
   .head {
-    padding: 28px 12px 8px 18px;
+    padding: 26px 8px 6px 18px;
   }
 
   .body {
-    padding: 8px 18px 24px;
-  }
-
-  .ask {
-    justify-self: stretch;
+    padding: 6px 18px 20px;
   }
 }

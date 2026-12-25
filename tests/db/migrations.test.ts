@@ -48,8 +48,8 @@ describe("migraciones + semilla", () => {
     const { rows } = await db.query<{ n: number }>(
       "select (select count(*) from drops)::int + (select count(*) from products)::int * 100 + (select count(*) from variants)::int * 10000 as n",
     );
-    // 2 drops, 2 prendas, 16 variantes
-    expect(rows[0]!.n).toBe(2 + 200 + 160000);
+    // 2 drops, 6 prendas, 32 variantes
+    expect(rows[0]!.n).toBe(2 + 600 + 320000);
   });
 });
 
@@ -63,9 +63,9 @@ describe("RLS para la llave pública (anon)", () => {
       const colors = await db.query<{ n: number }>("select count(*)::int as n from product_colors");
       return { products: products.rows.map((r) => r.external_ref), variants: variants.rows[0]!.n, colors: colors.rows[0]!.n };
     });
-    expect(result.products).toEqual(["prd_hoodie_estructura_01"]);
-    expect(result.variants).toBe(7); // 8 del hoodie menos la oculta
-    expect(result.colors).toBe(2);
+    expect(result.products).toEqual(["prd_hoodie_estructura_01", "prd_sudadera_orbita", "prd_chaqueta_piloto", "prd_playera_hierro", "prd_hoodie_norte"]);
+    expect(result.variants).toBe(7 + 16); // 8 del hoodie menos la oculta, y las 16 del Drop 002
+    expect(result.colors).toBe(2 + 4);
     await db.exec("update products set status = 'published' where external_ref = 'prd_pants_estructura_01'");
     await db.exec("update variants set status = 'active' where external_ref = 'prd_hoodie_estructura_01__negro__xl'");
   });

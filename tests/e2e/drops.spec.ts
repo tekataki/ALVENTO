@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 import { openWithoutIntro } from "./helpers";
 
 test.describe("Contador de drops", () => {
-  test("sin fecha: Próximo drop · Fecha por anunciar", async ({ page }) => {
+  test("sin fecha: Fecha por anunciar", async ({ page }) => {
     await openWithoutIntro(page, "drops/");
-    await expect(page.getByText("Próximo drop")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Drop 002" })).toBeVisible();
     await expect(page.getByTestId("countdown").getByText("Fecha por anunciar")).toBeVisible();
   });
 

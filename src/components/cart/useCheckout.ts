@@ -4,14 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/components/store/StoreProvider";
 import { buildOrderRequest, createReference } from "@/lib/checkout/order";
 import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/checkout/whatsapp";
+import { copyText } from "@/lib/clipboard";
 import { SITE_ENV, SITE_URL } from "@/lib/site";
 
 export type CopyState = "idle" | "copying" | "copied" | "error";
 
 /**
- * Sal de la pestaña: la referencia del ticket depende del contenido del carrito y de
- * esta sal, así el panel y la sección #carrito muestran y envían la MISMA referencia
- * para el mismo carrito (cambia cuando cambia el contenido, como antes).
+ * Sal de la pestaña: la referencia del ticket depende del contenido del carrito y de esta
+ * sal, así es la MISMA mientras el pedido no cambie, aunque se abra WhatsApp dos veces.
  */
 const SESSION_SALT = Math.floor(Math.random() * 0x7fffffff);
 
@@ -32,11 +32,11 @@ function seededRandom(signature: string): () => number {
 }
 
 /**
- * Ticket de la solicitud (con cupón y factura), enlace de WhatsApp y copia de respaldo.
- * El ticket se arma en el navegador con datos del catálogo: no lleva datos personales.
+ * Ticket de la solicitud, enlace de WhatsApp y copia de respaldo. Todo se arma en el
+ * navegador; el nombre, la ciudad y la nota solo viajan en el mensaje que envía la persona.
  */
 export function useCheckout() {
-  const { cart, catalog, promoCode, invoiceRequested } = useStore();
+  const { cart, catalog, promoCode, invoiceRequested, customer } = useStore();
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const resetTimer = useRef<number | null>(null);
 
@@ -56,9 +56,10 @@ export function useCheckout() {
             catalog: catalog.source,
             promoCode,
             invoiceRequested,
+            customer,
           })
         : null,
-    [cart, catalog.source, reference, promoCode, invoiceRequested],
+    [cart, catalog.source, reference, promoCode, invoiceRequested, customer],
   );
 
   // El cupón viaja aunque todo sea por cotizar (buildOrderMessage lo anota).
@@ -79,37 +80,11 @@ export function useCheckout() {
     if (!message) return false;
     if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);
     setCopyState("copying");
-    const done = () => {
-      setCopyState("copied");
-      resetTimer.current = window.setTimeout(() => setCopyState("idle"), 2600);
-      return true;
-    };
-    try {
-      await navigator.clipboard.writeText(message);
-      return done();
-    } catch {
-      // Respaldo para navegadores sin Clipboard API o sin permiso. Con un diálogo modal
-      // abierto, el resto del documento es inerte: el área temporal va dentro del diálogo.
-      try {
-        const area = document.createElement("textarea");
-        area.value = message;
-        area.setAttribute("readonly", "");
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        const host = document.querySelector<HTMLElement>("dialog[open]") ?? document.body;
-        host.appendChild(area);
-        area.select();
-        const ok = document.execCommand("copy");
-        area.remove();
-        if (ok) return done();
-      } catch {
-        /* sigue al estado de error */
-      }
-      setCopyState("error");
-      resetTimer.current = window.setTimeout(() => setCopyState("idle"), 6000);
-      return false;
-    }
+    const ok = await copyText(message);
+    setCopyState(ok ? "copied" : "error");
+    resetTimer.current = window.setTimeout(() => setCopyState("idle"), ok ? 2600 : 6000);
+    return ok;
   }, [message]);
 
-  return { order, message, whatsappUrl, copy, copyState, setCopyState };
+  return { order, message, whatsappUrl, copy, copyState };
 }

@@ -1,0 +1,20 @@
+{
+  // Servicio de cobro de ALVENTO. Pasos en README.md.
+  "name": "alvento-pagos",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "tsconfig": "../tsconfig.json",
+  "vars": {
+    "SITIO": "https://tekataki.github.io/ALVENTO",
+    "ENVIO_CENTAVOS": ""
+  },
+  // La llave de Stripe se guarda aparte: npx wrangler secret put STRIPE_SECRET_KEY
+  "secrets": { "required": ["STRIPE_SECRET_KEY"] },
+  // El código de la tienda lee estas variables al compilar.
+  "define": {
+    "process.env.NEXT_PUBLIC_SITE_ENV": "\"production\"",
+    "process.env.NEXT_PUBLIC_BASE_PATH": "\"\"",
+    "process.env.NEXT_PUBLIC_SITE_URL": "undefined"
+  }
+}

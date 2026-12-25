@@ -1,23 +1,25 @@
 import Link from "next/link";
+import { Escenario } from "@/components/garment/Escenario";
 import { ArrowIcon } from "@/components/ui/icons";
-import styles from "./page.module.css";
+import styles from "./not-found.module.css";
 
+/** 404: la prenda también te da la espalda, pero hay por dónde regresar. */
 export default function NotFound() {
   return (
-    <div className="container">
-      <header className={styles.pageHead} style={{ minHeight: "60svh" }}>
-        <p className="label muted">404</p>
-        <h1 className={styles.pageTitle}>Esta página se la llevó el viento.</h1>
-        <p className={styles.pageLead}>La dirección no existe o la prenda ya no está publicada.</p>
-        <p style={{ marginTop: 28, display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link href="/tienda/" className="btn btn--lg">
-            Ver colección <ArrowIcon />
+    <div className={`container ${styles.page}`}>
+      <div>
+        <h1>Aquí no hay nada.</h1>
+        <p>La dirección cambió o la prenda ya no está publicada.</p>
+        <div className={styles.actions}>
+          <Link href="/#prendas" className="btn btn--lg">
+            Ver las prendas <ArrowIcon className="btn__arrow" />
           </Link>
           <Link href="/" className="btn btn--lg btn--ghost">
             Ir al inicio
           </Link>
-        </p>
-      </header>
+        </div>
+      </div>
+      <Escenario front="hoodie-negro-frente" back="hoodie-negro-espalda" home="back" alt="Hoodie negro de espaldas" label="Hoodie negro" sizes="(max-width: 899px) 92vw, 46vw" wall="404" />
     </div>
   );
 }

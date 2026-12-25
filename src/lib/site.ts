@@ -22,7 +22,7 @@ export const SITE = {
   name: "ALVENTO",
   tagline: "Streetwear mexicano",
   description:
-    "ALVENTO es streetwear mexicano de siluetas amplias y estructuradas. Hoodies y pants del DROP 001.",
+    "Streetwear mexicano de corte amplio y felpa pesada. Hoodies y pants en negro y gris jaspe: toca tu talla y pídelo por WhatsApp.",
   locale: "es_MX",
   lang: "es-MX",
   timeZone: "America/Mexico_City",

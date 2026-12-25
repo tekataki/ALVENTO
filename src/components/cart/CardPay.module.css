@@ -1,0 +1,11 @@
+.root {
+  margin-bottom: 10px;
+}
+
+.message:not(:empty) {
+  margin-top: 8px;
+  color: #a8330d;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}

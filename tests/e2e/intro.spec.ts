@@ -2,17 +2,16 @@ import { expect, test } from "@playwright/test";
 
 const html = (page: import("@playwright/test").Page) => page.locator("html");
 
-/** La intro v2 dura ~4.15 s desde que hidrata; la red de seguridad del arranque es de 7 s. */
+/** La apertura dura ~2.4 s desde que hidrata; la red de seguridad del arranque es de 7 s. */
 const INTRO_DONE = 7_500;
 
 test.describe("Intro de ALVENTO", () => {
-  test("se reproduce en el primer acceso, muestra el eslogan, libera scroll y muestra la campaña", async ({ page }) => {
+  test("se reproduce en el primer acceso, escribe la frase, libera scroll y abre la campaña", async ({ page }) => {
     await page.goto("");
     await expect(html(page)).toHaveAttribute("data-intro", "play");
-    // El nombre es legible desde el primer cuadro.
-    await expect(page.locator(".intro__layer--dark .intro__mark")).toBeVisible();
-    // El eslogan aparece bajo el wordmark antes de la revelación.
-    await expect(page.locator("[data-intro-slogan]")).toHaveCSS("opacity", "1", { timeout: 4_000 });
+    // El emblema se ve desde el primer cuadro y la frase, antes de que se abra la ventana.
+    await expect(page.locator(".intro__emblema")).toBeVisible();
+    await expect(page.locator("[data-intro-frase]")).toBeVisible();
     await expect(html(page)).toHaveAttribute("data-intro", "done", { timeout: INTRO_DONE });
     await expect(page.locator(".intro")).toBeHidden();
     const overflow = await page.evaluate(() => getComputedStyle(document.documentElement).overflow);
@@ -20,13 +19,6 @@ test.describe("Intro de ALVENTO", () => {
     await expect(page.getByRole("heading", { level: 1, name: /El viento marca el camino/ })).toBeVisible();
     await expect(page.getByTestId("hero-cta")).toBeVisible();
     await expect(page.locator("[data-site-header]")).toHaveCSS("opacity", "1");
-  });
-
-  test("dura más que la v1: sigue en pantalla a los 2.5 s", async ({ page }) => {
-    await page.goto("");
-    await expect(html(page)).toHaveAttribute("data-intro", "play");
-    await page.waitForTimeout(2_500);
-    await expect(html(page)).toHaveAttribute("data-intro", "play");
   });
 
   test("Escape la salta de inmediato", async ({ page }) => {
@@ -38,7 +30,7 @@ test.describe("Intro de ALVENTO", () => {
 
   test("el botón visible la salta", async ({ page }) => {
     await page.goto("");
-    await page.getByRole("button", { name: "Saltar intro" }).click();
+    await page.getByRole("button", { name: "Saltar" }).click();
     await expect(html(page)).toHaveAttribute("data-intro", "done", { timeout: 800 });
   });
 
@@ -54,7 +46,7 @@ test.describe("Intro de ALVENTO", () => {
   });
 
   test("se omite con un ancla de compra o en una página interna", async ({ page }) => {
-    await page.goto("#carrito");
+    await page.goto("#prendas");
     await expect(html(page)).not.toHaveAttribute("data-intro", /play|reduced/);
     await page.goto("tienda/");
     await expect(html(page)).not.toHaveAttribute("data-intro", /play|reduced/);
@@ -65,7 +57,7 @@ test.describe("Intro de ALVENTO", () => {
     const page = await context.newPage();
     await page.goto("");
     await expect(html(page)).toHaveAttribute("data-intro", "reduced");
-    await expect(page.locator(".intro__layer--light")).toBeHidden();
+    await expect(page.locator("[data-intro-ventana]")).toBeHidden();
     await expect(html(page)).toHaveAttribute("data-intro", "done", { timeout: 2_200 });
     await context.close();
   });

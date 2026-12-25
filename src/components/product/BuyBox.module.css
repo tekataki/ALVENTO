@@ -1,0 +1,204 @@
+.box {
+  display: grid;
+}
+
+.name {
+  font-size: clamp(2.125rem, 1.4rem + 2.3vw, 3.5rem);
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: -0.045em;
+  line-height: 0.96;
+}
+
+.price {
+  margin-top: 14px;
+  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.summary {
+  max-width: 42ch;
+  margin-top: 10px;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.group {
+  position: relative;
+  min-width: 0;
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.group legend {
+  margin-bottom: 9px;
+  padding: 0;
+  font-weight: 650;
+}
+
+/* ── Color ───────────────────────────────────────────────────────────────── */
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.color {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 18px 0 13px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--line-control);
+  font-weight: 600;
+  cursor: pointer;
+  transition: box-shadow 0.25s var(--ease-out);
+}
+
+.color input,
+.size input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.color:has(input:checked) {
+  box-shadow: inset 0 0 0 2.5px var(--ink);
+}
+
+.color:has(input:focus-visible),
+.size:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(20, 14, 9, 0.2);
+}
+
+/* ── Talla ───────────────────────────────────────────────────────────────── */
+.sizeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  margin-top: -10px;
+}
+
+.sizeHead p {
+  font-weight: 650;
+}
+
+.guide {
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-control);
+  text-underline-offset: 0.25em;
+}
+
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.size {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 58px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fffdf9;
+  box-shadow: inset 0 0 0 1px var(--line-control);
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-stretch: 108%;
+  cursor: pointer;
+  transition:
+    background-color 0.22s var(--ease-out),
+    color 0.22s var(--ease-out),
+    box-shadow 0.22s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .size:not([data-off]):hover {
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+}
+
+.size:has(input:checked) {
+  background: var(--ink);
+  color: var(--hueso);
+}
+
+.size[data-off] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(40, 28, 18, 0.2);
+  color: rgba(40, 28, 18, 0.62);
+  cursor: not-allowed;
+}
+
+.size[data-off]::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 50%;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(-24deg);
+}
+
+.message {
+  min-height: 1.5em;
+  margin: 9px 0 10px;
+  font-weight: 600;
+}
+
+.star {
+  width: 20px;
+  height: auto;
+  transition: transform 0.8s var(--ease-wind);
+}
+
+@media (hover: hover) {
+  .want:hover .star {
+    transform: rotate(180deg) scale(1.15);
+  }
+}
+
+.note {
+  margin-top: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.ask {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  margin-top: 8px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-control);
+  text-underline-offset: 0.25em;
+}

@@ -5,6 +5,10 @@ import { defineConfig, devices } from "@playwright/test";
  * ruta base de GitHub Pages (/ALVENTO). Usa el Edge instalado (sin descargas).
  *
  *   npm run test:e2e        (construye la vista previa y corre todo)
+ *
+ * Safari de iPhone (WebKit) es opcional porque se descarga una vez:
+ *   npx playwright install webkit
+ *   E2E_WEBKIT=1 npm run test:e2e
  */
 const PORT = Number(process.env.E2E_PORT ?? 4173);
 export const BASE = `http://localhost:${PORT}/ALVENTO`;
@@ -19,7 +23,6 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
   use: {
     baseURL: `${BASE}/`,
-    channel: "msedge",
     locale: "es-MX",
     timezoneId: "America/Mexico_City",
     trace: "retain-on-failure",
@@ -31,6 +34,7 @@ export default defineConfig({
       name: "movil",
       use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3, channel: "msedge" },
     },
+    ...(process.env.E2E_WEBKIT ? [{ name: "iphone", use: { ...devices["iPhone 14"] } }] : []),
   ],
   webServer: {
     command: "node scripts/serve-out.mjs",

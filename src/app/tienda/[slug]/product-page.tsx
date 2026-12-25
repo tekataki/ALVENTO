@@ -15,9 +15,8 @@ import styles from "../tienda.module.css";
 function ComingSoon() {
   return (
     <div className={`container ${styles.soon}`}>
-      <p className="eyebrow">DROP 001</p>
       <h1 className={styles.soonTitle}>Las prendas se publican pronto.</h1>
-      <p className={styles.lead}>Estamos confirmando precios, tallas y existencias. Mientras, mira el drop y el lookbook.</p>
+      <p className={styles.lead}>Estamos confirmando precios, tallas y existencias. Mientras, mira lo que viene.</p>
       <div className={styles.soonActions}>
         <Link href="/drops/" className="btn btn--lg">
           <RollLabel>Ver drops</RollLabel>

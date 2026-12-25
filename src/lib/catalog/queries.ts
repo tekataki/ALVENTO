@@ -18,14 +18,6 @@ export function availabilityOf(variant: Pick<Variant, "status" | "stock">): Avai
   return "available";
 }
 
-export const availabilityLabel: Record<Availability, string> = {
-  available: "Disponible",
-  low: "Pocas piezas",
-  sold_out: "Agotado",
-  unknown: "Disponibilidad por confirmar",
-  unavailable: "No disponible",
-};
-
 export type BlockReason = "not_published" | "drop_not_live" | "unavailable" | "sold_out" | "price_pending";
 
 export const blockReasonLabel: Record<BlockReason, string> = {

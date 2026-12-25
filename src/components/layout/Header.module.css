@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Encabezado. Va debajo de la barra de anuncios (top: --chrome-top); al bajar,
    html[data-scrolled] lo sube a --preview-h con transform (sin saltos de layout).
-   Capas: ::before = gradiente para leer sobre la foto · ::after = fondo sólido.
+   ::before = gradiente para leer sobre la foto · ::after = fondo sólido.
    ───────────────────────────────────────────────────────────────────────────── */
 .header {
   position: fixed;
@@ -31,27 +31,42 @@
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  transition: opacity var(--base) var(--ease-out);
+  transition:
+    opacity var(--base) var(--ease-out),
+    background-color var(--base) var(--ease-out);
 }
 
-/* Gradiente sutil para leer el header sobre la foto. */
 .header::before {
-  inset: 0 0 -40px 0;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0));
+  inset: 0 0 -48px 0;
+  background: linear-gradient(to bottom, rgba(8, 6, 4, 0.5), rgba(8, 6, 4, 0));
   opacity: 0;
 }
 
-/* Fondo sólido: blanco translúcido con desenfoque. */
 .header::after {
   inset: 0;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  background: rgba(247, 243, 236, 0.92);
+  backdrop-filter: saturate(1.3) blur(14px);
+  -webkit-backdrop-filter: saturate(1.3) blur(14px);
   border-bottom: 1px solid var(--line);
 }
 
-.header[data-overlay] {
-  color: var(--white);
+/* Celular: papel casi sólido; desenfocar lo que pasa detrás en cada cuadro gasta batería. */
+@media (max-width: 767px) {
+  .header::after {
+    background: rgba(247, 243, 236, 0.975);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+.header[data-overlay],
+.header[data-dark] {
+  color: var(--hueso);
+}
+
+.header[data-dark]::after {
+  background: rgba(9, 11, 17, 0.92);
+  border-bottom-color: rgba(239, 232, 218, 0.14);
 }
 
 .header[data-overlay]::before {
@@ -62,24 +77,23 @@
   opacity: 0;
 }
 
-.header[data-overlay] :focus-visible {
+:is(.header[data-overlay], .header[data-dark]) :focus-visible {
   outline-color: var(--white);
   box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.5);
 }
 
 /* Antes de la primera medición (HTML del servidor, hasta hidratar): si la página abre con
-   una foto de héroe ([data-header-overlay]), el encabezado nace transparente y no destella
-   en blanco. Solo con JavaScript: sin él nadie lo vuelve sólido al bajar. */
+   una foto a sangre, el encabezado nace transparente y no destella en claro. */
 @media (scripting: enabled) {
-  :global(html:has([data-header-overlay])) .header:not([data-measured]) {
-    color: var(--white);
+  :global(html:has([data-header-overlay="hero"])) .header:not([data-measured]) {
+    color: var(--hueso);
   }
 
-  :global(html:has([data-header-overlay])) .header:not([data-measured])::before {
+  :global(html:has([data-header-overlay="hero"])) .header:not([data-measured])::before {
     opacity: 1;
   }
 
-  :global(html:has([data-header-overlay])) .header:not([data-measured])::after {
+  :global(html:has([data-header-overlay="hero"])) .header:not([data-measured])::after {
     opacity: 0;
   }
 }
@@ -92,9 +106,9 @@
   height: 100%;
   max-width: var(--max);
   margin-inline: auto;
-  /* viewport-fit=cover: en horizontal la hamburguesa y el carrito no quedan bajo el notch. */
-  padding-left: max(6px, calc(var(--gutter) - 10px), env(safe-area-inset-left));
-  padding-right: max(6px, calc(var(--gutter) - 10px), env(safe-area-inset-right));
+  /* viewport-fit=cover: en horizontal el menú y el carrito no quedan bajo la muesca. */
+  padding-left: max(6px, calc(var(--gutter) - 12px), env(safe-area-inset-left));
+  padding-right: max(6px, calc(var(--gutter) - 12px), env(safe-area-inset-right));
 }
 
 .start {
@@ -114,32 +128,20 @@
 
 /* ── Hamburguesa ─────────────────────────────────────────────────────────── */
 .menuBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-width: var(--touch);
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch);
   height: var(--touch);
-  padding: 0 14px;
   border-radius: var(--radius-pill);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   transition: background-color var(--fast) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 
-.menuLabel {
-  display: none;
-}
-
-/* Trazos: el primero completo, los otros dos más cortos (líneas de viento). */
 .glyph {
   position: relative;
   display: block;
   flex: none;
-  width: 20px;
+  width: 22px;
   height: 14px;
 }
 
@@ -148,8 +150,8 @@
   left: 0;
   top: 50%;
   width: 100%;
-  height: 1.6px;
-  margin-top: -0.8px;
+  height: 2px;
+  margin-top: -1px;
   border-radius: 2px;
   background: currentColor;
   transition:
@@ -164,38 +166,28 @@
 
 .glyph > span:nth-child(2) {
   width: 64%;
-  transition-delay: 40ms;
 }
 
 .glyph > span:nth-child(3) {
   transform: translateY(6px);
   width: 82%;
-  transition-delay: 80ms;
 }
 
 @media (hover: hover) {
   .menuBtn:hover {
-    background: rgba(0, 0, 0, 0.05);
+    background: rgba(40, 28, 18, 0.07);
   }
 
-  .header[data-overlay] .menuBtn:hover {
+  :is(.header[data-overlay], .header[data-dark]) .menuBtn:hover {
     background: rgba(255, 255, 255, 0.14);
   }
 
-  :hover > .glyph > span:nth-child(1) {
-    width: 58%;
-  }
-
-  :hover > .glyph > span:nth-child(2) {
-    width: 100%;
-  }
-
+  :hover > .glyph > span:nth-child(2),
   :hover > .glyph > span:nth-child(3) {
-    width: 44%;
+    width: 100%;
   }
 }
 
-/* X: menú abierto (después del hover para ganarle con la misma especificidad). */
 [aria-expanded="true"] > .glyph > span:nth-child(1),
 :global([data-glyph-x]) .glyph > span:nth-child(1) {
   width: 100%;
@@ -215,61 +207,74 @@
   transform: rotate(-45deg);
 }
 
-/* ── Wordmark ────────────────────────────────────────────────────────────── */
+/* ── Logo ────────────────────────────────────────────────────────────────── */
 .logo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: var(--touch);
-  padding-inline: 10px;
+  height: 100%;
+  padding-inline: 8px;
   border-radius: var(--radius-sm);
 }
 
 .wordmark {
-  height: 14px;
+  height: 50px;
   width: auto;
+  /* Las letras quedan al centro óptico: la punta de arriba es más larga que la de abajo. */
+  transform: translateY(-3px);
 }
 
-/* Destello de viento en hover: una franja más tenue cruza el wordmark. */
+/* ── Navegación (compu) ──────────────────────────────────────────────────── */
+.nav {
+  display: none;
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Un arco delgado bajo la palabra, como la órbita. */
+.navLink::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 5px;
+  height: 8px;
+  border-bottom: 2px solid currentColor;
+  border-radius: 0 0 60% 40% / 0 0 100% 100%;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.5s var(--ease-wind);
+}
+
 @media (hover: hover) {
-  .logo:hover .wordmark {
-    -webkit-mask-image: linear-gradient(100deg, #000 38%, rgba(0, 0, 0, 0.3) 50%, #000 62%);
-    mask-image: linear-gradient(100deg, #000 38%, rgba(0, 0, 0, 0.3) 50%, #000 62%);
-    -webkit-mask-size: 300% 100%;
-    mask-size: 300% 100%;
-    animation: wordmark-sheen 1.1s var(--ease-wind) both;
-  }
-}
-
-@keyframes wordmark-sheen {
-  from {
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
-  }
-  to {
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
+  .navLink:hover::after {
+    clip-path: inset(0 0 0 0);
   }
 }
 
 /* ── WhatsApp y carrito ──────────────────────────────────────────────────── */
 .iconLink {
-  display: inline-grid;
+  display: none;
   place-items: center;
-  /* Nunca se encoge por debajo del área táctil (la columna derecha es minmax(0, 1fr)). */
   flex: none;
-  width: 44px;
+  width: var(--touch);
   height: var(--touch);
   border-radius: var(--radius-pill);
   transition: background-color var(--fast) var(--ease-out);
 }
 
-/* Envoltura que se eleva en hover (el icono interior lo anima GSAP al recibir prendas). */
 .lift {
   position: relative;
   display: inline-grid;
   place-items: center;
-  transition: transform 0.45s var(--ease-wind);
 }
 
 .cartBtn {
@@ -278,15 +283,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-width: var(--touch);
   height: var(--touch);
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: var(--radius-pill);
-  font-size: var(--text-sm);
+  font-size: 1rem;
   font-weight: 600;
   transition: background-color var(--fast) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
+}
+
+.cartLabel {
+  display: none;
 }
 
 .bag {
@@ -306,33 +315,26 @@
 @media (hover: hover) {
   .iconLink:hover,
   .cartBtn:hover {
-    background: rgba(0, 0, 0, 0.05);
+    background: rgba(40, 28, 18, 0.07);
   }
 
-  .header[data-overlay] .iconLink:hover,
-  .header[data-overlay] .cartBtn:hover {
+  :is(.header[data-overlay], .header[data-dark]) :is(.iconLink, .cartBtn):hover {
     background: rgba(255, 255, 255, 0.14);
-  }
-
-  .iconLink:hover .lift,
-  .cartBtn:hover .lift {
-    transform: translateY(-3px);
   }
 }
 
-/* Contador: el número entrante sube y el saliente se va (o al revés al quitar). */
 .badge {
   position: relative;
   display: inline-grid;
   place-items: center;
   overflow: hidden;
-  min-width: 20px;
-  height: 20px;
+  min-width: 23px;
+  height: 23px;
   padding: 0 6px;
   border-radius: var(--radius-pill);
   background: var(--ink);
-  color: var(--white);
-  font-size: 11px;
+  color: var(--hueso);
+  font-size: 13px;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -342,13 +344,13 @@
     box-shadow var(--base) var(--ease-out);
 }
 
-.header[data-overlay] .badge {
-  background: var(--white);
+:is(.header[data-overlay], .header[data-dark]) .badge {
+  background: var(--hueso);
   color: var(--ink);
 }
 
 .badge[data-empty],
-.header[data-overlay] .badge[data-empty] {
+:is(.header[data-overlay], .header[data-dark]) .badge[data-empty] {
   background: transparent;
   color: inherit;
   box-shadow: inset 0 0 0 1.5px currentColor;
@@ -399,50 +401,48 @@
   }
 }
 
-/* ── Tamaños ─────────────────────────────────────────────────────────────── */
-/* Celular angosto: el wordmark cede su aire lateral para que WhatsApp y un contador de dos
-   cifras quepan a 360 px sin encimarse sobre el logo. */
-@media (max-width: 389px) {
-  .logo {
-    padding-inline: 4px;
-  }
-}
-
-/* Muy angosto (< 360 px): WhatsApp sigue en la barra y en el menú. */
-@media (max-width: 359px) {
-  .iconLink {
-    display: none;
-  }
-}
-
+/* ── Compu ───────────────────────────────────────────────────────────────── */
 @media (min-width: 768px) {
-  .menuBtn {
-    padding: 0 20px 0 14px;
-  }
-
-  .menuLabel {
-    display: inline-block;
+  .iconLink {
+    display: inline-grid;
   }
 
   .wordmark {
-    height: 16px;
+    height: 56px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .inner {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    column-gap: 6px;
+    padding-left: max(calc(var(--gutter) - 14px), env(safe-area-inset-left));
   }
 
-  .end {
-    gap: 4px;
+  .logo {
+    padding-inline: 8px 18px;
+  }
+
+  .nav {
+    display: block;
+    justify-self: start;
+  }
+
+  .nav ul {
+    display: flex;
+    align-items: center;
+  }
+
+  .cartLabel {
+    display: inline;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .header,
-  .lift,
-  .glyph > span {
+  .glyph > span,
+  .navLink::after {
     transition-duration: 0.01ms;
-    transition-delay: 0s;
-  }
-
-  .logo:hover .wordmark {
-    animation: none;
   }
 
   .digit[data-in],

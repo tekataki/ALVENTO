@@ -29,11 +29,13 @@ export function buildOrderMessage(order: OrderRequest): string {
   const allQuoted = order.quoteUnits > 0 && order.quoteUnits === order.units;
   const totals = [allQuoted ? "Subtotal: por cotizar" : `Subtotal: ${formatMXN(order.subtotalCents)} MXN`];
   if (order.quoteUnits > 0) totals.push(`Por cotizar: ${order.quoteUnits} ${order.quoteUnits === 1 ? "pieza" : "piezas"}`);
-  if (order.discount) {
-    totals.push(`Descuento ${order.discount.code} (−${order.discount.percent} %): −${formatMXN(order.discount.amountCents)}`);
+  // El código de atleta lleva su nombre: así se sabe qué venta llegó por quién.
+  const codeLabel = order.promo ? (order.promo.athlete ? `Código de atleta ${order.promo.code} (${order.promo.athlete})` : `Cupón ${order.promo.code}`) : "";
+  if (order.discount && order.promo) {
+    totals.push(`${codeLabel} −${order.discount.percent} %: −${formatMXN(order.discount.amountCents)}`);
   } else if (order.promo) {
-    // Sin subtotal con precio todavía: el cupón viaja para aplicarse al cotizar.
-    totals.push(`Cupón ${order.promo.code} (−${order.promo.percent} %): para aplicar en la cotización`);
+    // Sin subtotal con precio todavía: el código viaja para aplicarse al cotizar.
+    totals.push(`${codeLabel} −${order.promo.percent} %: para aplicar en la cotización`);
   }
   totals.push("Envío: por calcular");
   totals.push(
@@ -42,8 +44,16 @@ export function buildOrderMessage(order: OrderRequest): string {
       : "*Total: se confirma con la cotización y el envío*",
   );
 
+  const { name, city, note } = order.customer;
+  const person = [
+    name ? `Nombre: ${name}` : null,
+    city ? `Ciudad: ${city}` : null,
+    order.invoiceRequested ? "🧾 Necesito factura: te comparto mis datos fiscales por aquí." : null,
+    note ? `Nota: ${note}` : null,
+  ].filter((v): v is string => v !== null);
+
   return [
-    "Hola, ALVENTO 👋 Quiero hacer este pedido:",
+    name ? `Hola, ALVENTO 👋 Soy ${name} y quiero hacer este pedido:` : "Hola, ALVENTO 👋 Quiero hacer este pedido:",
     "",
     `🧾 *TICKET ${order.reference}*`,
     ticketDate(order.createdAt),
@@ -51,8 +61,7 @@ export function buildOrderMessage(order: OrderRequest): string {
     ...lines,
     RULE,
     ...totals,
-    RULE,
-    order.invoiceRequested ? "🧾 Necesito factura: te comparto mis datos fiscales por aquí." : "Factura: no la necesito.",
+    ...(person.length ? [RULE, ...person] : []),
     "",
     "Entiendo que es una solicitud hasta que confirmen existencias, envío y pago.",
   ].join("\n");
@@ -62,6 +71,12 @@ export function buildOrderMessage(order: OrderRequest): string {
 export function buildWhatsAppUrl(phone: string | null, message: string): string | null {
   if (!phone || !/^\d{10,15}$/.test(phone)) return null;
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
+
+/** "La quiero": una pieza del próximo drop que todavía no se vende. */
+export function wantMessage(name: string, color: string, drop?: string | null, size?: string | null): string {
+  const piece = `${name} (${color.toLowerCase()})${size ? `, talla ${size}` : ""}`;
+  return `Hola, ALVENTO 👋 Quiero esta pieza${drop ? ` del ${drop}` : ""}: ${piece}. ¿Me avisan cuando salga?${size ? "" : " Mi talla es: "}`;
 }
 
 /** Enlace de WhatsApp con un saludo (contacto, dudas de una prenda, registro). */

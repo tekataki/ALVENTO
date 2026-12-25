@@ -2,29 +2,24 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Estrella } from "@/components/brand/Emblema";
+import { Orbita } from "@/components/garment/Escenario";
+import { Garment, type GarmentHandle, type Side } from "@/components/garment/Garment";
 import { Photo } from "@/components/Photo";
-import { Price, QUOTE_LABEL } from "@/components/product/Price";
+import { Price } from "@/components/product/Price";
+import { QuickSizes } from "@/components/product/QuickSizes";
 import { useStore } from "@/components/store/StoreProvider";
-import { CheckIcon, EyeIcon, PlusIcon } from "@/components/ui/icons";
-import {
-  availabilityOf,
-  checkPurchasable,
-  colorAvailability,
-  dropOf,
-  priceOf,
-  variantsOfColor,
-  type Availability,
-} from "@/lib/catalog/queries";
-import type { Product, ProductColor, Variant } from "@/lib/catalog/types";
-import { flyToCart } from "@/lib/fly-to-cart";
-import { FINE_POINTER, gsap, prefersReducedMotion } from "@/lib/motion";
+import { checkPurchasable, colorAvailability, dropOf, variantsOfColor, type Availability } from "@/lib/catalog/queries";
+import type { Product, ProductColor } from "@/lib/catalog/types";
+import { wantMessage, whatsappLink } from "@/lib/checkout/whatsapp";
+import { getMedia } from "@/lib/media";
+import { FINE_POINTER, gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/motion";
 import { productHref } from "@/lib/routes";
 import styles from "./ProductCard.module.css";
 
-/** Retícula: 2 columnas en móvil y tableta, 4 en escritorio. */
-export const CARD_SIZES = "(max-width: 899px) 50vw, (max-width: 1680px) 25vw, 420px";
+/** Retícula: 2 columnas en celular y tableta, 4 en compu. */
+export const CARD_SIZES = "(max-width: 899px) 48vw, (max-width: 1680px) 24vw, 400px";
 
-/** Chips de estado sobre la foto (las existencias vienen del catálogo). */
 const STATUS_CHIP: Partial<Record<Availability, string>> = {
   low: "Pocas piezas",
   sold_out: "Agotado",
@@ -36,216 +31,148 @@ interface Props {
   color: ProductColor;
   priority?: boolean;
   sizes?: string;
-  /** Fotos en orden de tarjeta (portada primero). Por defecto, la galería del color. */
-  images?: string[];
-  /** Barra "Agregar rápido" por talla (solo puntero fino). */
-  quickAdd?: boolean;
+  /** Foto con modelo en lugar de la prenda ("En ella" / "En él"). */
+  photo?: string | null;
   /** Nivel del nombre: h2 bajo un h1 de página, h3 dentro de una sección. */
   titleAs?: "h2" | "h3";
-  /**
-   * Galería deslizable en táctil. Apágala en filas que ya se deslizan de lado
-   * ("Completa el look"): dos scrolls horizontales anidados atrapan el gesto.
-   */
-  swipe?: boolean;
+  /** Sin caja propia: la prenda flota sobre el fondo de la sección. */
+  bare?: boolean;
+  /** Al llegar a la pantalla entra de espaldas y se voltea. */
+  entrance?: boolean;
+  /** Orden en la fila: escalona la entrada y desfasa el vaivén. */
+  index?: number;
 }
 
-type Flash = { size: string; kind: "added" | "limit" | "blocked"; text: string };
-
 /**
- * Tarjeta de producto × color. Escritorio: segunda foto en hover (fundido + zoom) y
- * barra de tallas para agregar sin salir del catálogo. Táctil: galería deslizable y
- * botón "+" siempre visible que abre la vista rápida.
+ * Tarjeta de compra. La prenda flota y, al pasar el cursor o tocar "Espalda", se da la
+ * vuelta. Debajo, las tallas: tocar una la agrega al carrito, sin pasos intermedios.
+ * Las piezas de un drop que no ha abierto se piden con "La quiero" por WhatsApp.
  */
 export function ProductCard({
   product,
   color,
   priority = false,
   sizes = CARD_SIZES,
-  images: imagesProp,
-  quickAdd = true,
+  photo = null,
   titleAs = "h3",
-  swipe = true,
+  bare = false,
+  entrance = false,
+  index = 0,
 }: Props) {
-  const { catalog, allowReference, openQuickView, addToCart } = useStore();
+  const { catalog, allowReference } = useStore();
   const cardRef = useRef<HTMLElement>(null);
-  const mediaRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const flashTimer = useRef<number | undefined>(undefined);
-  const lastCover = useRef<string | null>(null);
-  const [slide, setSlide] = useState(0);
-  const [flash, setFlash] = useState<Flash | null>(null);
+  const garmentRef = useRef<GarmentHandle>(null);
 
-  const images = (imagesProp?.length ? imagesProp : color.images).slice(0, 3);
-  const cover = images[0] ?? null;
+  const cutout = color.cutout ?? null;
+  // La cara principal es la de la primera foto: en Norte y Piloto manda la espalda.
+  const home: Side = cutout && color.images[0] === cutout.back ? "back" : "front";
+  const [side, setSide] = useState<Side>(home);
+  const [turns, setTurns] = useState(0);
+  const other: Side = home === "front" ? "back" : "front";
+
   const href = productHref(product.slug, color.id);
-  const availability = colorAvailability(product, color.id);
   const drop = dropOf(catalog, product);
-  const quote = priceOf(product, null, allowReference).cents === null;
   const variants = variantsOfColor(product, color.id);
   const sample = variants[0];
-  const sampleCheck = sample ? checkPurchasable(catalog, product, sample, allowReference) : null;
-  // Bloqueos de toda la prenda (no publicada o drop cerrado): sin agregar rápido.
-  const productBlocked = !sampleCheck || (!sampleCheck.ok && (sampleCheck.reason === "not_published" || sampleCheck.reason === "drop_not_live"));
-  const canQuickAdd = quickAdd && !productBlocked;
-  const allSoldOut = variants.length > 0 && variants.every((v) => availabilityOf(v) === "sold_out");
+  const check = sample ? checkPurchasable(catalog, product, sample, allowReference) : null;
+  const upcoming = Boolean(check && !check.ok && check.reason === "drop_not_live");
+  const blocked = !check || (!check.ok && check.reason === "not_published");
+  const availability = colorAvailability(product, color.id);
+  const chip = upcoming ? undefined : STATUS_CHIP[availability];
   const Title = titleAs;
+  const label = `${product.name}, ${color.name}`;
 
-  const statusChip = STATUS_CHIP[availability];
-  const srStatus = [drop?.code, statusChip, product.colors.length > 1 ? `${product.colors.length} colores` : null].filter(Boolean).join(". ");
+  const { phone, status } = catalog.settings.whatsapp;
+  const wantUrl = upcoming && status === "confirmed" ? whatsappLink(phone, wantMessage(product.name, color.name, drop?.code)) : null;
 
-  // Galería táctil: punto activo según el desplazamiento.
+  const turn = (to?: Side) => {
+    const next = garmentRef.current?.turn(to);
+    if (!next) return;
+    setSide(next);
+    setTurns((n) => n + 1);
+  };
+
+  // Entrada: llega de espaldas y se voltea, una tras otra.
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const onScroll = () => setSlide(Math.round(track.scrollLeft / Math.max(1, track.clientWidth)));
-    track.addEventListener("scroll", onScroll, { passive: true });
-    return () => track.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Cambio de portada (Para ella / Para él): la nueva foto entra con un fundido.
-  useEffect(() => {
-    const previous = lastCover.current;
-    lastCover.current = cover;
-    if (previous === null || previous === cover) return;
-    const track = trackRef.current;
-    if (track) track.scrollLeft = 0;
-    if (prefersReducedMotion()) return;
-    const frame = mediaRef.current?.querySelector("[data-card-image]")?.closest("picture");
-    if (!frame) return;
-    const tween = gsap.fromTo(frame, { opacity: 0, scale: 1.05 }, { opacity: 1, scale: 1, duration: 0.7, ease: "alvento", clearProps: "opacity,transform" });
-    // Revertir (no solo matar): con otro cambio a media animación la foto sigue en la
-    // galería (p. ej. Para ella → Todo) y se quedaba a media opacidad.
+    const card = cardRef.current;
+    if (!entrance || !card || !cutout) return;
+    if (prefersReducedMotion()) {
+      garmentRef.current?.turn(home);
+      return;
+    }
+    let call: gsap.core.Tween | null = null;
+    const trigger = ScrollTrigger.create({
+      trigger: card,
+      start: "top 78%",
+      once: true,
+      onEnter: () => {
+        call = gsap.delayedCall(0.12 + (index % 4) * 0.13, () => garmentRef.current?.turn(home));
+      },
+    });
     return () => {
-      tween.revert();
+      trigger.kill();
+      call?.kill();
     };
-  }, [cover]);
+  }, [entrance, cutout, home, index]);
 
+  // Cursor: la prenda se voltea al pasar y regresa al salir.
   useEffect(() => {
-    const timer = flashTimer;
-    return () => window.clearTimeout(timer.current);
-  }, []);
+    const card = cardRef.current;
+    if (!card || !cutout || photo || !window.matchMedia(FINE_POINTER).matches) return;
+    const stage = card.querySelector<HTMLElement>("[data-escenario]");
+    if (!stage) return;
+    const go = (to: Side) => () => {
+      setSide(garmentRef.current?.turn(to) ?? to);
+      setTurns((n) => n + 1);
+    };
+    const enter = go(other);
+    const leave = go(home);
+    stage.addEventListener("pointerenter", enter);
+    stage.addEventListener("pointerleave", leave);
+    return () => {
+      stage.removeEventListener("pointerenter", enter);
+      stage.removeEventListener("pointerleave", leave);
+    };
+  }, [cutout, photo, home, other]);
 
-  const showFlash = (next: Flash) => {
-    window.clearTimeout(flashTimer.current);
-    setFlash(next);
-    flashTimer.current = window.setTimeout(() => setFlash(null), next.kind === "added" ? 1700 : 2600);
-  };
-
-  // Foto que se ve ahora: la segunda con hover/foco (puntero fino) o la del carrusel (táctil).
-  const visibleImage = (): HTMLImageElement | null => {
-    const frames = trackRef.current ? Array.from(trackRef.current.querySelectorAll<HTMLImageElement>("img")) : [];
-    if (window.matchMedia(FINE_POINTER).matches) {
-      // La segunda foto se ve con hover y también con foco dentro de la tarjeta (CSS).
-      return frames[1] && cardRef.current?.matches(":hover, :focus-within") ? frames[1] : (frames[0] ?? null);
-    }
-    return frames[slide] ?? frames[0] ?? null;
-  };
-
-  const add = (variant: Variant) => {
-    const result = addToCart(variant.id, 1);
-    if (result.ok) {
-      // Vuela la foto que estás viendo (con hover es la segunda, no la portada).
-      void flyToCart(visibleImage() ?? mediaRef.current);
-      showFlash({ size: variant.size, kind: "added", text: `Talla ${variant.size} agregada` });
-    } else if (result.reason === "limit") {
-      showFlash({ size: variant.size, kind: "limit", text: `No hay más piezas en ${variant.size}` });
-    } else {
-      showFlash({ size: variant.size, kind: "blocked", text: result.reason === "sold_out" ? `${variant.size} agotada` : "No disponible" });
-    }
-  };
-
-  // La foto visible viaja a la vista rápida (y la galería empieza en ella).
-  const openQuick = (trigger: HTMLButtonElement) => {
-    openQuickView({ productId: product.id, colorId: color.id, sourceImage: visibleImage() }, trigger);
-  };
+  const showPhoto = photo && getMedia(photo) ? photo : null;
 
   return (
-    <article ref={cardRef} className={styles.card} data-testid="product-card" data-availability={availability} data-swipe={swipe ? undefined : "off"}>
-      <div ref={mediaRef} className={styles.media}>
-        <Link href={href} className={styles.imageLink} tabIndex={-1} aria-hidden="true" draggable={false}>
-          <div ref={trackRef} className={styles.track}>
-            {images.map((id, i) => (
-              <Photo
-                key={id}
-                id={id}
-                sizes={sizes}
-                priority={priority && i === 0}
-                alt={i === 0 ? undefined : ""}
-                className={styles.frame}
-                imgClassName={styles.img}
-                draggable={false}
-                data-card-image={i === 0 ? "" : undefined}
-                data-media-id={id}
-              />
-            ))}
-          </div>
-        </Link>
-
-        {images.length > 1 ? (
-          <div className={styles.dots} aria-hidden="true">
-            {images.map((id, i) => (
-              <span key={id} data-active={i === slide ? "" : undefined} />
-            ))}
-          </div>
+    <article ref={cardRef} className={styles.card} data-bare={bare ? "" : undefined} data-testid="product-card" data-availability={upcoming ? "upcoming" : availability}>
+      <div className={styles.stage} data-escenario="">
+        {cutout && !showPhoto ? <Orbita key={turns} /> : null}
+        <div className={styles.piece} data-hidden={showPhoto ? "" : undefined}>
+          {cutout ? (
+            <Garment
+              ref={garmentRef}
+              front={cutout.front}
+              back={cutout.back}
+              alt={getMedia(color.images[0])?.alt ?? label}
+              sizes={sizes}
+              priority={priority}
+              initial={entrance ? other : home}
+              phase={index * 1.7}
+            />
+          ) : (
+            <Photo id={color.images[0] ?? ""} sizes={sizes} priority={priority} className={styles.photo} imgClassName={styles.photoImg} />
+          )}
+        </div>
+        {showPhoto ? (
+          <Photo key={showPhoto} id={showPhoto} sizes={sizes} className={`${styles.photo} ${styles.worn}`} imgClassName={styles.photoImg} />
         ) : null}
 
-        <div className={styles.chips} aria-hidden="true">
-          {drop ? <span className={`chip ${styles.chip}`}>{drop.code}</span> : null}
-          {quote ? <span className={`chip chip--light ${styles.chip}`}>{QUOTE_LABEL}</span> : null}
-          {statusChip ? (
-            <span className={`chip chip--light ${styles.chip}`} data-state={availability}>
-              {statusChip}
-            </span>
-          ) : null}
-        </div>
+        <Link href={href} className={styles.cover} tabIndex={-1} aria-hidden="true" draggable={false} />
 
-        <button
-          type="button"
-          className={styles.quick}
-          aria-label={`Vista rápida: ${product.name}, ${color.name}`}
-          aria-haspopup="dialog"
-          data-testid="quick-view-btn"
-          data-tip="Vista rápida"
-          data-lift={canQuickAdd ? "" : undefined}
-          onClick={(e) => openQuick(e.currentTarget)}
-        >
-          <PlusIcon size={20} className={styles.iconTouch} />
-          <EyeIcon size={19} className={styles.iconFine} />
-        </button>
-
-        {canQuickAdd ? (
-          <div
-            className={styles.quickAdd}
-            role="group"
-            aria-label={`Agregar rápido: ${product.name}, ${color.name}`}
-            data-testid="quick-add"
-            data-flash={flash?.kind}
+        {cutout && !showPhoto ? (
+          <button
+            type="button"
+            className={styles.turn}
+            data-testid="turn-btn"
+            aria-label={side === "front" ? `Ver la espalda: ${label}` : `Ver el frente: ${label}`}
+            onClick={() => turn()}
           >
-            <span key={flash?.text ?? "idle"} className={styles.quickAddLabel} aria-hidden="true">
-              {flash?.text ?? (allSoldOut ? "Agotado" : "Agregar rápido")}
-            </span>
-            <span className={styles.sizes}>
-              {variants.map((v) => {
-                const state = availabilityOf(v);
-                const disabled = state === "sold_out" || state === "unavailable";
-                const added = flash?.size === v.size && flash.kind === "added";
-                return (
-                  <button
-                    key={v.id}
-                    type="button"
-                    className={styles.sizePill}
-                    disabled={disabled}
-                    data-flash={flash?.size === v.size ? flash.kind : undefined}
-                    aria-label={disabled ? `Talla ${v.size}, agotada` : `Agregar talla ${v.size} al carrito`}
-                    data-testid={`card-size-${v.size}`}
-                    onClick={() => add(v)}
-                  >
-                    {added ? <CheckIcon size={15} /> : v.size}
-                  </button>
-                );
-              })}
-            </span>
-          </div>
+            <span>{side === "front" ? "Espalda" : "Frente"}</span>
+          </button>
         ) : null}
       </div>
 
@@ -255,21 +182,31 @@ export function ProductCard({
             {product.name}
           </Link>
         </Title>
-        <div className={styles.colorRow}>
-          <p className={styles.color}>{color.name}</p>
-          {product.colors.length > 1 ? (
-            <span className={styles.swatches} aria-hidden="true">
-              {product.colors.map((c) => (
-                <span key={c.id} className={styles.swatch} style={{ background: c.swatch }} data-active={c.id === color.id ? "" : undefined} />
-              ))}
-            </span>
-          ) : null}
-        </div>
         <p className={styles.price} data-testid="card-price">
-          <Price product={product} allowReference={allowReference} />
+          {upcoming ? "Próximamente" : <Price product={product} allowReference={allowReference} showReference={false} />}
         </p>
-        {srStatus ? <p className="sr-only">{srStatus}.</p> : null}
+        <p className={styles.color}>
+          <span className={styles.swatch} style={{ background: color.swatch }} aria-hidden="true" />
+          {color.name}
+        </p>
+        {chip ? (
+          <p className={styles.chip} data-kind={availability}>
+            {chip}
+          </p>
+        ) : null}
       </div>
+
+      {upcoming ? (
+        wantUrl ? (
+          <a href={wantUrl} target="_blank" rel="noopener noreferrer" className={styles.want} data-testid="want-btn">
+            <Estrella className={styles.wantStar} />
+            La quiero
+            <span className="sr-only">: {label}. Abre WhatsApp en otra pestaña</span>
+          </a>
+        ) : null
+      ) : blocked ? null : (
+        <QuickSizes className={styles.buy} product={product} color={color} hint source={() => garmentRef.current?.visible() ?? cardRef.current?.querySelector("img") ?? null} />
+      )}
     </article>
   );
 }

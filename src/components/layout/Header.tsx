@@ -5,15 +5,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { useStore } from "@/components/store/StoreProvider";
-import { RollLabel } from "@/components/ui/RollLabel";
 import { BagIcon, WhatsAppIcon } from "@/components/ui/icons";
-import { homeConfig } from "@/config/home.config";
+import { headerLinks } from "@/data/navigation";
 import { whatsappLink } from "@/lib/checkout/whatsapp";
 import { CART_PULSE } from "@/lib/fly-to-cart";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import styles from "./Header.module.css";
-
-const HOME_HERO_OVERLAY = homeConfig.heroVariant === "jardin";
 
 /**
  * Al bajar más de COLLAPSE_AT px la barra de anuncios se recoge y el encabezado sube;
@@ -34,19 +31,6 @@ export function useWhatsAppHref(message: string = WHATSAPP_GREETING): string | n
   const { catalog } = useStore();
   const { phone, status } = catalog.settings.whatsapp;
   return status === "confirmed" ? whatsappLink(phone, message) : null;
-}
-
-/** "523412187008" → "341 218 7008" (número nacional de México); otro país → "+…". */
-export function displayPhone(phone: string | null): string | null {
-  if (!phone) return null;
-  const digits = phone.replace(/\D+/g, "");
-  const national =
-    digits.length === 13 && digits.startsWith("521")
-      ? digits.slice(3)
-      : digits.length === 12 && digits.startsWith("52")
-        ? digits.slice(2)
-        : null;
-  return national ? `${national.slice(0, 3)} ${national.slice(3, 6)} ${national.slice(6)}` : `+${digits}`;
 }
 
 /** Botón del carrito del encabezado: recibe el foco al cerrar paneles abiertos desde avisos o el menú. */
@@ -83,8 +67,10 @@ interface Badge {
 }
 
 /**
- * Encabezado: hamburguesa a la izquierda, wordmark centrado, WhatsApp y carrito a la
- * derecha. Transparente sobre la foto del hero ([data-header-overlay]) y sólido al bajar.
+ * Encabezado. Celular: menú, logo al centro y carrito. Compu: logo, los cuatro lugares a los
+ * que la gente va y, a la derecha, WhatsApp y carrito. Sigue la luz de cada sección:
+ * transparente sobre las fotos a sangre ([data-header-overlay]), oscuro en las de noche
+ * ([data-header-dark]) y de papel en lo demás.
  */
 export function Header() {
   const { cart, hydrated, openPanel, panel } = useStore();
@@ -93,7 +79,7 @@ export function Header() {
   const bagRef = useRef<HTMLSpanElement>(null);
   const ringRef = useRef<HTMLSpanElement>(null);
   const liveRef = useRef(false);
-  const [observed, setObserved] = useState<{ path: string; on: boolean } | null>(null);
+  const [observed, setObserved] = useState<{ path: string; on: boolean; dark: boolean } | null>(null);
   const [badge, setBadge] = useState<Badge>({ value: 0, prev: null, up: true, key: 0 });
   const units = hydrated ? cart.units : 0;
   const waHref = useWhatsAppHref();
@@ -105,7 +91,8 @@ export function Header() {
   useEffect(() => {
     const html = document.documentElement;
     const header = headerRef.current;
-    const target = document.querySelector<HTMLElement>("[data-header-overlay]");
+    const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-header-overlay]"));
+    const darks = Array.from(document.querySelectorAll<HTMLElement>("[data-header-dark]"));
     let collapsed = html.hasAttribute("data-scrolled");
     let first = true;
     let frame = 0;
@@ -130,13 +117,18 @@ export function Header() {
       first = false;
 
       let on = false;
-      if (target && header) {
+      let dark = false;
+      if (header && (targets.length || darks.length)) {
         const band = header.getBoundingClientRect();
         const probe = band.top + band.height / 2;
-        const rect = target.getBoundingClientRect();
-        on = rect.top <= probe && rect.bottom > probe;
+        const behind = (el: HTMLElement) => {
+          const rect = el.getBoundingClientRect();
+          return rect.top <= probe && rect.bottom > probe;
+        };
+        on = targets.some(behind);
+        dark = !on && darks.some(behind);
       }
-      setObserved((prev) => (prev && prev.path === pathname && prev.on === on ? prev : { path: pathname, on }));
+      setObserved((prev) => (prev && prev.path === pathname && prev.on === on && prev.dark === dark ? prev : { path: pathname, on, dark }));
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(measure);
@@ -166,7 +158,8 @@ export function Header() {
   // Hasta la primera medición de la página vale el HTML del servidor (y, con JS, el CSS de
   // Header.module.css: transparente si la página abre con [data-header-overlay]).
   const measured = observed?.path === pathname;
-  const overlay = measured ? observed.on : pathname === "/" && HOME_HERO_OVERLAY;
+  const overlay = measured ? observed.on : pathname === "/";
+  const dark = measured && observed.dark;
 
   // Contador que rueda. La primera lectura (al hidratar) no anima; si una prenda va
   // volando al carrito (lib/fly-to-cart), el número cambia cuando aterriza.
@@ -227,13 +220,14 @@ export function Header() {
       className={styles.header}
       data-site-header
       data-overlay={overlay ? "" : undefined}
+      data-dark={dark ? "" : undefined}
       data-measured={measured ? "" : undefined}
     >
       <div className={styles.inner}>
         <div className={styles.start}>
           <button
             type="button"
-            className={`${styles.menuBtn} roll-host`}
+            className={styles.menuBtn}
             aria-label="Abrir menú"
             aria-haspopup="dialog"
             aria-expanded={menuOpen}
@@ -242,15 +236,24 @@ export function Header() {
             onClick={(e) => openPanel("menu", e.currentTarget)}
           >
             <MenuGlyph />
-            <span className={styles.menuLabel} aria-hidden="true">
-              <RollLabel>Menú</RollLabel>
-            </span>
           </button>
         </div>
 
         <Link href="/" className={styles.logo} aria-label="ALVENTO, inicio">
           <Wordmark decorative className={styles.wordmark} />
         </Link>
+
+        <nav className={styles.nav} aria-label="Principal">
+          <ul>
+            {headerLinks.map((link) => (
+              <li key={link.id}>
+                <Link href={link.href} className={styles.navLink}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <div className={styles.end}>
           {waHref ? (
@@ -283,6 +286,9 @@ export function Header() {
                 <BagIcon />
               </span>
               <span ref={ringRef} className={styles.ring} aria-hidden="true" />
+            </span>
+            <span className={styles.cartLabel} aria-hidden="true">
+              Carrito
             </span>
             <span className={styles.badge} data-empty={badge.value === 0 ? "" : undefined} aria-hidden="true">
               {badge.prev !== null ? (

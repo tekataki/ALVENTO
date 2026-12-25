@@ -49,6 +49,22 @@ describe("cartReducer", () => {
     expect(s.lines.map((l) => l.variantId)).toEqual([blackM, blackL]);
   });
 
+  it("cambia de talla sin perder su lugar y junta las repetidas", () => {
+    let s = add(add(add(empty, blackM), grayM, 1, 1), pantsM);
+    const placed = s.lines[0]!.addedAt;
+    s = cartReducer(s, { type: "swap", from: blackM, to: blackL, max: 2, priceCents: 129000 });
+    expect(s.lines.map((l) => l.variantId)).toEqual([blackL, grayM, pantsM]);
+    expect(s.lines[0]!.addedAt).toBe(placed);
+    // Si la talla nueva ya estaba, queda un solo renglón con el tope de existencias.
+    s = add(s, blackM, 2);
+    s = cartReducer(s, { type: "swap", from: blackM, to: blackL, max: 2, priceCents: 129000 });
+    expect(s.lines.filter((l) => l.variantId === blackL)).toHaveLength(1);
+    expect(s.lines.find((l) => l.variantId === blackL)!.quantity).toBe(2);
+    expect(s.lines.some((l) => l.variantId === blackM)).toBe(false);
+    // Sin lugar en la talla nueva, no se mueve nada.
+    expect(cartReducer(s, { type: "swap", from: grayM, to: blackXL, max: 0, priceCents: 129000 })).toBe(s);
+  });
+
   it("no añade si no hay existencias", () => {
     expect(add(empty, blackXL, 1, 0).lines).toHaveLength(0);
   });

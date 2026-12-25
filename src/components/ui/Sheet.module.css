@@ -20,16 +20,14 @@
 .scrim {
   position: absolute;
   inset: 0;
-  background: rgba(5, 5, 5, 0.45);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  background: rgba(6, 7, 9, 0.58);
 }
 
 .panel {
   position: absolute;
   display: flex;
   flex-direction: column;
-  background: var(--white);
+  background: var(--papel);
   box-shadow: var(--shadow-panel);
   overflow: hidden;
   will-change: transform;

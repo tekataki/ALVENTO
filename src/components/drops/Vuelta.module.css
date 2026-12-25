@@ -1,0 +1,324 @@
+/* La escena del Drop 002: una pantalla fija dentro de un tramo largo de scroll. */
+.scene {
+  position: relative;
+  background: var(--black);
+  color: var(--hueso);
+}
+
+.scene[data-vivo] {
+  height: 330vh;
+  height: 330svh;
+}
+
+.frame {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 540px;
+  overflow: hidden;
+  container-type: size;
+}
+
+.scene[data-vivo] .frame {
+  position: sticky;
+  top: 0;
+}
+
+.stage {
+  --ratio: 1.7778;
+  --w: max(100vw, calc(100svh * var(--ratio)));
+  --w: max(100cqw, calc(100cqh * var(--ratio)));
+  position: absolute;
+  width: var(--w);
+  aspect-ratio: 16 / 9;
+  left: calc((100% - var(--w)) * 0.7);
+  top: calc((100% - var(--w) / var(--ratio)) * 0.4);
+}
+
+.layer,
+.picture,
+.people,
+.night,
+.ocaso,
+.points {
+  position: absolute;
+  inset: 0;
+}
+
+.layer {
+  transform-origin: 62% 46%;
+  will-change: transform;
+}
+
+.picture,
+.people {
+  display: block;
+}
+
+.img,
+.people img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ocaso {
+  background: linear-gradient(180deg, rgba(6, 7, 9, 0.96), #060709);
+  opacity: 0;
+}
+
+/* Sin JavaScript o sin movimiento, la noche ya está a la vista. */
+.scene[data-vivo] .night {
+  visibility: hidden;
+}
+
+/* "002" pintado en el muro: se mide con lo que se ve de la foto, para que nunca se corte. */
+.sign {
+  position: absolute;
+  right: calc((var(--w) - 100cqw) * 0.3 + 2.6cqw);
+  top: calc((var(--w) / var(--ratio) - 100cqh) * 0.4 + var(--header-h) * 0.72);
+  color: #f2ead9;
+  font-size: min(25cqw, 52cqh);
+  font-weight: 850;
+  font-stretch: 122%;
+  letter-spacing: -0.06em;
+  line-height: 0.86;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  user-select: none;
+}
+
+.coat {
+  color: rgba(242, 234, 217, 0.13);
+  mix-blend-mode: normal;
+}
+
+.dark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 202%;
+  background: linear-gradient(90deg, #060709 0%, #060709 50%, rgba(6, 7, 9, 0.9) 67.4%, rgba(6, 7, 9, 0.34) 82.2%, rgba(6, 7, 9, 0) 100%);
+  transform: translateX(-60.2%);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.scene[data-vivo] .dark {
+  transform: none;
+}
+
+/* La estrella del bordado, encima de todo: en % de la foto, donde está cosida. */
+.sparkLayer {
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Mide el doble y GSAP la deja a la mitad: así nunca se agranda un dibujo chico. */
+.spark {
+  position: absolute;
+  left: 45.46%;
+  top: 41.94%;
+  width: 16.96%;
+  height: auto;
+  overflow: visible;
+  color: #efe9dc;
+  filter: drop-shadow(0 0 18px rgba(239, 232, 218, 0.6));
+  visibility: hidden;
+}
+
+/* ── Prendas ─────────────────────────────────────────────────────────────── */
+.points {
+  z-index: 2;
+}
+
+.point {
+  position: absolute;
+  left: var(--hx);
+  top: var(--hy);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+}
+
+.point::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: rgba(6, 7, 9, 0.5);
+  box-shadow: 0 0 0 1.5px rgba(239, 232, 218, 0.8);
+}
+
+.point svg {
+  position: relative;
+  width: 24px;
+  height: auto;
+  transition: transform 0.7s var(--ease-wind);
+}
+
+.pointTag {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding: 8px 13px;
+  border-radius: var(--radius-pill);
+  background: var(--hueso);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -8px);
+  transition:
+    opacity 0.25s var(--ease-out),
+    transform 0.45s var(--ease-wind);
+  pointer-events: none;
+}
+
+.point:focus-visible .pointTag {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (hover: hover) {
+  .point:hover svg {
+    transform: rotate(180deg) scale(1.12);
+  }
+
+  .point:hover .pointTag {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ── Frases ──────────────────────────────────────────────────────────────── */
+.words {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding: calc(var(--header-h) + 24px) max(var(--gutter), env(safe-area-inset-right)) clamp(32px, 7vh, 84px) max(var(--gutter), env(safe-area-inset-left));
+  display: grid;
+  align-items: end;
+  pointer-events: none;
+}
+
+.phraseA,
+.phraseB {
+  grid-area: 1 / 1;
+}
+
+.phraseA {
+  display: none;
+  max-width: 9.4em;
+  text-wrap: balance;
+  font-size: clamp(2.5rem, min(1rem + 5.2vw, 11.5vh), 6.6rem);
+  font-weight: 800;
+  font-stretch: 116%;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  text-shadow: 0 2px 40px rgba(12, 7, 3, 0.55);
+}
+
+.scene[data-vivo] .phraseA {
+  display: block;
+}
+
+.phraseB {
+  display: grid;
+  justify-items: start;
+  gap: clamp(20px, 3.4vh, 36px);
+}
+
+.phraseB :global(.btn) {
+  pointer-events: auto;
+}
+
+.title {
+  font-size: clamp(2.5rem, min(1rem + 5.2vw, 11.5vh), 6.6rem);
+  font-stretch: 116%;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+}
+
+@media (max-width: 767px), (orientation: portrait) and (max-width: 1199px) {
+  .scene[data-vivo] {
+    height: 290vh;
+    height: 290svh;
+  }
+
+  .stage {
+    --ratio: 0.5625;
+    aspect-ratio: 9 / 16;
+    left: calc((100% - var(--w)) * 0.5);
+    top: calc((100% - var(--w) / var(--ratio)) * 0.62);
+  }
+
+  .layer {
+    transform-origin: 50% 56%;
+  }
+
+  .sign {
+    left: 0;
+    right: 0;
+    top: 23.5%;
+    font-size: 44cqw;
+    text-align: center;
+  }
+
+  .spark {
+    left: 25.43%;
+    top: 48.94%;
+    width: 26.96%;
+  }
+
+  .dark {
+    transform: translateX(-76.2%);
+  }
+
+  /* Un solo letrero, sin fundirse con la foto: mezclar toda la pantalla pesa en celulares. */
+  .sign:not(.coat) {
+    display: none;
+  }
+
+  .coat {
+    color: rgba(242, 234, 217, 0.24);
+  }
+
+  .point {
+    left: var(--vx);
+    top: var(--vy);
+  }
+
+  .pointTag {
+    display: none;
+  }
+
+  .words {
+    padding-bottom: max(28px, calc(env(safe-area-inset-bottom) + 16px));
+  }
+
+  /* El texto queda sobre el piso: se oscurece abajo. */
+  .words::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: 52%;
+    background: linear-gradient(to top, rgba(6, 7, 9, 0.92) 12%, rgba(6, 7, 9, 0.6) 48%, rgba(6, 7, 9, 0));
+  }
+
+  .phraseB :global(.btn) {
+    width: 100%;
+  }
+
+  .phraseB {
+    justify-items: stretch;
+  }
+}

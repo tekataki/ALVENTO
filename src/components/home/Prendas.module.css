@@ -1,0 +1,143 @@
+/* El estudio de las fotos, hecho pared: arriba en sombra, luz al centro y piso claro. */
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  background: #c8b5a6 url("../../assets/estudio/pared.webp") 0 0 / 100% 100%;
+  color: var(--ink);
+}
+
+/* El letrero mide la pantalla completa y se cuelga de la fila de prendas. */
+.shelf {
+  position: relative;
+  margin-top: clamp(20px, 2.4vw, 44px);
+}
+
+.wall {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: -1;
+  width: 100vw;
+  margin-left: -50vw;
+  container-type: inline-size;
+  color: #f5ecdf;
+  font-weight: 850;
+  font-stretch: 125%;
+  letter-spacing: -0.055em;
+  line-height: 0.8;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* "Drop 001" mide 5.6 veces su letra: así ocupa la pared de orilla a orilla sin cortarse. */
+.wall span {
+  display: block;
+  font-size: 16.9vw;
+  font-size: 17.2cqw;
+  will-change: transform;
+}
+
+.inner {
+  padding-block: clamp(28px, 2.8vw, 48px) clamp(48px, 5vw, 84px);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.lead span {
+  display: block;
+  white-space: nowrap;
+}
+
+.lead {
+  color: #fdf8f0;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.14;
+}
+
+/* ── La prenda / En ella / En él ─────────────────────────────────────────── */
+.views {
+  display: inline-flex;
+  flex: none;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(30, 20, 13, 0.34);
+}
+
+.view {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  color: #fdf8f0;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.3s var(--ease-out),
+    color 0.3s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.view[aria-pressed="true"] {
+  background: var(--papel);
+  color: var(--ink);
+}
+
+/* ── Prendas ─────────────────────────────────────────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.8vw, 32px);
+  /* Los gorros tapan la parte de abajo del letrero. */
+  padding-top: clamp(46px, 7.6vw, 134px);
+}
+
+.foot {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(28px, 3vw, 48px);
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  padding-block: clamp(90px, 12vw, 180px);
+  color: #fdf8f0;
+}
+
+.empty p {
+  max-width: 46ch;
+}
+
+@media (max-width: 899px) {
+  .head {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .views {
+    align-self: stretch;
+  }
+
+  .view {
+    flex: 1;
+    padding: 0 8px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 34px 16px;
+    padding-top: 9.6vw;
+  }
+}

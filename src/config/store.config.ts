@@ -22,7 +22,6 @@ export function normalizeWhatsAppPhone(raw: string | null): string | null {
 
 /** WhatsApp oficial de ventas (confirmado por ALVENTO): 341 218 7008, México (+52). */
 export const WHATSAPP_DEFAULT = "523412187008";
-export const WHATSAPP_DISPLAY = "341 218 7008";
 
 const whatsappPhone = normalizeWhatsAppPhone(env("NEXT_PUBLIC_WHATSAPP_PHONE") ?? WHATSAPP_DEFAULT);
 

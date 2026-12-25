@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useId } from "react";
+import { Recorte } from "@/components/garment/Recorte";
 import { Photo } from "@/components/Photo";
-import { InfoIcon, MinusIcon, PlusIcon, TrashIcon } from "@/components/ui/icons";
+import { useStore } from "@/components/store/StoreProvider";
+import { ChevronDownIcon, InfoIcon, MinusIcon, PlusIcon } from "@/components/ui/icons";
 import type { ResolvedLine } from "@/lib/cart/cart";
-import { blockReasonLabel } from "@/lib/catalog/queries";
+import { blockReasonLabel, checkPurchasable, variantsOfColor } from "@/lib/catalog/queries";
 import { formatMXN } from "@/lib/money";
 import { productHref } from "@/lib/routes";
 import { RollNumber } from "./RollNumber";
@@ -12,6 +15,8 @@ import styles from "./CartLineItem.module.css";
 
 interface Props {
   item: ResolvedLine;
+  /** Identifica el renglón para las animaciones del panel (no cambia al cambiar de talla). */
+  lineKey: string;
   onQuantity: (qty: number) => void;
   /** Quita la línea (el panel la colapsa con animación y ofrece Deshacer). */
   onRemove: () => void;
@@ -19,23 +24,28 @@ interface Props {
 }
 
 /**
- * Una prenda del carrito: miniatura redondeada, nombre, color · talla, SKU, precio
- * (o "Por cotizar"), selector de cantidad con iconos y eliminar.
- * `data-line` identifica la variante para las animaciones del panel.
+ * Una prenda del carrito: se ve completa, y la talla y la cantidad se cambian ahí mismo.
+ * La talla es un <select> nativo: en el celular abre la rueda de siempre.
  */
-export function CartLineItem({ item, onQuantity, onRemove, onNavigate }: Props) {
+export function CartLineItem({ item, lineKey, onQuantity, onRemove, onNavigate }: Props) {
+  const { catalog, allowReference, swapVariant } = useStore();
+  const sizeId = useId();
   const { product, variant, color, line, state } = item;
   const label = `${product.name}, ${color.name}, talla ${variant.size}`;
   const href = productHref(product.slug, color.id);
   const blocked = state !== "ok";
   const atMax = !blocked && line.quantity >= item.maxQuantity;
-  const pieces = line.quantity === 1 ? "pieza" : "piezas";
+  const sizes = variantsOfColor(product, color.id);
 
   return (
-    <li className={styles.line} data-line={variant.id} data-state={state} data-cart-enter data-testid="cart-line">
+    <li className={styles.line} data-line={lineKey} data-state={state} data-cart-enter data-testid="cart-line">
       <div className={styles.inner} data-line-inner>
         <Link href={href} className={styles.thumb} onClick={onNavigate} tabIndex={-1} aria-hidden="true">
-          <Photo id={color.images[0] ?? ""} sizes="96px" alt="" />
+          {color.cutout ? (
+            <Recorte id={color.images[0] === color.cutout.back ? color.cutout.back : color.cutout.front} sizes="112px" className={styles.cutout} />
+          ) : (
+            <Photo id={color.images[0] ?? ""} sizes="112px" alt="" className={styles.photo} />
+          )}
         </Link>
 
         <div className={styles.body}>
@@ -43,37 +53,40 @@ export function CartLineItem({ item, onQuantity, onRemove, onNavigate }: Props) 
             <Link href={href} className={styles.name} onClick={onNavigate}>
               {product.name}
             </Link>
-            <div className={styles.price}>
+            <p className={styles.price}>
               {blocked ? (
-                <span className={styles.none}>No disponible</span>
+                "No disponible"
               ) : item.lineTotalCents !== null ? (
-                <span className={styles.amount}>
-                  <RollNumber value={formatMXN(item.lineTotalCents)} compare={item.lineTotalCents} />
-                </span>
+                <RollNumber value={formatMXN(item.lineTotalCents)} compare={item.lineTotalCents} />
               ) : (
-                <span className={styles.quote} title="ALVENTO te confirma el precio por WhatsApp">
-                  Por cotizar
-                </span>
+                "Por cotizar"
               )}
-              {!blocked && item.unitPriceCents !== null && line.quantity > 1 ? (
-                <span className={styles.unit}>{formatMXN(item.unitPriceCents)} c/u</span>
-              ) : null}
-            </div>
+            </p>
           </div>
 
-          <p className={styles.meta}>
-            {color.name} · Talla {variant.size}
-          </p>
-          {variant.sku ? (
-            <p className={styles.sku}>
-              <span className={styles.skuLabel}>SKU</span> {variant.sku}
-            </p>
-          ) : null}
+          <div className={styles.meta}>
+            <span>{color.name}</span>
+            <span className={styles.size}>
+              <label htmlFor={sizeId}>Talla</label>
+              <select id={sizeId} value={variant.id} onChange={(e) => swapVariant(variant.id, e.target.value)} data-testid="line-size">
+                {sizes.map((v) => {
+                  const ok = checkPurchasable(catalog, product, v, allowReference).ok;
+                  return (
+                    <option key={v.id} value={v.id} disabled={!ok && v.id !== variant.id}>
+                      {v.size}
+                      {ok ? "" : " (agotada)"}
+                    </option>
+                  );
+                })}
+              </select>
+              <ChevronDownIcon size={15} />
+            </span>
+          </div>
 
           {blocked ? (
             <p className={styles.warn} role="note">
-              <InfoIcon size={16} />
-              <span>{blockReasonLabel[state]} No va en tu ticket.</span>
+              <InfoIcon size={17} />
+              <span>{blockReasonLabel[state]} No va en tu pedido.</span>
             </p>
           ) : null}
 
@@ -83,42 +96,40 @@ export function CartLineItem({ item, onQuantity, onRemove, onNavigate }: Props) 
                 type="button"
                 className={styles.step}
                 aria-label={`Quitar una pieza de ${label}`}
-                title={line.quantity <= 1 ? "Quitar del carrito" : undefined}
                 onClick={() => (line.quantity <= 1 ? onRemove() : onQuantity(line.quantity - 1))}
                 data-testid="line-dec"
               >
-                <MinusIcon size={16} />
+                <MinusIcon size={17} />
               </button>
               <span className={styles.qty}>
                 <RollNumber value={line.quantity} testId="line-qty" />
-                <span className="sr-only"> {pieces}</span>
+                <span className="sr-only"> {line.quantity === 1 ? "pieza" : "piezas"}</span>
               </span>
               <button
                 type="button"
                 className={styles.step}
                 aria-label={`Agregar una pieza de ${label}`}
-                title={atMax ? "No hay más piezas disponibles" : undefined}
                 onClick={() => onQuantity(line.quantity + 1)}
                 disabled={blocked || atMax}
                 data-testid="line-inc"
               >
-                <PlusIcon size={16} />
+                <PlusIcon size={17} />
               </button>
             </div>
-            <button type="button" className={styles.trash} onClick={onRemove} aria-label={`Eliminar ${label} del carrito`} data-testid="line-remove">
-              <TrashIcon size={19} />
+            <button type="button" className={styles.remove} onClick={onRemove} aria-label={`Eliminar ${label} del carrito`} data-testid="line-remove">
+              Quitar
             </button>
           </div>
 
           {atMax ? (
             <p className={styles.hint}>
               {/* El tope puede ser el de existencias o el de la tienda por línea: solo se
-                  habla de "disponibles" cuando de verdad es lo que queda. */}
+                  habla de lo que queda cuando de verdad es eso. */}
               {variant.stock === null || variant.stock > item.maxQuantity
-                ? "¿Necesitas más piezas? Pregúntanos por WhatsApp."
+                ? "¿Quieres más? Pídelas por WhatsApp."
                 : variant.stock === 1
-                  ? "Solo queda 1 pieza."
-                  : `Máximo ${item.maxQuantity} piezas disponibles.`}
+                  ? "Es la última que queda."
+                  : `Solo quedan ${item.maxQuantity}.`}
             </p>
           ) : null}
         </div>

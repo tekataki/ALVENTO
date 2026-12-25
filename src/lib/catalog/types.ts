@@ -22,7 +22,7 @@ export type PublicationStatus = "draft" | "published" | "archived";
  */
 export type PriceStatus = "confirmed" | "reference" | "pending";
 
-export type CategoryId = "hoodies" | "pants" | "playeras";
+export type CategoryId = "hoodies" | "pants" | "sudaderas" | "playeras" | "chaquetas";
 
 export interface Category {
   id: CategoryId;
@@ -47,6 +47,11 @@ export interface ProductColor {
   images: string[];
   /** Portada para las ediciones "Para ella" / "Para él" (si hay foto con modelo). */
   edits?: Partial<Record<Edit, string>>;
+  /**
+   * Prenda recortada (ids de src/data/recortes.generated.json): frente y espalda en el
+   * mismo lienzo, para que flote y se dé la vuelta. Sin recorte se usa la primera foto.
+   */
+  cutout?: { front: string; back: string };
 }
 
 export interface Variant {
@@ -138,8 +143,6 @@ export interface SiteSettings {
 
 export interface LookbookLook {
   id: string;
-  title: string;
-  caption: string;
   image: string;
   /** Prendas del look. Solo se enlaza "Ver prendas" si resuelven a fichas reales. */
   products: Array<{ productId: string; colorId: string }>;

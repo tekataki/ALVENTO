@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { WhatsAppIcon } from "@/components/ui/icons";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import styles from "./TicketPreview.module.css";
 
@@ -9,18 +8,6 @@ import styles from "./TicketPreview.module.css";
 const BOLD = /\*([^*\n]+)\*/g;
 /** Líneas divisorias del ticket (━━━). */
 const RULE = /^━+$/;
-
-/**
- * El contenedor que de verdad se desplaza: el cuerpo del panel o, en pantallas bajas
- * (teléfono en horizontal), el panel entero.
- */
-function scrollParent(el: HTMLElement): HTMLElement | null {
-  for (let node = el.parentElement; node; node = node.parentElement) {
-    const { overflowY } = window.getComputedStyle(node);
-    if ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight) return node;
-  }
-  return null;
-}
 
 /**
  * Una línea del mensaje tal cual: las *negritas* se ven en bold y los asteriscos
@@ -77,8 +64,8 @@ interface Props {
 
 /**
  * Vista previa del ticket: papel de recibo con bordes dentados (máscara CSS), fuente
- * monoespaciada y el mensaje de WhatsApp sin cambios. Al montarse se "imprime":
- * el papel se revela de arriba abajo y el panel se desplaza hasta él.
+ * monoespaciada y el mensaje de WhatsApp sin cambios. Al montarse se "imprime" de arriba
+ * abajo, renglón por renglón.
  */
 export function TicketPreview({ message, autoSelect = false }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -87,38 +74,15 @@ export function TicketPreview({ message, autoSelect = false }: Props) {
 
   useGSAP(
     () => {
-      const root = rootRef.current;
-      if (!root) return;
-      const scroller = scrollParent(root);
-      // Posición final: el inicio del ticket arriba del área visible (o lo más cerca posible).
-      let target: number | null = null;
-      if (scroller) {
-        const top = root.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
-        const max = scroller.scrollHeight - scroller.clientHeight;
-        target = Math.max(0, Math.min(top - 12, max));
-      }
-      if (prefersReducedMotion()) {
-        if (scroller && target !== null) scroller.scrollTop = target;
-        return;
-      }
-      const height = root.offsetHeight;
-      const tl = gsap.timeline();
-      tl.fromTo(root, { height: 0, overflow: "hidden" }, { height, duration: 0.55, ease: "alvento", clearProps: "height,overflow" }, 0);
-      if (scroller && target !== null && target > scroller.scrollTop) {
-        tl.to(scroller, { scrollTop: target, duration: 0.65, ease: "alvento" }, 0);
-      }
-      tl.fromTo(
-        "[data-paper]",
-        { clipPath: "inset(0% 0% 100% 0%)", y: -10 },
-        { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 0.95, ease: "power2.out", clearProps: "clipPath,transform" },
-        0.06,
-      );
-      tl.fromTo(
-        "[data-ticket-line]",
-        { opacity: 0, y: 5 },
-        { opacity: 1, y: 0, duration: 0.3, stagger: 0.022, ease: "alvento", clearProps: "opacity,transform" },
-        0.16,
-      );
+      if (!rootRef.current || prefersReducedMotion()) return;
+      gsap
+        .timeline()
+        .fromTo(
+          "[data-paper]",
+          { clipPath: "inset(0% 0% 100% 0%)", y: -14 },
+          { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 1.25, ease: "steps(14)", clearProps: "clipPath,transform" },
+          0.1,
+        );
     },
     { scope: rootRef },
   );
@@ -139,10 +103,6 @@ export function TicketPreview({ message, autoSelect = false }: Props) {
   return (
     <div ref={rootRef} className={styles.root} data-testid="ticket-preview">
       <div className={styles.tray}>
-        <p className={styles.caption}>
-          <WhatsAppIcon size={16} />
-          Así llega tu ticket a WhatsApp
-        </p>
         <div className={styles.paperWrap}>
           <div ref={paperRef} className={styles.paper} data-paper role="group" aria-label="Ticket de tu pedido">
             {lines.map((line, i) => (
@@ -150,7 +110,6 @@ export function TicketPreview({ message, autoSelect = false }: Props) {
             ))}
           </div>
         </div>
-        <p className={styles.fine}>Tú lo envías desde tu WhatsApp. ALVENTO te responde por ahí.</p>
       </div>
     </div>
   );
