@@ -1,6 +1,8 @@
 .page {
+  /* La luz se sale tantito de la orilla: que no ensanche la página en celular. */
+  overflow-x: clip;
   padding-top: var(--header-offset);
-  padding-bottom: clamp(64px, 8vw, 130px);
+  padding-bottom: calc(var(--section) * 0.5);
 }
 
 .crumbs {
@@ -8,7 +10,7 @@
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 .crumbs a {
@@ -18,15 +20,15 @@
 }
 
 .crumbs a:hover {
-  color: var(--ink);
+  color: var(--hueso);
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.42fr) minmax(340px, 0.9fr);
-  gap: clamp(28px, 4.4vw, 80px);
+  grid-template-columns: minmax(0, 1.55fr) minmax(360px, 0.85fr);
+  gap: clamp(28px, 4.4vw, 112px);
   align-items: start;
 }
 
@@ -35,27 +37,24 @@
   min-width: 0;
 }
 
-.rail {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(10px, 1.1vw, 18px);
+.stage {
+  width: 100%;
+  max-height: calc(100svh - var(--header-offset) - 72px);
 }
 
-.stage {
-  grid-column: 1 / -1;
-  max-height: calc(100svh - var(--header-h) - 60px);
-  width: 100%;
+.photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 0.8vw, 20px);
+  margin-top: clamp(24px, 3vw, 72px);
 }
 
 .photo {
-  position: relative;
   aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: var(--radius-card);
 }
 
 /* Número impar de fotos: la última ocupa el renglón completo. */
-.photo:last-child:nth-child(even) {
+.photo:last-child:nth-child(odd) {
   grid-column: 1 / -1;
   aspect-ratio: 5 / 4;
 }
@@ -64,10 +63,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.dots {
-  display: none;
 }
 
 /* ── Compra ──────────────────────────────────────────────────────────────── */
@@ -79,11 +74,11 @@
 
 .more {
   margin-top: 30px;
-  border-top: 1px solid var(--sand-deep);
+  border-top: 1px solid var(--line);
 }
 
 .more details {
-  border-bottom: 1px solid var(--sand-deep);
+  border-bottom: 1px solid var(--line);
 }
 
 .more summary {
@@ -91,7 +86,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 60px;
+  min-height: 62px;
   font-size: 1.125rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -118,7 +113,7 @@
   left: 0;
   right: 0;
   top: 8px;
-  height: 2.2px;
+  height: 2px;
   border-radius: 2px;
   background: currentColor;
   transition: transform 0.5s var(--ease-wind);
@@ -136,18 +131,18 @@
   display: grid;
   gap: 12px;
   max-width: 56ch;
-  padding-bottom: 22px;
+  padding-bottom: 24px;
   color: var(--muted);
 }
 
 .more ul {
   display: grid;
-  gap: 7px;
+  gap: 8px;
 }
 
 .more li {
   position: relative;
-  padding-left: 20px;
+  padding-left: 22px;
 }
 
 /* La viñeta es la estrella, chiquita. */
@@ -158,13 +153,13 @@
   top: 0.5em;
   width: 11px;
   height: 11px;
-  background: var(--ink);
+  background: var(--ambar);
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
 }
 
 /* ── Combínala ───────────────────────────────────────────────────────────── */
 .related {
-  margin-top: clamp(72px, 9vw, 150px);
+  margin-top: var(--section);
 }
 
 .relatedHead {
@@ -173,13 +168,13 @@
   align-items: end;
   justify-content: space-between;
   gap: 8px 24px;
-  margin-bottom: clamp(22px, 3vw, 44px);
+  margin-bottom: clamp(18px, 2.6vw, 48px);
 }
 
 .row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(14px, 1.8vw, 32px);
+  gap: clamp(20px, 2.6vw, 64px);
 }
 
 /* ── Barra de tallas (celular) ───────────────────────────────────────────── */
@@ -188,70 +183,72 @@
 }
 
 @media (max-width: 899px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-
-  /* Las imágenes se pasan con el dedo; la siguiente siempre se asoma. */
-  .media {
-    margin-inline: calc(var(--gutter) * -1);
-  }
-
-  .rail {
-    display: flex;
-    gap: 10px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gutter);
-    padding-inline: var(--gutter);
-    scrollbar-width: none;
-  }
-
-  .rail::-webkit-scrollbar {
+  .crumbs {
     display: none;
   }
 
-  .stage,
+  /* Un solo hilo: prenda, compra, fotos y detalles. */
+  .layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .media,
+  .info {
+    display: contents;
+  }
+
+  .stage {
+    order: 1;
+    width: auto;
+    max-height: 58svh;
+    margin-inline: calc(var(--gutter) * -1);
+  }
+
+  .box {
+    order: 2;
+    margin-top: 10px;
+  }
+
+  /* Las fotos se pasan con el dedo; la siguiente siempre se asoma. */
+  .photos {
+    order: 3;
+    display: flex;
+    gap: 4px;
+    margin: 34px calc(var(--gutter) * -1) 0;
+    padding-inline: calc(var(--gutter) - 6px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: calc(var(--gutter) - 6px);
+    scrollbar-width: none;
+  }
+
+  .photos::-webkit-scrollbar {
+    display: none;
+  }
+
   .photo,
-  .photo:last-child:nth-child(even) {
-    flex: 0 0 90%;
-    aspect-ratio: 1 / 1.08;
+  .photo:last-child:nth-child(odd) {
+    flex: 0 0 82%;
+    aspect-ratio: 4 / 5;
     scroll-snap-align: start;
   }
 
-  .dots {
-    display: flex;
-    justify-content: center;
-    gap: 7px;
-    margin-top: 14px;
+  .photo:only-child {
+    flex-basis: 100%;
   }
 
-  .dots i {
-    width: 7px;
-    height: 7px;
-    border-radius: 7px;
-    background: var(--line-control);
-    opacity: 0.5;
-    transition:
-      width 0.4s var(--ease-wind),
-      opacity 0.3s;
-  }
-
-  .dots i[data-on] {
-    width: 22px;
-    background: var(--ink);
-    opacity: 1;
-  }
-
-  .info {
-    position: static;
+  .more {
+    order: 4;
+    margin-top: 26px;
   }
 
   .row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 34px 16px;
+    gap: 34px 18px;
   }
 
   .bar {
@@ -261,14 +258,14 @@
     bottom: 0;
     z-index: 40;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 216px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 222px);
     gap: 14px;
     align-items: center;
     padding: 10px max(var(--gutter), env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
-    background: var(--sand);
+    background: var(--noche-2);
     box-shadow:
-      0 -1px 0 var(--sand-deep),
-      0 -18px 40px -24px rgba(40, 26, 14, 0.5);
+      0 -1px 0 var(--line),
+      0 -24px 40px -20px rgba(0, 0, 0, 0.8);
     visibility: hidden;
     transform: translateY(110%);
     transition:

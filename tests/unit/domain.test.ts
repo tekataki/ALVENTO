@@ -8,7 +8,7 @@ import {
   priceOf,
   productBySlug,
   publishedProducts,
-  soldOutLabel,
+  UNCONFIRMED_STOCK_MAX,
   variantsOfColor,
 } from "@/lib/catalog/queries";
 import { buildSku, skuSlug } from "@/lib/catalog/sku";
@@ -28,22 +28,6 @@ describe("dinero", () => {
     expect(formatMXN(129000)).toBe("$1,290");
     expect(formatMXN(129050)).toBe("$1,290.50");
     expect(formatMXNLabel(258000)).toBe("$2,580 MXN");
-  });
-});
-
-describe("tallas agotadas", () => {
-  const sizes = (stock: Array<number | null>) => {
-    const variants = variantsOfColor(sample.products[0]!, sample.products[0]!.colors[0]!.id);
-    return variants.map((v, i) => ({ ...v, stock: stock[i] ?? 0 }));
-  };
-  it("dice cuáles ya no hay", () => {
-    expect(soldOutLabel(sizes([0, 2, 2, 0]))).toBe("S y XL agotadas");
-    expect(soldOutLabel(sizes([0, 2, 2, 3]))).toBe("S agotada");
-    expect(soldOutLabel(sizes([0, 0, 0, 1]))).toBe("S, M y L agotadas");
-  });
-  it("calla si están todas o si no queda ninguna", () => {
-    expect(soldOutLabel(sizes([1, 1, 1, 1]))).toBe("");
-    expect(soldOutLabel(sizes([0, 0, 0, 0]))).toBe("");
   });
 });
 
@@ -87,21 +71,44 @@ describe("catálogo", () => {
   it("solo se puede pedir con drop activo y existencias; sin precio se cotiza", () => {
     const hoodie = productBySlug(sample, "hoodie-estructura-01")!;
     const [s, m] = variantsOfColor(hoodie, "negro");
-    expect(checkPurchasable(sample, hoodie, m!, true)).toEqual({ ok: true, unitPriceCents: 129000, maxQuantity: 2, quote: false });
+    expect(checkPurchasable(sample, hoodie, m!, true)).toEqual({ ok: true, unitPriceCents: 129000, maxQuantity: 2, quote: false, reserve: false });
     expect(checkPurchasable(sample, hoodie, s!, true)).toEqual({ ok: false, reason: "sold_out" });
     // Sin precio confirmado se puede pedir, pero la tienda lo cotiza por WhatsApp.
-    expect(checkPurchasable(sample, hoodie, m!, false)).toEqual({ ok: true, unitPriceCents: null, maxQuantity: 2, quote: true });
-    const closedDrop = { drops: sample.drops.map((d) => ({ ...d, status: "scheduled" as const })) };
-    expect(checkPurchasable(closedDrop, hoodie, m!, true)).toEqual({ ok: false, reason: "drop_not_live" });
+    expect(checkPurchasable(sample, hoodie, m!, false)).toEqual({ ok: true, unitPriceCents: null, maxQuantity: 2, quote: true, reserve: false });
+    // En borrador o ya cerrado no se vende ni se aparta.
+    for (const status of ["draft", "closed"] as const) {
+      const shut = { drops: sample.drops.map((d) => ({ ...d, status })) };
+      expect(checkPurchasable(shut, hoodie, m!, true)).toEqual({ ok: false, reason: "drop_not_live" });
+    }
     expect(priceOf(hoodie, m!, false)).toEqual({ cents: null, status: "pending" });
   });
 
-  it("las piezas del Drop 002 se ven, pero todavía no se pueden pedir ni traen precio", () => {
+  it("un drop anunciado o con fecha se aparta: sin precio, aunque ya esté capturado", () => {
+    const hoodie = productBySlug(sample, "hoodie-estructura-01")!;
+    const [s, m] = variantsOfColor(hoodie, "negro");
+    for (const status of ["announced", "scheduled"] as const) {
+      const soon = { drops: sample.drops.map((d) => ({ ...d, status })) };
+      expect(checkPurchasable(soon, hoodie, m!, true)).toEqual({ ok: true, unitPriceCents: null, maxQuantity: 2, quote: false, reserve: true });
+      // Cero existencias en algo que aún no se produce no es "agotada".
+      expect(checkPurchasable(soon, hoodie, s!, true)).toMatchObject({ ok: true, reserve: true, maxQuantity: UNCONFIRMED_STOCK_MAX });
+      expect(checkPurchasable(soon, hoodie, { ...m!, stock: 80 }, true)).toMatchObject({ maxQuantity: UNCONFIRMED_STOCK_MAX });
+      expect(checkPurchasable(soon, hoodie, { ...m!, status: "hidden" }, true)).toEqual({ ok: false, reason: "unavailable" });
+    }
+    expect(checkPurchasable(sample, { ...hoodie, status: "draft" }, m!, true)).toEqual({ ok: false, reason: "not_published" });
+  });
+
+  it("las piezas del Drop 002 se apartan y nunca traen precio", () => {
     const next = publishedProducts(sample).filter((p) => p.dropId === "drp_002");
     expect(next).toHaveLength(4);
     for (const product of next) {
       expect(priceOf(product, null, true).cents).toBeNull();
-      expect(checkPurchasable(sample, product, product.variants[0]!, true)).toEqual({ ok: false, reason: "drop_not_live" });
+      expect(checkPurchasable(sample, product, product.variants[0]!, true)).toEqual({
+        ok: true,
+        unitPriceCents: null,
+        maxQuantity: UNCONFIRMED_STOCK_MAX,
+        quote: false,
+        reserve: true,
+      });
       // Nada de tela, medidas ni cuidados que no estén confirmados.
       expect(product.sizeGuide).toBeNull();
       expect(product.care).toEqual([]);
@@ -234,6 +241,75 @@ describe("solicitud y WhatsApp", () => {
     expect(url.startsWith("https://wa.me/5215512345678?text=")).toBe(true);
     expect(decodeURIComponent(url.split("text=")[1]!)).toBe(message);
     expect(url).not.toMatch(/\s/);
+  });
+
+  it("solo apartados: el mensaje pide que avisen y no habla de dinero", () => {
+    const only = [
+      { variantId: "prd_sudadera_orbita__negro__m", quantity: 1, seenPriceCents: null, addedAt: 1 },
+      { variantId: "prd_chaqueta_piloto__azul__l", quantity: 2, seenPriceCents: null, addedAt: 2 },
+    ];
+    const o = buildOrderRequest({
+      cart: resolveCart(only, sample, true),
+      reference: "ALV-TEST06",
+      now: new Date("2026-12-25T20:00:00Z"),
+      site: "x",
+      env: "preview",
+      catalog: "sample",
+      promoCode: "DALI10",
+      invoiceRequested: true,
+      customer: { name: "Aisha", city: "", note: "" },
+      drops: sample.drops,
+    });
+    expect(o.lines).toEqual([]);
+    expect(o.units).toBe(0);
+    expect(o.reserveUnits).toBe(3);
+    expect(o.reserves[0]).toEqual({
+      productId: "prd_sudadera_orbita",
+      variantId: "prd_sudadera_orbita__negro__m",
+      sku: "D2-SUDADERA-NEG-M",
+      name: "Sudadera Órbita",
+      color: "Negro",
+      size: "M",
+      quantity: 1,
+      drop: "Drop 002",
+    });
+    // Nada que cobrar: ni total, ni descuento, ni factura.
+    expect(o).toMatchObject({ subtotalCents: 0, estimatedTotalCents: null, discount: null, invoiceRequested: false });
+    const message = buildOrderMessage(o);
+    expect(message).toContain("Soy Aisha. Quiero apartar:");
+    expect(message).toContain("• *Sudadera Órbita*\n   Negro · Talla M · Cant. 1");
+    expect(message).toContain("• *Chaqueta Piloto*\n   Azul · Talla L · Cant. 2");
+    expect(message).toContain("Son del Drop 002. No pago nada todavía, nomás avísenme cuando salgan.");
+    expect(message).toContain("Mi código de atleta DALI10 (Dalí)");
+    expect(message).toContain("Claves para apartar: D2-SUDADERA-NEG-M, D2-CHAQUETA-AZU-L x2");
+    expect(message).not.toMatch(/\$|Subtotal|Total|Envío|factura|cotizar/);
+  });
+
+  it("pedido con apartados: van en su propio bloque y no mueven el total", () => {
+    const mixed = [...lines, { variantId: "prd_sudadera_orbita__negro__m", quantity: 1, seenPriceCents: null, addedAt: 3 }];
+    const o = buildOrderRequest({
+      cart: resolveCart(mixed, sample, true),
+      reference: "ALV-TEST07",
+      now: new Date("2026-12-25T20:00:00Z"),
+      site: "x",
+      env: "preview",
+      catalog: "sample",
+      promoCode: "VIENTO15",
+      drops: sample.drops,
+    });
+    expect(o.units).toBe(3);
+    expect(o.lines).toHaveLength(2);
+    expect(o.subtotalCents).toBe(387000);
+    expect(o.quoteUnits).toBe(0);
+    expect(o.discount).toMatchObject({ amountCents: 58050 });
+    expect(o.estimatedTotalCents).toBe(328950);
+    const message = buildOrderMessage(o);
+    expect(message).toContain("Quiero hacer este pedido:");
+    const block = message.split("*Quiero apartar:*")[1]!;
+    expect(block).toContain("• *Sudadera Órbita*");
+    expect(block).toContain("Es del Drop 002. No pago nada todavía, nomás avísenme cuando salga.");
+    expect(message.indexOf("*Quiero apartar:*")).toBeGreaterThan(message.indexOf("Total estimado"));
+    expect(message).toContain("Claves para surtir: D1-HOODIEES-NEG-M x2, D1-HOODIEES-GRI-L\nClaves para apartar: D2-SUDADERA-NEG-M");
   });
 
   it("no abre un destino sin número válido", () => {

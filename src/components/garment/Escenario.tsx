@@ -1,26 +1,37 @@
 "use client";
 
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
-import { Garment, type GarmentHandle, type Side } from "./Garment";
+import { Giro, type GiroHandle } from "@/components/giro/Giro";
+import type { Drop } from "@/lib/catalog/types";
+import { asset } from "@/lib/site";
+import type { GarmentHandle, Side } from "./Garment";
 import styles from "./Escenario.module.css";
 
 /**
- * La órbita del piso: rodea la prenda y termina en flecha junto a "Ver espalda". Se vuelve
- * a dibujar en cada giro (cambia su key), siguiendo a la prenda. En las tarjetas de celular
- * se abre más, para que quepa la palabra.
+ * La órbita del piso: una línea fina que rodea la prenda y termina en flecha. Es la pista de
+ * que se gira. Se dibuja sola al aparecer.
  */
 export function Orbita({ className }: { className?: string }) {
   return (
     <svg className={`${styles.ring} ${className ?? ""}`} viewBox="0 0 240 64" fill="none" aria-hidden="true" focusable="false">
-      <g className={styles.ancha}>
-        <path className={styles.trazo} pathLength={1} d="M178 52.8C213 48.2 237 40.3 237 30.5C237 15.5 185 4 120 4C55 4 3 15.5 3 30.5C3 39.6 25 47.8 59 52.4" />
-        <path className={styles.punta} d="M51 45.8L60.5 52.6L49.5 57.2" />
-      </g>
-      <g className={styles.angosta}>
-        <path className={styles.trazo} pathLength={1} d="M207 45.8A117 25 0 1 0 34 45.9" />
-        <path className={styles.punta} d="M26.4 38.4L35 46.2L24.2 50.4" />
-      </g>
+      <path className={styles.trazo} pathLength={1} d="M178 52.8C213 48.2 237 40.3 237 30.5C237 15.5 185 4 120 4C55 4 3 15.5 3 30.5C3 39.6 25 47.8 59 52.4" />
+      <path className={styles.punta} d="M51 45.8L60.5 52.6L49.5 57.2" />
     </svg>
+  );
+}
+
+export type Tono = "pared" | "tarde";
+
+/** Cada drop tiene su luz, la misma de la portada: el 001 la del estudio y el 002 la de la tarde. */
+export const luzDe = (drop: Pick<Drop, "sequence"> | null): Tono => (drop && drop.sequence % 2 === 0 ? "tarde" : "pared");
+
+/** La pared alumbrada detrás de la prenda (scripts/build-luz.mjs). Se apaga sola por los cuatro lados. */
+export function Luz({ tono, priority = false }: { tono: Tono; priority?: boolean }) {
+  return (
+    <picture className={styles.luz}>
+      <source type="image/avif" srcSet={asset(`/media/luz/${tono}-alta-900.avif`)} />
+      <img src={asset(`/media/luz/${tono}-alta-600.webp`)} alt="" width={900} height={1240} loading={priority ? "eager" : "lazy"} decoding="async" draggable={false} />
+    </picture>
   );
 }
 
@@ -31,48 +42,30 @@ interface Props {
   alt: string;
   label: string;
   sizes: string;
-  /** Número pintado en la pared, atrás de la prenda ("001"). */
+  /** Número escrito con luz detrás de la prenda ("001"). */
   wall?: string | null;
+  luz?: Tono;
   priority?: boolean;
   className?: string;
 }
 
 /**
- * Una sola prenda, en grande, sobre la pared del estudio. Se toca (o se arrastra tantito) y
- * da la vuelta. Es la primera imagen de la ficha y de la vista rápida.
+ * Una sola prenda, en grande, en medio de la noche. Se gira con el dedo o con el mouse, y un
+ * toque la voltea. Es la primera imagen de la ficha y de la vista rápida.
  */
-export const Escenario = forwardRef<GarmentHandle, Props>(function Escenario({ front, back, home, alt, label, sizes, wall, priority = false, className }, ref) {
-  const garment = useRef<GarmentHandle>(null);
+export const Escenario = forwardRef<GarmentHandle, Props>(function Escenario({ front, back, home, alt, label, sizes, wall, luz = "pared", priority = false, className }, ref) {
+  const garment = useRef<GiroHandle>(null);
   const [side, setSide] = useState<Side>(home);
-  const [turns, setTurns] = useState(0);
-  const start = useRef<number | null>(null);
+  const [used, setUsed] = useState(false);
 
-  const turn = (to?: Side) => {
-    const next = garment.current?.turn(to) ?? side;
-    setSide(next);
-    setTurns((n) => n + 1);
-    return next;
-  };
-
-  useImperativeHandle(ref, () => ({ turn, visible: () => garment.current?.visible() ?? null }));
+  useImperativeHandle(ref, () => ({
+    turn: (to) => garment.current?.turn(to) ?? side,
+    visible: () => garment.current?.visible() ?? null,
+  }));
 
   return (
-    <div
-      className={`${styles.stage} ${className ?? ""}`}
-      onPointerDown={(e) => {
-        if (e.pointerType === "mouse") start.current = e.clientX;
-      }}
-      onPointerUp={(e) => {
-        const from = start.current;
-        start.current = null;
-        if (from !== null && Math.abs(e.clientX - from) > 36) turn();
-      }}
-      onPointerLeave={() => {
-        start.current = null;
-      }}
-      data-testid="escenario"
-      data-side={side}
-    >
+    <div className={`${styles.stage} ${className ?? ""}`} data-testid="escenario" data-side={side}>
+      <Luz tono={luz} priority={priority} />
       {wall ? (
         <span className={styles.wall} aria-hidden="true">
           {wall}
@@ -80,13 +73,26 @@ export const Escenario = forwardRef<GarmentHandle, Props>(function Escenario({ f
       ) : null}
       <div className={styles.piece}>
         <div className={styles.square}>
-          <Orbita key={turns} />
-          <Garment ref={garment} front={front} back={back} alt={alt} sizes={sizes} priority={priority} initial={home} />
-          <button type="button" className={styles.turn} onClick={() => turn()} aria-label={side === "front" ? `Ver espalda: ${label}` : `Ver frente: ${label}`} data-testid="turn-btn">
-            <span>{side === "front" ? "Ver espalda" : "Ver frente"}</span>
-          </button>
+          <Orbita key={side} />
+          <Giro
+            ref={garment}
+            className={styles.giro}
+            front={front}
+            back={back}
+            alt={alt}
+            label={label}
+            sizes={sizes}
+            priority={priority}
+            initial={home}
+            demo
+            onSide={setSide}
+            onUse={() => setUsed(true)}
+          />
         </div>
       </div>
+      <p className={styles.hint} data-used={used ? "" : undefined} aria-hidden="true">
+        Gírala
+      </p>
     </div>
   );
 });

@@ -4,7 +4,7 @@
  * tienda confirme existencias, envío y pago.
  */
 import { formatMXN } from "@/lib/money";
-import type { OrderRequest } from "./order";
+import type { OrderRequest, OrderReserve } from "./order";
 
 const RULE = "━━━━━━━━━━━━━━━━━━";
 /** Espacio que no se parte: "10 %" siempre en el mismo renglón. */
@@ -14,8 +14,45 @@ function ticketDate(iso: string, timeZone = "America/Mexico_City"): string {
   return new Intl.DateTimeFormat("es-MX", { timeZone, dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 }
 
+/** Lo apartado, como lo diría quien compra: qué piezas, de qué drop y que hoy no paga nada. */
+function reserveLines(reserves: OrderReserve[]): string[] {
+  const drops = [...new Set(reserves.map((r) => r.drop).filter((d): d is string => d !== null))];
+  const one = reserves.length === 1 && reserves[0]!.quantity === 1;
+  return [
+    ...reserves.flatMap((r) => [
+      `• *${r.name}*`,
+      `   ${r.color} · Talla ${r.size} · Cant. ${r.quantity}${drops.length > 1 && r.drop ? ` · ${r.drop}` : ""}`,
+    ]),
+    `${drops.length === 1 ? `${one ? "Es" : "Son"} del ${drops[0]}. ` : ""}No pago nada todavía, nomás avísenme cuando ${one ? "salga" : "salgan"}.`,
+  ];
+}
+
+const skuKeys = (lines: Array<{ sku: string | null; quantity: number }>) =>
+  lines.flatMap((l) => (l.sku ? [`${l.sku}${l.quantity > 1 ? ` x${l.quantity}` : ""}`] : []));
+
+/** Solo apartados: sin subtotal, envío ni factura, porque todavía no hay nada que cobrar. */
+function buildReserveMessage(order: OrderRequest): string {
+  const { name, note } = order.customer;
+  const code = order.promo ? `Mi código ${order.promo.athlete ? `de atleta ${order.promo.code} (${order.promo.athlete})` : order.promo.code}: para cuando se puedan comprar` : null;
+  const person = [name ? `Nombre: ${name}` : null, note ? `Nota: ${note}` : null, code].filter((v): v is string => v !== null);
+  const keys = skuKeys(order.reserves);
+  return [
+    name ? `Hola, ALVENTO 👋 Soy ${name}. Quiero apartar:` : "Hola, ALVENTO 👋 Quiero apartar:",
+    "",
+    `🧾 *TICKET ${order.reference}*`,
+    ticketDate(order.createdAt),
+    RULE,
+    ...reserveLines(order.reserves),
+    ...(person.length ? [RULE, ...person] : []),
+    "",
+    "Entiendo que solo lo estoy apartando: el precio y la fecha me los confirman por aquí.",
+    ...(keys.length ? ["", `Claves para apartar: ${keys.join(", ")}`] : []),
+  ].join("\n");
+}
+
 /** Ticket en texto plano (WhatsApp respeta *negritas* y los saltos de línea). */
 export function buildOrderMessage(order: OrderRequest): string {
+  if (!order.lines.length && order.reserves.length) return buildReserveMessage(order);
   const lines = order.lines.flatMap((l, i) => {
     const price =
       l.lineTotalCents !== null
@@ -47,7 +84,8 @@ export function buildOrderMessage(order: OrderRequest): string {
   );
 
   // Las claves son para quien surte el pedido: al final, sin estorbar la lectura.
-  const keys = order.lines.flatMap((l) => (l.sku ? [`${l.sku}${l.quantity > 1 ? ` x${l.quantity}` : ""}`] : []));
+  const keys = skuKeys(order.lines);
+  const reserveKeys = skuKeys(order.reserves);
 
   const { name, city, note } = order.customer;
   const person = [
@@ -66,10 +104,12 @@ export function buildOrderMessage(order: OrderRequest): string {
     ...lines,
     RULE,
     ...totals,
+    ...(order.reserves.length ? [RULE, "*Quiero apartar:*", ...reserveLines(order.reserves)] : []),
     ...(person.length ? [RULE, ...person] : []),
     "",
     "Entiendo que es una solicitud hasta que confirmen existencias, envío y pago.",
     ...(keys.length ? ["", `Claves para surtir: ${keys.join(", ")}`] : []),
+    ...(reserveKeys.length ? [`${keys.length ? "" : "\n"}Claves para apartar: ${reserveKeys.join(", ")}`] : []),
   ].join("\n");
 }
 
@@ -77,12 +117,6 @@ export function buildOrderMessage(order: OrderRequest): string {
 export function buildWhatsAppUrl(phone: string | null, message: string): string | null {
   if (!phone || !/^\d{10,15}$/.test(phone)) return null;
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-}
-
-/** "Avísame cuando salga": una pieza del próximo drop que todavía no se vende. */
-export function wantMessage(name: string, color: string, drop?: string | null, size?: string | null): string {
-  const piece = `${name} (${color.toLowerCase()})${size ? `, talla ${size}` : ""}`;
-  return `Hola, ALVENTO 👋 Quiero esta pieza${drop ? ` del ${drop}` : ""}: ${piece}. ¿Me avisan cuando salga?${size ? "" : " Mi talla es: "}`;
 }
 
 /** Enlace de WhatsApp con un saludo (contacto, dudas de una prenda, registro). */

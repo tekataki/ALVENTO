@@ -1,159 +1,385 @@
+/* Elegir personaje: cuatro en la oscuridad y una luz que camina hasta quien tocas. */
 .section {
-  background: linear-gradient(180deg, #060709 0%, var(--noche) 30%, var(--noche-2) 100%);
-  color: var(--hueso);
-  padding-block: clamp(64px, 7vw, 120px) clamp(72px, 8vw, 132px);
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
   overflow: clip;
+  padding-block: clamp(56px, 6vw, 130px) clamp(48px, 5vw, 110px);
 }
 
 .head {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: 18px clamp(24px, 6vw, 110px);
+  display: flex;
+  flex-wrap: wrap;
   align-items: end;
+  justify-content: space-between;
+  gap: 14px 40px;
 }
 
 .lead {
-  max-width: 44ch;
-  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  color: var(--muted-dark);
+  max-width: 24em;
+  color: var(--muted);
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+  line-height: 1.35;
 }
 
-.row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(14px, 1.5vw, 26px);
-  max-width: var(--max);
-  margin: clamp(32px, 4vw, 60px) auto 0;
-  padding-inline: var(--gutter);
-}
-
-.item {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.media {
+/* ── Tablado ─────────────────────────────────────────────────────────────── */
+.tablado {
   position: relative;
-  aspect-ratio: 3 / 4;
-  border-radius: var(--radius-card);
+  isolation: isolate;
+  height: min(84svh, 56vw);
+  min-height: 460px;
+  margin-top: clamp(4px, 1vw, 20px);
 }
 
-.picture {
+/* La luz trae su pedazo de nombre: fuera de ella, las letras casi no se ven. */
+.luz {
+  --alto: max(460px, min(84svh, 56vw));
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -6%;
+  width: calc(var(--alto) * 0.98);
+  height: 112%;
+  margin-left: calc(var(--alto) * -0.49);
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 52%, transparent 100%);
+}
+
+.letras,
+.apagadas {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--alto, 0px) * 0.075);
+  width: 100vw;
+  margin-left: -50vw;
+}
+
+.apagadas {
+  z-index: -2;
+  top: 1.5%;
+  opacity: 0.09;
+}
+
+.luz picture {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
 }
 
-.img {
+.luz img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.nombre {
+  container-type: inline-size;
+  color: #f8e7cf;
+  font-weight: 850;
+  font-stretch: 125%;
+  letter-spacing: -0.055em;
+  line-height: 0.86;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.nombre > span {
+  display: inline-block;
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 0;
+  padding: 0.12em 0.06em 0.05em;
+  font-size: 22cqw;
+}
+
+.nombre > span > span {
+  display: inline-block;
+  animation: letra 0.75s var(--ease-wind) both;
+}
+
+@keyframes letra {
+  from {
+    transform: translateY(105%) rotate(7deg);
+  }
+}
+
+.gente {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: 100%;
+  padding-inline: calc(var(--gutter) * 0.6);
+}
+
+.persona {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  /* Los que esperan se quedan en lo oscuro. */
+  filter: brightness(0.4) saturate(0.75);
+  transform: scale(0.93);
+  transform-origin: 50% 100%;
+  transition:
+    filter 0.5s var(--ease-out),
+    transform 0.9s var(--ease-wind);
+}
+
+.persona[data-activa] {
+  filter: none;
+  transform: none;
+}
+
+.giro {
+  height: 100%;
+  width: auto;
+  flex: none;
+}
+
+.foto {
+  position: absolute;
+  inset: 0 4%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12% 78%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 12% 78%, transparent);
+}
+
+.fotoImg {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 1.2s var(--ease-wind);
 }
 
-@media (hover: hover) {
-  .media:hover .img {
-    transform: scale(1.045);
-  }
+/* ── Ficha ───────────────────────────────────────────────────────────────── */
+.ficha {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 24px clamp(16px, 2.2vw, 64px);
+  margin-top: clamp(20px, 2.4vw, 52px);
 }
 
-.cover {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
+.caras {
+  display: none;
 }
 
-/* El otro lado de la prenda, sobre un pedazo de la pared del estudio: en negro sobre negro
-   no se veía. */
-.mini {
-  position: absolute;
-  right: 14px;
-  bottom: -38px;
-  width: 38%;
-  max-width: 134px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #cbb9aa url("../../assets/estudio/pared-cerca.webp") 50% 50% / 170% 170%;
-  box-shadow:
-    0 0 0 5px var(--noche),
-    0 22px 34px -14px rgba(0, 0, 0, 0.8);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.mini > * {
-  position: absolute;
-  inset: 3%;
-}
-
-.text {
+.texto {
+  grid-column: 1 / 4;
   display: grid;
   gap: 6px;
-  padding: 22px 0 18px;
+  animation: ficha 0.6s var(--ease-wind) both;
 }
 
-.name {
-  max-width: 56%;
-  font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.625rem);
-  font-weight: 750;
-  font-stretch: 108%;
-  line-height: 1.04;
+@keyframes ficha {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 
-.summary {
-  color: var(--muted-dark);
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
   font-size: 1rem;
-  line-height: 1.42;
+  font-weight: 600;
 }
 
-.want {
-  margin-top: auto;
-  width: 100%;
+.estado::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
 }
 
-.star {
-  width: 19px;
-  height: auto;
-  transition: transform 0.8s var(--ease-wind);
+.estado[data-confirmada] {
+  color: var(--ambar);
 }
 
-@media (hover: hover) {
-  .want:hover .star {
-    transform: rotate(180deg) scale(1.15);
+.estado[data-confirmada]::before {
+  background: currentColor;
+}
+
+.titulo {
+  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 3.25rem);
+  font-stretch: 116%;
+}
+
+.resumen {
+  max-width: 34em;
+  color: var(--muted);
+  font-size: clamp(1.0625rem, 0.95rem + 0.36vw, 1.3125rem);
+}
+
+.accion {
+  justify-self: end;
+}
+
+.fine {
+  margin-top: clamp(26px, 2.6vw, 56px);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* ── Celular y tableta: uno al frente, los demás en caritas ──────────────── */
+@media (max-width: 899px) {
+  .section {
+    padding-block: 56px 48px;
   }
-}
 
-@media (max-width: 1199px) {
   .head {
-    grid-template-columns: minmax(0, 1fr);
+    display: grid;
+    gap: 10px;
   }
 
-  /* Se recorre con el dedo; la siguiente siempre se asoma. */
-  .row {
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    grid-auto-columns: min(44vw, 380px);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gutter);
-    scrollbar-width: none;
-    padding-bottom: 8px;
+  .lead {
+    font-size: 1.125rem;
   }
 
-  .row::-webkit-scrollbar {
+  .tablado {
+    height: min(calc(100svh - 352px), 640px);
+    min-height: 330px;
+    margin-top: 2px;
+  }
+
+  .luz {
+    left: -12%;
+    right: -12%;
+    width: auto;
+    height: 108%;
+    margin-left: 0;
+    transform: none !important;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* Con una sola persona al frente el nombre se lee completo. */
+  .letras {
     display: none;
   }
 
-  .item {
-    scroll-snap-align: start;
+  .apagadas {
+    z-index: -1;
+    top: 9%;
+    color: #f8e7cf;
+    opacity: 1;
+  }
+
+  .nombre > span {
+    font-size: 24.4cqw;
+  }
+
+  .gente {
+    display: block;
+    padding: 0;
+  }
+
+  .persona {
+    filter: none;
+    transform: none;
+  }
+
+  .persona:not([data-activa]) {
+    display: none;
+  }
+
+  .ficha {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 22px;
+  }
+
+  .texto {
+    grid-column: auto;
+    gap: 3px;
+  }
+
+  .titulo {
+    font-size: 1.625rem;
+  }
+
+  .resumen {
+    font-size: 1.0625rem;
+    line-height: 1.35;
+  }
+
+  .accion {
+    justify-self: stretch;
+  }
+
+  .accion :global(.btn) {
+    width: 100%;
+  }
+
+  .caras {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cara {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: end;
+    height: 84px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--vidrio);
+    font-size: 0.875rem;
+    font-weight: 650;
+    transition:
+      background-color 0.35s var(--ease-out),
+      color 0.35s var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* Cabeza y hombros, recortados de la foto de cuerpo entero. */
+  .cara img {
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    width: auto;
+    max-width: none;
+    height: 262px;
+    transform: translateX(-50%);
+    opacity: 0.6;
+    transition: opacity 0.35s var(--ease-out);
+  }
+
+  .cara span {
+    position: relative;
+    align-self: end;
+    width: 100%;
+    padding: 18px 2px 7px;
+    background: linear-gradient(to top, rgba(11, 9, 8, 0.94) 30%, rgba(11, 9, 8, 0));
+    text-align: center;
+  }
+
+  .cara[aria-pressed="true"] {
+    background: rgba(240, 182, 103, 0.3);
+    color: #ffe3b8;
+  }
+
+  .cara[aria-pressed="true"] img {
+    opacity: 1;
   }
 }
 
-@media (max-width: 767px) {
-  .row {
-    grid-auto-columns: min(78vw, 340px);
+@media (prefers-reduced-motion: reduce) {
+  .nombre > span > span,
+  .texto {
+    animation: none;
+  }
+
+  .persona {
+    transition: none;
   }
 }
+
+/* .luz va encima de .apagadas y debajo de la gente. */

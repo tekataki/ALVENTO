@@ -1,21 +1,38 @@
-/* La escena del Drop 002: una pantalla fija dentro de un tramo largo de scroll. */
+/* ─────────────────────────────────────────────────────────────────────────────
+   La escena del Drop 002: una pantalla fija dentro de un tramo largo de scroll.
+   El guion está en vuelta/pelicula.ts; aquí, dónde vive cada cosa.
+   Todo se mide con el cuadro (cqw/cqh), así llena igual un 360×640 que un 3440×1440.
+   ───────────────────────────────────────────────────────────────────────────── */
 .scene {
+  /* Alto de la órbita del aviso «Sigue bajando»; el texto le deja su lugar. */
+  --orbita: clamp(72px, 7.8vh, 108px);
   position: relative;
-  background: var(--black);
+  display: flex;
+  flex-direction: column;
+  background: var(--noche);
   color: var(--hueso);
 }
 
 .scene[data-vivo] {
-  height: 330vh;
-  height: 330svh;
+  height: 420vh;
 }
 
 .frame {
   position: relative;
+  flex: none;
+  /* lvh: cuando el navegador del celular esconde su barra, la foto sigue llegando abajo. */
   height: 100vh;
-  height: 100svh;
+  height: 100lvh;
+  min-height: 520px;
   overflow: hidden;
   container-type: size;
+  --barra: 0px;
+}
+
+@supports (height: 100svh) {
+  .frame {
+    --barra: calc(100lvh - 100svh);
+  }
 }
 
 .scene[data-vivo] .frame {
@@ -23,324 +40,705 @@
   top: 0;
 }
 
-.stage {
-  --ratio: 1.7778;
-  --w: max(100vw, calc(100svh * var(--ratio)));
-  --w: max(100cqw, calc(100cqh * var(--ratio)));
-  position: absolute;
-  width: var(--w);
-  aspect-ratio: 16 / 9;
-  left: calc((100% - var(--w)) * 0.7);
-  top: calc((100% - var(--w) / var(--ratio)) * 0.4);
-}
-
-.layer,
-.picture,
-.people,
-.night,
-.ocaso,
-.points {
+.capa,
+.foto,
+.tarde,
+.noche,
+.cielo {
   position: absolute;
   inset: 0;
 }
 
-.layer {
-  transform-origin: 62% 46%;
-  will-change: transform;
-}
-
-.picture,
-.people {
+.foto {
   display: block;
 }
 
-.img,
-.people img {
+.foto img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* El texto se apoya en la sombra de abajo, no en la ropa. */
-.tarde {
-  transform-origin: 50% 46%;
+/* Las capas de la gente solo traen la franja por donde pasan letras (mismos cortes que los archivos). */
+.franjaTarde {
+  inset: 11% 0 38%;
 }
 
-.tarde::after {
-  content: "";
+.franjaNoche {
+  inset: 20% 7% 28% 30%;
+}
+
+/* Mismo corte y misma medida: caen exactas sobre la foto de atrás. */
+.franjaTarde img,
+.franjaNoche img {
+  object-fit: fill;
+}
+
+/* ── 1 y 2 · Atardecer ───────────────────────────────────────────────────── */
+.tarde {
+  display: none;
+  overflow: hidden;
+}
+
+.scene[data-vivo] .tarde {
+  display: block;
+}
+
+.cajaTarde {
+  --w: max(102cqw, calc(108cqh * 1.41327));
+  position: absolute;
+  top: -0.8cqh;
+  left: calc((100% - var(--w)) * 0.5);
+  width: var(--w);
+  aspect-ratio: 1491 / 1055;
+}
+
+/* Mientras llega la foto ya hay atardecer (colores sacados de ella): el texto nunca flota en negro. */
+.cajaTarde[data-caja-tarde] {
+  background:
+    radial-gradient(60% 55% at 4% 6%, rgba(226, 160, 74, 0.75), rgba(226, 160, 74, 0)),
+    linear-gradient(100deg, #6b4a1e, #3d2f17 42%, #4a3b2a 78%, #3a2f22);
+}
+
+.cajaTarde .capa {
+  transform-origin: 50% 8%;
+  will-change: transform;
+}
+
+.cajaTarde .ocaso {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* El último sol: una luz tibia que baja con el dedo. */
+.sol {
+  position: absolute;
+  left: -30cqw;
+  top: -46cqh;
+  width: 96cqw;
+  height: 100cqh;
+  background: radial-gradient(closest-side, rgba(255, 196, 108, 0.5), rgba(250, 158, 66, 0.2) 45%, rgba(240, 130, 50, 0));
+  will-change: transform, opacity;
+}
+
+.palabra {
+  position: absolute;
+  display: block;
+  color: #fff3df;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 0.74;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+.enEl {
+  left: var(--gutter);
+  top: calc(var(--header-h) + 2.6cqh);
+  font-size: min(5cqw, 7.4cqh);
+  font-stretch: 62%;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  word-spacing: 0.14em;
+}
+
+.drop,
+.uno {
+  top: calc(var(--header-h) + 5cqh + min(5cqw, 7.4cqh) * 0.74);
+  font-size: min(13.6cqw, 28cqh);
+  font-stretch: 125%;
+}
+
+.drop {
+  left: calc(var(--gutter) - 0.6cqw);
+}
+
+.uno {
+  right: var(--gutter);
+}
+
+.piso {
   position: absolute;
   inset: 0;
-  background: linear-gradient(20deg, rgba(9, 5, 2, 0.86) 6%, rgba(9, 5, 2, 0.46) 32%, rgba(9, 5, 2, 0) 56%);
+  background:
+    linear-gradient(to top, rgba(11, 9, 8, 0.86) 0%, rgba(11, 9, 8, 0.4) 15%, rgba(11, 9, 8, 0) 34%),
+    linear-gradient(24deg, rgba(11, 9, 8, 0.9) 6%, rgba(11, 9, 8, 0.62) 24%, rgba(11, 9, 8, 0) 50%);
 }
 
-.ocaso {
-  background: linear-gradient(180deg, rgba(6, 7, 9, 0.96), #060709);
-  opacity: 0;
+.frente {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: calc(var(--barra) + 6.4cqh);
+  display: grid;
+  justify-items: start;
+  gap: 1.6cqh;
 }
 
+.teDimos {
+  display: flex;
+  gap: 0.2em;
+  font-size: min(6cqw, 11.6cqh);
+  font-weight: 750;
+  font-stretch: 62%;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.pieza,
+.letra {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.espalda {
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: min(13.9cqw, 28cqh);
+  letter-spacing: -0.03em;
+  line-height: 0.76;
+  white-space: nowrap;
+  color: #ffe9c6;
+}
+
+/* ── 4 y 5 · Noche ───────────────────────────────────────────────────────── */
 /* Sin JavaScript o sin movimiento, la noche ya está a la vista. */
-.scene[data-vivo] .night {
+.scene[data-vivo] .noche {
   visibility: hidden;
 }
 
-/* "002" pintado en el muro: se mide con lo que se ve de la foto, para que nunca se corte. */
-.sign {
+.cajaNoche {
+  --w: max(100cqw, calc(100cqh * 1.77778));
   position: absolute;
-  right: calc((var(--w) - 100cqw) * 0.3 + 2.6cqw);
-  top: calc((var(--w) / var(--ratio) - 100cqh) * 0.4 + var(--header-h) * 0.72);
-  color: #f2ead9;
-  font-size: min(25cqw, 52cqh);
-  font-weight: 850;
-  font-stretch: 122%;
-  letter-spacing: -0.06em;
-  line-height: 0.86;
-  mix-blend-mode: overlay;
+  width: var(--w);
+  aspect-ratio: 16 / 9;
+  left: calc((100% - var(--w)) * 0.66);
+  top: calc((100cqh - var(--w) / 1.77778) * 0.32);
+}
+
+.cajaNoche > .capa {
+  background: linear-gradient(90deg, #0d1210, #131813 40%, #191c1b 74%, #24292c);
+  will-change: transform;
+}
+
+/* Arriba y abajo la foto se apaga: en pantallas muy altas no se le ve la orilla. */
+.cajaNoche > .capa::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background:
+    linear-gradient(to bottom, var(--noche), rgba(11, 9, 8, 0) 11%),
+    linear-gradient(to top, var(--noche), rgba(11, 9, 8, 0) 9%);
   pointer-events: none;
+}
+
+/* "002" gigante, de orilla a orilla: se mide con lo que se ve de la foto, no con la foto. */
+.numero {
+  position: absolute;
+  left: calc((var(--w) - 100cqw) * 0.66 + 3.6cqw);
+  width: 92.4cqw;
+  top: calc((var(--w) / 1.77778 - 100cqh) * 0.32 + var(--header-h) + 3.2cqh);
+  display: flex;
+  justify-content: space-between;
+  font-size: min(32.6cqw, 72cqh);
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: 0;
+  line-height: 0.74;
   user-select: none;
+  pointer-events: none;
 }
 
-.coat {
-  color: rgba(242, 234, 217, 0.13);
-  mix-blend-mode: normal;
+/* Sombra detrás de los cuatro: los despega del número. Se apaga antes de que termine la franja
+   recortada, para que no se note dónde acaba. */
+.despega {
+  position: absolute;
+  inset: 14% 0 29% 23%;
+  background: radial-gradient(closest-side, rgba(11, 9, 8, 0.66), rgba(11, 9, 8, 0.4) 52%, rgba(11, 9, 8, 0));
 }
 
-.dark {
+.digito {
+  display: block;
+  color: rgba(239, 232, 218, 0.7);
+  will-change: transform, opacity;
+}
+
+/* La luz viene de la derecha: cada número recibe un poco menos. */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .digito {
+    color: transparent;
+    background: linear-gradient(96deg, rgba(239, 232, 218, var(--a)), rgba(255, 243, 222, var(--b)));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+.digito:nth-child(1) {
+  --a: 0.3;
+  --b: 0.46;
+}
+
+.digito:nth-child(2) {
+  --a: 0.46;
+  --b: 0.64;
+}
+
+.digito:nth-child(3) {
+  --a: 0.64;
+  --b: 0.9;
+}
+
+.sombra {
+  display: none;
   position: absolute;
   top: 0;
   bottom: 0;
   left: -1px;
-  width: 202%;
-  background: linear-gradient(90deg, #060709 0%, #060709 50%, rgba(6, 7, 9, 0.9) 67.4%, rgba(6, 7, 9, 0.34) 82.2%, rgba(6, 7, 9, 0) 100%);
-  transform: translateX(-60.2%);
+  /* Mide poco y se estira con transform (pelicula.ts): una franja así no necesita más pixeles. */
+  width: 25.25%;
+  background: linear-gradient(90deg, rgba(11, 9, 8, 0.8) 0%, rgba(11, 9, 8, 0.8) 40%, rgba(11, 9, 8, 0.52) 62%, rgba(11, 9, 8, 0.18) 82%, rgba(11, 9, 8, 0) 100%);
   will-change: transform;
   pointer-events: none;
 }
 
-.scene[data-vivo] .dark {
-  transform: none;
-}
-
-/* La estrella del bordado, encima de todo: en % de la foto, donde está cosida. */
-.sparkLayer {
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* Mide el doble y GSAP la deja a la mitad: así nunca se agranda un dibujo chico. */
-.spark {
-  position: absolute;
-  left: 45.46%;
-  top: 41.94%;
-  width: 16.96%;
-  height: auto;
-  overflow: visible;
-  color: #efe9dc;
-  filter: drop-shadow(0 0 18px rgba(239, 232, 218, 0.6));
-  visibility: hidden;
-}
-
-/* ── Prendas ─────────────────────────────────────────────────────────────── */
-.points {
-  z-index: 2;
-}
-
-.point {
-  position: absolute;
-  left: var(--hx);
-  top: var(--hy);
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin: -24px 0 0 -24px;
-}
-
-.point::before {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  background: var(--hueso);
-  box-shadow:
-    0 0 0 5px rgba(6, 7, 9, 0.3),
-    0 5px 16px rgba(0, 0, 0, 0.5);
-}
-
-.point svg {
-  position: relative;
-  color: var(--ink);
-  stroke-width: 2.3;
-  transition: transform 0.7s var(--ease-wind);
-}
-
-.pointTag {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  padding: 8px 13px;
-  border-radius: var(--radius-pill);
-  background: var(--hueso);
-  color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 650;
-  line-height: 1.2;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translate(-50%, -8px);
-  transition:
-    opacity 0.25s var(--ease-out),
-    transform 0.45s var(--ease-wind);
-  pointer-events: none;
-}
-
-.point:focus-visible .pointTag {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-@media (hover: hover) {
-  .point:hover svg {
-    transform: rotate(180deg) scale(1.12);
-  }
-
-  .point:hover .pointTag {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
-/* ── Frases ──────────────────────────────────────────────────────────────── */
-.words {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  max-width: var(--max);
-  margin-inline: auto;
-  padding: calc(var(--header-h) + 24px) max(var(--gutter), env(safe-area-inset-right)) clamp(32px, 7vh, 84px) max(var(--gutter), env(safe-area-inset-left));
-  display: grid;
-  align-items: end;
-  pointer-events: none;
-}
-
-.phraseA,
-.phraseB {
-  grid-area: 1 / 1;
-}
-
-.phraseA {
-  display: none;
-  max-width: 9.4em;
-  text-wrap: balance;
-  font-size: clamp(2.5rem, min(1rem + 5.2vw, 11.5vh), 6.6rem);
-  font-weight: 800;
-  font-stretch: 116%;
-  letter-spacing: -0.045em;
-  line-height: 0.92;
-  text-shadow: 0 2px 40px rgba(12, 7, 3, 0.55);
-}
-
-.scene[data-vivo] .phraseA {
+.scene[data-vivo] .sombra {
   display: block;
 }
 
-.phraseB {
-  display: grid;
-  justify-items: start;
-  gap: clamp(20px, 3.4vh, 36px);
+/* La estrella bordada: en % de la foto, donde está cosida. */
+.bordado {
+  display: none;
+  position: absolute;
+  left: 49.7%;
+  top: 49.49%;
+  width: 8.48%;
+  color: #efe8da;
+  will-change: opacity;
+  pointer-events: none;
 }
 
-.phraseB :global(.btn) {
+.scene[data-vivo] .bordado {
+  display: block;
+}
+
+.bordado::before {
+  content: "";
+  position: absolute;
+  inset: -90%;
+  background: radial-gradient(closest-side, rgba(255, 232, 196, 0.34), rgba(255, 214, 150, 0.1) 42%, rgba(255, 214, 150, 0));
+}
+
+.bordado svg {
+  position: relative;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.haz {
+  position: absolute;
+  right: -2%;
+  top: -45%;
+  width: 112%;
+  aspect-ratio: 3 / 2;
+  height: auto;
+  max-width: none;
+  transform-origin: 98% 50%;
+  opacity: 0.42;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+/* El texto se apoya en el piso, no en la ropa. */
+.suelo {
+  position: absolute;
+  inset: auto 0 0;
+  height: 52%;
+  will-change: opacity;
+  background: linear-gradient(to top, rgba(11, 9, 8, 0.96) 6%, rgba(11, 9, 8, 0.8) 30%, rgba(11, 9, 8, 0.34) 66%, rgba(11, 9, 8, 0));
+}
+
+/* ── 3 · Cielo ───────────────────────────────────────────────────────────── */
+.cielo {
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ── Las orillas se funden con la noche de la página ─────────────────────── */
+.orillaArriba,
+.orillaAbajo {
+  position: absolute;
+  inset-inline: 0;
+  will-change: opacity;
+  pointer-events: none;
+}
+
+.orillaArriba {
+  top: -1px;
+  height: 26cqh;
+  background: linear-gradient(to bottom, var(--noche), rgba(11, 9, 8, 0.6) 38%, rgba(11, 9, 8, 0));
+}
+
+.orillaAbajo {
+  bottom: -1px;
+  height: 20cqh;
+  background: linear-gradient(to top, var(--noche) 8%, rgba(11, 9, 8, 0));
+}
+
+/* ── Segunda frase y botón ───────────────────────────────────────────────── */
+.final {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: calc(var(--barra) + clamp(26px, 4.6cqh, 64px));
+  display: grid;
+  justify-items: center;
+  gap: clamp(22px, 3.8cqh, 54px);
+  pointer-events: none;
+}
+
+.quieto {
+  justify-self: start;
+  max-width: 24ch;
+  font-size: clamp(1.25rem, 2.2cqw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.scene[data-vivo] .quieto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.titulo {
+  width: 100%;
+  font-size: min(7.45cqw, 18cqh);
+  letter-spacing: -0.04em;
+  line-height: 0.8;
+}
+
+.linea,
+.arriba {
+  display: flex;
+  align-items: baseline;
+}
+
+.linea {
+  justify-content: space-between;
+  white-space: nowrap;
+}
+
+.arriba {
+  gap: 0.22em;
+}
+
+.voltea {
+  display: inline-block;
+  letter-spacing: -0.04em;
+  will-change: transform, opacity;
+}
+
+.angosta {
+  font-weight: 700;
+  font-stretch: 62%;
+  letter-spacing: -0.02em;
+  word-spacing: 0.14em;
+}
+
+.ancha {
+  font-weight: 850;
+  font-stretch: 125%;
+}
+
+.volteamos {
+  font-weight: 850;
+  font-stretch: 125%;
+}
+
+.cta {
   pointer-events: auto;
 }
 
-.title {
-  font-size: clamp(2.5rem, min(1rem + 5.2vw, 11.5vh), 6.6rem);
-  font-stretch: 116%;
-  letter-spacing: -0.045em;
-  line-height: 0.92;
+/* ── Sigue bajando ───────────────────────────────────────────────────────── */
+.sigueCaja {
+  display: none;
 }
 
+.scene[data-vivo] .sigueCaja {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: block;
+  height: 0;
+  margin-top: auto;
+  pointer-events: none;
+}
+
+.sigue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: max-content;
+  min-width: 176px;
+  min-height: 108px;
+  margin-inline: auto;
+  color: var(--hueso);
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Sombra suave detrás, para leerse igual sobre el sol que sobre la noche. */
+.sigue::before {
+  content: "";
+  position: absolute;
+  inset: -34px -56px -30px;
+  background: radial-gradient(closest-side, rgba(11, 9, 8, 0.66), rgba(11, 9, 8, 0.36) 52%, rgba(11, 9, 8, 0));
+  pointer-events: none;
+}
+
+.sigueCuerpo {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.sigueTexto {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  overflow: hidden;
+  font-size: clamp(1.0625rem, 0.6cqw + 0.85rem, 1.375rem);
+  font-weight: 700;
+  font-stretch: 108%;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.sigueTexto > span {
+  grid-area: 1 / 1;
+}
+
+.sigueB {
+  opacity: 0;
+}
+
+.sigueOrbita {
+  position: relative;
+  display: block;
+  width: calc(var(--orbita) * 0.6111);
+  height: var(--orbita);
+}
+
+.sigueOrbita > svg:first-child {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgba(239, 232, 218, 0.6);
+  stroke-width: 1.25;
+}
+
+.sigueOrbita path[data-sigue-arco] {
+  stroke: var(--ambar);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.sigueEstrella,
+.sigueEco {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+
+.sigueEstrella {
+  --lado: clamp(28px, 2.7vh, 38px);
+  width: var(--lado);
+  height: var(--lado);
+  margin: calc(var(--lado) / -2) 0 0 calc(var(--lado) / -2);
+  color: #fff6e4;
+  overflow: visible;
+}
+
+.sigueEstrella path {
+  fill: currentColor;
+  stroke: none;
+}
+
+.sigueEco {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--ambar);
+  box-shadow: 0 0 14px 5px rgba(240, 182, 103, 0.5);
+  opacity: 0;
+}
+
+/* ── Celular y tableta parada ────────────────────────────────────────────── */
 @media (max-width: 767px), (orientation: portrait) and (max-width: 1199px) {
   .scene[data-vivo] {
-    height: 290vh;
-    height: 290svh;
+    height: 375vh;
   }
 
-  .stage {
-    --ratio: 0.5625;
+  .cajaTarde {
+    --w: max(128cqw, calc(100cqh * 0.5628 * 1.3));
+    top: 0;
+    left: calc(50% - var(--w) * 0.53);
+    aspect-ratio: 941 / 1672;
+  }
+
+  .cajaTarde .capa {
+    transform-origin: 53% 22%;
+  }
+
+  .franjaTarde {
+    inset: 23% 0 44%;
+  }
+
+  .franjaNoche {
+    inset: 37% 0 40%;
+  }
+
+  .sol {
+    left: -60cqw;
+    top: -34cqh;
+    width: 170cqw;
+    height: 78cqh;
+  }
+
+  .enEl {
+    top: calc(var(--header-h) + 2.2cqh);
+    font-size: min(13cqw, 6.4cqh);
+  }
+
+  .drop {
+    top: calc(var(--header-h) + 3.8cqh + min(13cqw, 6.4cqh) * 0.74);
+    left: calc(var(--gutter) - 2px);
+    font-size: min(32cqw, 17.4cqh);
+  }
+
+  .uno {
+    top: calc(var(--header-h) + 5.6cqh + min(13cqw, 6.4cqh) * 0.74 + min(32cqw, 17.4cqh) * 0.74);
+    right: auto;
+    left: calc(var(--gutter) - 2px);
+    font-size: min(41.4cqw, 22.5cqh);
+  }
+
+  .piso {
+    background: linear-gradient(to top, rgba(11, 9, 8, 0.95) 5%, rgba(11, 9, 8, 0.74) 24%, rgba(11, 9, 8, 0.24) 42%, rgba(11, 9, 8, 0) 56%);
+  }
+
+  .bordado {
+    left: 32.17%;
+    top: 52.74%;
+    width: 13.48%;
+  }
+
+  .frente {
+    bottom: calc(var(--barra) + max(8px, env(safe-area-inset-bottom)) + var(--orbita) + 54px);
+    gap: 0.6cqh;
+  }
+
+  .teDimos {
+    font-size: min(17cqw, 8.6cqh);
+  }
+
+  .espalda {
+    justify-self: start;
+    font-size: min(33.4cqw, 17cqh);
+  }
+
+  .cajaNoche {
+    /* En celulares muy altos no se recorta a los de las orillas: arriba y abajo se funde. */
+    --w: max(100cqw, min(110cqw, calc(100cqh * 0.5625)));
     aspect-ratio: 9 / 16;
     left: calc((100% - var(--w)) * 0.5);
-    top: calc((100% - var(--w) / var(--ratio)) * 0.62);
+    top: calc((100cqh - var(--w) / 0.5625) * 0.62);
   }
 
-  .layer {
-    transform-origin: 50% 56%;
+  .numero {
+    left: calc((var(--w) - 100cqw) * 0.5 + 3.4cqw);
+    width: 93.2cqw;
+    top: 15%;
+    font-size: min(70cqw, 40cqh);
+    font-stretch: 62%;
   }
 
-  /* Celular: los logos quedan arriba del texto. */
-  .tarde {
-    transform-origin: 54% 36%;
+  .digito:nth-child(1) {
+    --a: 0.36;
+    --b: 0.52;
   }
 
-  .tarde::after {
-    background: none;
+  .digito:nth-child(2) {
+    --a: 0.5;
+    --b: 0.7;
   }
 
-  .sign {
-    left: 0;
-    right: 0;
-    top: 23.5%;
-    font-size: 44cqw;
-    text-align: center;
+  .digito:nth-child(3) {
+    --a: 0.68;
+    --b: 0.94;
   }
 
-  .spark {
-    left: 25.43%;
-    top: 48.94%;
-    width: 26.96%;
+  .despega {
+    inset: 31% -14% 41%;
   }
 
-  .dark {
-    transform: translateX(-76.2%);
+  .haz {
+    right: -14%;
+    top: 4%;
+    width: 210%;
   }
 
-  /* Un solo letrero, sin fundirse con la foto: mezclar toda la pantalla pesa en celulares. */
-  .sign:not(.coat) {
-    display: none;
+  .suelo {
+    height: 58%;
+    background: linear-gradient(to top, rgba(11, 9, 8, 0.97) 14%, rgba(11, 9, 8, 0.82) 40%, rgba(11, 9, 8, 0.3) 72%, rgba(11, 9, 8, 0));
   }
 
-  .coat {
-    color: rgba(242, 234, 217, 0.24);
-  }
-
-  .point {
-    left: var(--vx);
-    top: var(--vy);
-  }
-
-  .pointTag {
-    display: none;
-  }
-
-  .words {
-    padding-bottom: max(28px, calc(env(safe-area-inset-bottom) + 16px));
-  }
-
-  /* El texto queda sobre el piso: se oscurece abajo. */
-  .words::before {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    z-index: -1;
-    height: 52%;
-    background: linear-gradient(to top, rgba(6, 7, 9, 0.92) 12%, rgba(6, 7, 9, 0.6) 48%, rgba(6, 7, 9, 0));
-  }
-
-  .phraseB :global(.btn) {
-    width: 100%;
-  }
-
-  .phraseB {
+  .final {
+    bottom: calc(var(--barra) + max(20px, calc(env(safe-area-inset-bottom) + 10px)));
+    /* La frase es ancha: que no empuje el botón fuera de su margen. */
+    grid-template-columns: minmax(0, 1fr);
     justify-items: stretch;
+    gap: 22px;
+  }
+
+  .titulo {
+    font-size: min(16.7cqw, 10cqh);
+    line-height: 0.86;
+  }
+
+  .linea {
+    display: grid;
+    gap: 0.13em;
+    justify-items: start;
+  }
+
+  .volteamos {
+    font-size: 1.46em;
+    font-stretch: 62%;
+    letter-spacing: -0.018em;
+    line-height: 0.8;
+    transform-origin: 50% 50%;
+  }
+
+  .cta {
+    width: 100%;
+    max-width: 440px;
   }
 }

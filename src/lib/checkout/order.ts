@@ -3,10 +3,11 @@
  *
  * Es lo que la tienda envía hoy por WhatsApp como ticket y lo que la futura
  * integración con Ibis CRM debe mapear: referencias estables, cantidades, importes
- * en centavos, cupón, prendas por cotizar, factura y estatus. Ver docs/IBIS-CRM.md.
+ * en centavos, cupón, prendas por cotizar, piezas apartadas del próximo drop (`reserves`),
+ * factura y estatus. Ver docs/IBIS-CRM.md.
  */
 import type { ResolvedCart } from "@/lib/cart/cart";
-import type { CatalogSourceName } from "@/lib/catalog/types";
+import type { CatalogSourceName, Drop } from "@/lib/catalog/types";
 import { discountFor, findPromo, type AppliedDiscount } from "./promo";
 
 export const ORDER_SCHEMA = "alvento.order-request/v3" as const;
@@ -28,6 +29,19 @@ export interface OrderLine {
   lineTotalCents: number | null;
 }
 
+/** Pieza apartada de un drop que viene: sin precio a propósito, no se cobra. */
+export interface OrderReserve {
+  productId: string;
+  variantId: string;
+  sku: string | null;
+  name: string;
+  color: string;
+  size: string;
+  quantity: number;
+  /** "Drop 002", o `null` si la prenda no tiene drop. */
+  drop: string | null;
+}
+
 export interface OrderCustomer {
   name: string;
   city: string;
@@ -43,8 +57,12 @@ export interface OrderRequest {
   channel: OrderChannel;
   status: "requested";
   currency: "MXN";
+  /** Lo que se pide hoy. Vacío si la persona solo está apartando. */
   lines: OrderLine[];
   units: number;
+  /** Lo que se aparta del próximo drop. No cuenta en ningún importe. */
+  reserves: OrderReserve[];
+  reserveUnits: number;
   /** Piezas sin precio confirmado (la tienda las cotiza). */
   quoteUnits: number;
   /** Suma de las líneas con precio. */
@@ -55,7 +73,7 @@ export interface OrderRequest {
   /** Lo que la persona escribió para agilizar la entrega. No se guarda en el navegador. */
   customer: OrderCustomer;
   shipping: { status: "pending" | "quoted"; amountCents: number | null };
-  /** Subtotal − descuento. `null` si hay prendas por cotizar. El envío se suma después. */
+  /** Subtotal − descuento. `null` si hay prendas por cotizar o si solo se aparta. El envío se suma después. */
   estimatedTotalCents: number | null;
   invoiceRequested: boolean;
   source: { site: string; env: "preview" | "production"; catalog: CatalogSourceName };
@@ -86,6 +104,8 @@ export function buildOrderRequest(input: {
   promoCode?: string | null;
   invoiceRequested?: boolean;
   customer?: OrderCustomer;
+  /** Para escribir de qué drop es cada pieza apartada. */
+  drops?: ReadonlyArray<Pick<Drop, "id" | "code">>;
 }): OrderRequest {
   const lines: OrderLine[] = input.cart.ready.map((l) => ({
     productId: l.product.id,
@@ -97,6 +117,16 @@ export function buildOrderRequest(input: {
     quantity: l.line.quantity,
     unitPriceCents: l.unitPriceCents,
     lineTotalCents: l.lineTotalCents,
+  }));
+  const reserves: OrderReserve[] = input.cart.reserves.map((l) => ({
+    productId: l.product.id,
+    variantId: l.variant.id,
+    sku: l.variant.sku,
+    name: l.product.name,
+    color: l.color.name,
+    size: l.variant.size,
+    quantity: l.line.quantity,
+    drop: input.drops?.find((d) => d.id === l.product.dropId)?.code ?? null,
   }));
   const subtotalCents = lines.reduce((n, l) => n + (l.lineTotalCents ?? 0), 0);
   const quoteUnits = lines.filter((l) => l.unitPriceCents === null).reduce((n, l) => n + l.quantity, 0);
@@ -111,14 +141,17 @@ export function buildOrderRequest(input: {
     currency: "MXN",
     lines,
     units: lines.reduce((n, l) => n + l.quantity, 0),
+    reserves,
+    reserveUnits: reserves.reduce((n, l) => n + l.quantity, 0),
     quoteUnits,
     subtotalCents,
     discount,
     promo: promo ? { code: promo.code, percent: promo.percent, athlete: promo.athlete?.name ?? null } : null,
     customer: cleanCustomer(input.customer),
     shipping: { status: "pending", amountCents: null },
-    estimatedTotalCents: quoteUnits > 0 ? null : subtotalCents - (discount?.amountCents ?? 0),
-    invoiceRequested: Boolean(input.invoiceRequested),
+    estimatedTotalCents: quoteUnits > 0 || !lines.length ? null : subtotalCents - (discount?.amountCents ?? 0),
+    // Sin nada que cobrar no hay nada que facturar.
+    invoiceRequested: Boolean(input.invoiceRequested) && lines.length > 0,
     source: { site: input.site, env: input.env, catalog: input.catalog },
   };
 }

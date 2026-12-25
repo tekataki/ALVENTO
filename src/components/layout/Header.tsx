@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Wordmark } from "@/components/brand/Wordmark";
+import { Emblema } from "@/components/brand/Emblema";
 import { useStore } from "@/components/store/StoreProvider";
 import { BagIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { headerLinks } from "@/data/navigation";
@@ -67,10 +67,9 @@ interface Badge {
 }
 
 /**
- * Encabezado. Celular: menú, logo al centro y carrito. Compu: logo, los cuatro lugares a los
- * que la gente va y, a la derecha, WhatsApp y carrito. Sigue la luz de cada sección:
- * transparente sobre las fotos a sangre ([data-header-overlay]), oscuro en las de noche
- * ([data-header-dark]) y de papel en lo demás.
+ * Encabezado: a la izquierda el menú y los cuatro lugares a los que la gente va, la estrella al
+ * centro, y a la derecha WhatsApp y el carrito. No tiene fondo propio: lo que pasa por abajo se
+ * pierde en la noche. La estrella gira conforme bajas la página.
  */
 export function Header() {
   const { cart, hydrated, openPanel, panel } = useStore();
@@ -79,20 +78,16 @@ export function Header() {
   const bagRef = useRef<HTMLSpanElement>(null);
   const ringRef = useRef<HTMLSpanElement>(null);
   const liveRef = useRef(false);
-  const [observed, setObserved] = useState<{ path: string; on: boolean; dark: boolean } | null>(null);
+  const starRef = useRef<HTMLSpanElement>(null);
   const [badge, setBadge] = useState<Badge>({ value: 0, prev: null, up: true, key: 0 });
   const units = hydrated ? cart.units : 0;
   const waHref = useWhatsAppHref();
   const menuOpen = panel === "menu";
 
-  // Scroll (sistema externo: la ventana). Un solo listener con rAF decide:
-  //  · html[data-scrolled]: la barra de anuncios se recoge y el header sube (solo transform).
-  //  · overlay: transparente mientras la foto del hero respalde la franja del header.
+  // Scroll (sistema externo: la ventana). Un solo listener con rAF decide html[data-scrolled]:
+  // la barra de anuncios se recoge y el encabezado sube (solo transform).
   useEffect(() => {
     const html = document.documentElement;
-    const header = headerRef.current;
-    const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-header-overlay]"));
-    const darks = Array.from(document.querySelectorAll<HTMLElement>("[data-header-dark]"));
     let collapsed = html.hasAttribute("data-scrolled");
     let first = true;
     let frame = 0;
@@ -115,20 +110,6 @@ export function Header() {
         else html.removeAttribute("data-scrolled");
       }
       first = false;
-
-      let on = false;
-      let dark = false;
-      if (header && (targets.length || darks.length)) {
-        const band = header.getBoundingClientRect();
-        const probe = band.top + band.height / 2;
-        const behind = (el: HTMLElement) => {
-          const rect = el.getBoundingClientRect();
-          return rect.top <= probe && rect.bottom > probe;
-        };
-        on = targets.some(behind);
-        dark = !on && darks.some(behind);
-      }
-      setObserved((prev) => (prev && prev.path === pathname && prev.on === on && prev.dark === dark ? prev : { path: pathname, on, dark }));
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(measure);
@@ -155,11 +136,22 @@ export function Header() {
     [],
   );
 
-  // Hasta la primera medición de la página vale el HTML del servidor (y, con JS, el CSS de
-  // Header.module.css: transparente si la página abre con [data-header-overlay]).
-  const measured = observed?.path === pathname;
-  const overlay = measured ? observed.on : pathname === "/";
-  const dark = measured && observed.dark;
+  // La estrella da vuelta con la página: media vuelta por pantalla, con inercia.
+  useEffect(() => {
+    const star = starRef.current;
+    if (!star || prefersReducedMotion()) return;
+    const turn = gsap.quickTo(star, "rotationY", { duration: 1.1, ease: "power3.out" });
+    const onScroll = () => turn((window.scrollY / Math.max(1, window.innerHeight)) * 180);
+    const onOver = () => turn(Number(gsap.getProperty(star, "rotationY")) + 360);
+    const link = star.parentElement;
+    window.addEventListener("scroll", onScroll, { passive: true });
+    link?.addEventListener("pointerenter", onOver);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      link?.removeEventListener("pointerenter", onOver);
+      gsap.killTweensOf(star);
+    };
+  }, []);
 
   // Contador que rueda. La primera lectura (al hidratar) no anima; si una prenda va
   // volando al carrito (lib/fly-to-cart), el número cambia cuando aterriza.
@@ -219,9 +211,7 @@ export function Header() {
       ref={headerRef}
       className={styles.header}
       data-site-header
-      data-overlay={overlay ? "" : undefined}
-      data-dark={dark ? "" : undefined}
-      data-measured={measured ? "" : undefined}
+      data-measured={hydrated ? "" : undefined}
     >
       <div className={styles.inner}>
         <div className={styles.start}>
@@ -237,23 +227,24 @@ export function Header() {
           >
             <MenuGlyph />
           </button>
+          <nav className={styles.nav} aria-label="Principal">
+            <ul>
+              {headerLinks.map((link) => (
+                <li key={link.id}>
+                  <Link href={link.href} className={styles.navLink}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
         <Link href="/" className={styles.logo} aria-label="ALVENTO, inicio">
-          <Wordmark decorative className={styles.wordmark} />
+          <span ref={starRef} className={styles.star}>
+            <Emblema />
+          </span>
         </Link>
-
-        <nav className={styles.nav} aria-label="Principal">
-          <ul>
-            {headerLinks.map((link) => (
-              <li key={link.id}>
-                <Link href={link.href} className={styles.navLink}>
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
 
         <div className={styles.end}>
           {waHref ? (

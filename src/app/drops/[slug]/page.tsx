@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-/** Un drop y sus prendas, listas para pedirse (o para decir "La quiero" si no ha abierto). */
+/** Un drop y sus prendas, listas para pedirse (o para apartarse si no ha abierto). */
 export default async function DropPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const catalog = await getCatalog();

@@ -2,16 +2,16 @@ import { expect, test } from "@playwright/test";
 
 const html = (page: import("@playwright/test").Page) => page.locator("html");
 
-/** La apertura dura ~2.4 s desde que hidrata; la red de seguridad del arranque es de 7 s. */
+/** La apertura dura ~4.2 s desde que hidrata; la red de seguridad del arranque es de 7 s. */
 const INTRO_DONE = 7_500;
 
 test.describe("Intro de ALVENTO", () => {
-  test("se reproduce en el primer acceso, escribe la frase, libera scroll y abre la campaña", async ({ page }) => {
+  test("se reproduce en el primer acceso, muestra el eslogan, libera scroll y abre la campaña", async ({ page }) => {
     await page.goto("");
     await expect(html(page)).toHaveAttribute("data-intro", "play");
-    // El emblema se ve desde el primer cuadro y la frase, antes de que se abra la ventana.
-    await expect(page.locator(".intro__emblema")).toBeVisible();
-    await expect(page.locator("[data-intro-frase]")).toBeVisible();
+    // El nombre se lee desde el primer cuadro y el eslogan llega antes de que se abra la portada.
+    await expect(page.locator(".intro__layer--dark .intro__mark")).toBeVisible();
+    await expect(page.locator("[data-intro-slogan]")).toHaveCSS("opacity", "1", { timeout: 4_000 });
     await expect(html(page)).toHaveAttribute("data-intro", "done", { timeout: INTRO_DONE });
     await expect(page.locator(".intro")).toBeHidden();
     const overflow = await page.evaluate(() => getComputedStyle(document.documentElement).overflow);
@@ -30,7 +30,7 @@ test.describe("Intro de ALVENTO", () => {
 
   test("el botón visible la salta", async ({ page }) => {
     await page.goto("");
-    await page.getByRole("button", { name: "Saltar" }).click();
+    await page.getByRole("button", { name: "Saltar intro" }).click();
     await expect(html(page)).toHaveAttribute("data-intro", "done", { timeout: 800 });
   });
 
@@ -55,15 +55,16 @@ test.describe("Intro de ALVENTO", () => {
   test("con movimiento reducido solo hay un fundido breve", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
-    await page.goto("");
+    // Dura poco más de un segundo: se mira desde que llega la página, sin esperar a que cargue todo.
+    await page.goto("", { waitUntil: "commit" });
     await expect(html(page)).toHaveAttribute("data-intro", "reduced");
-    await expect(page.locator("[data-intro-ventana]")).toBeHidden();
+    await expect(page.locator(".intro__layer--light")).toBeHidden();
     await expect(html(page)).toHaveAttribute("data-intro", "done", { timeout: 2_200 });
     await context.close();
   });
 
-  test("sale segura aunque la foto de campaña tarde", async ({ page }) => {
-    await page.route(/campana-jardin-[hv]/, async (route) => {
+  test("sale segura aunque la escena del hero tarde", async ({ page }) => {
+    await page.route(/media\/video\/hero-/, async (route) => {
       await new Promise((r) => setTimeout(r, 6_000));
       await route.continue();
     });

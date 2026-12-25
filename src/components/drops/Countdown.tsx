@@ -17,7 +17,7 @@ import styles from "./Countdown.module.css";
  * de pantalla recibe la fecha completa y solo los cambios de estado. El reloj nunca
  * abre ventas: al llegar a cero se consulta el estado vigente del drop.
  */
-export function Countdown({ drop: initial, tone = "light" }: { drop: Drop; tone?: "light" | "dark" }) {
+export function Countdown({ drop: initial }: { drop: Drop }) {
   const { catalog } = useStore();
   const search = useSyncExternalStore(noopSubscribe, () => window.location.search, () => "");
   const sim = useMemo(() => (search ? readSimulation() : null), [search]);
@@ -57,11 +57,11 @@ export function Countdown({ drop: initial, tone = "light" }: { drop: Drop; tone?
     : "";
 
   return (
-    <div className={styles.countdown} data-tone={tone} data-phase={effective ?? "loading"} data-testid="countdown">
+    <div className={styles.countdown} data-phase={effective ?? "loading"} data-testid="countdown">
       {effective === "live" ? (
         <div className={styles.state}>
           <p className={styles.stateTitle}>Disponible ahora</p>
-          <Link href={dropHref(drop.slug)} className={`btn ${tone === "dark" ? "btn--light" : ""}`}>
+          <Link href={dropHref(drop.slug)} className="btn">
             <RollLabel>Ver drop</RollLabel>
             <ArrowIcon className="btn__arrow" />
           </Link>

@@ -1,37 +1,31 @@
 .page {
-  padding-bottom: var(--section);
-}
-
-.head {
-  display: grid;
-  gap: 16px;
-  padding-top: calc(var(--header-offset) + clamp(24px, 4vw, 56px));
-  padding-bottom: clamp(22px, 2.6vw, 38px);
+  /* La luz se sale tantito de la orilla: que no ensanche la página en celular. */
+  overflow-x: clip;
+  padding-top: calc(var(--header-offset) + clamp(18px, 3vw, 60px));
+  padding-bottom: calc(var(--section) * 0.5);
 }
 
 .title {
-  font-size: clamp(3rem, 1.4rem + 6.6vw, 7.4rem);
+  margin-bottom: clamp(10px, 1.4vw, 28px);
+  font-size: clamp(3.75rem, 1.4rem + 9.4vw, 13rem);
   font-weight: 850;
-  font-stretch: 122%;
-  letter-spacing: -0.055em;
-  line-height: 0.86;
+  font-stretch: 125%;
+  letter-spacing: -0.06em;
+  line-height: 0.84;
 }
 
-.lead {
-  max-width: 40ch;
-  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  color: var(--muted);
+/* El título también llega dando la vuelta. */
+@media (prefers-reduced-motion: no-preference) {
+  .title {
+    transform-origin: 0 100%;
+    animation: titulo-gira 1.1s var(--ease-wind) both;
+  }
 }
 
-.body {
-  min-width: 0;
-}
-
-@media (min-width: 900px) {
-  .head {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 40px;
+@keyframes titulo-gira {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-78deg) translateY(24%);
   }
 }
 
@@ -49,6 +43,12 @@
 .soonTitle {
   max-width: 14ch;
   font-size: var(--text-2xl);
+}
+
+.lead {
+  max-width: 40ch;
+  color: var(--muted);
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
 }
 
 .soonActions {

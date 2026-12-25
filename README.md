@@ -1,7 +1,7 @@
 # ALVENTO · tienda oficial
 
-Es una tienda donde la ropa se da la vuelta. Los diseños van en la espalda, así que aquí las
-prendas giran, los modelos se voltean y pedir toma tres toques: tu talla, tu carrito y WhatsApp.
+Es una tienda donde la ropa se gira con el dedo. Los diseños van en la espalda, así que aquí las
+prendas y los modelos dan la vuelta, y pedir toma tres toques: tu talla, tu carrito y WhatsApp.
 
 Sitio estático (Next.js 16, React 19, TypeScript, GSAP) publicado en
 `https://tekataki.github.io/ALVENTO/`.
@@ -25,16 +25,17 @@ npm run dev            # http://localhost:3000 · vista previa con datos de mues
 | `npm run test:e2e` | Construye la vista previa y recorre la tienda en Edge (compu y celular). Con `E2E_WEBKIT=1`, también en el motor de Safari de iPhone. |
 | `npm run images:import` · `npm run images` | Trae las fotos originales y genera los tamaños para la web. |
 | `npm run recortes` | Prendas y modelos recortados (`assets/photos/recortes`, `capas`). |
-| `npm run marca` · `npm run estudio` | Logo en trazos · pared, sombras y herrajes del estudio. |
+| `npm run marca` · `npm run estudio` · `npm run luz` | Logo en trazos · sombras y herrajes · la luz del estudio. |
+| `npm run giros -- <carpeta> <id>` | Arma una vuelta de 360° (o una persona de frente y espalda) para girarla con el dedo. |
 | `npm run seed:generate` | Regenera `supabase/seed.sql` (desarrollo). |
 
 Variables: copia `.env.example` a `.env.local`. WhatsApp y redes ya vienen confirmados.
 
 ## Recorrido
 
-Apertura con el emblema en 3D (una vez por visita) → hero → prendas del Drop 001 (tocas tu talla y
-se va al carrito) → cómo se pide → el fit completo → Drop 002, de noche y de frente → las cuatro
-piezas nuevas → código de atleta → dudas → 15 % por registrarte → pie.
+Apertura (una vez por visita) → hero en video → Drop 001 y Drop 002 para girar y pedir ahí mismo →
+cómo se pide (y la tarjeta) → la escena del 002 → ¿cuál sale primero? → código de atleta → dudas →
+15 % por registrarte → la estrella.
 
 Otras páginas: `/tienda/`, ficha por prenda y color, `/drops/`, `/lookbook/`, `/historia/`.
 
@@ -42,13 +43,14 @@ Otras páginas: `/tienda/`, ficha por prenda y color, `/drops/`, `/lookbook/`, `
 
 ```
 src/app/                 rutas
-src/components/          intro, hero, home, drops, garment (la prenda que gira), catalog, product, cart,
-                         community, layout, ui
+src/components/          intro, hero, home, drops, giro (lo que se gira con el dedo), garment, catalog,
+                         product, cart, community, layout, ui
 src/lib/catalog/         modelo, reglas y fuentes (muestra, confirmados, Supabase)
 src/lib/cart/            carrito puro, guardado y revisión contra el catálogo
 src/lib/checkout/        pedido v3, mensaje de WhatsApp, códigos y pago con tarjeta
 src/data/                prendas, precios, atletas, drops, textos y navegación
-src/assets/estudio/      la pared, las sombras y los herrajes de la etiqueta
+src/assets/estudio/      las sombras y los herrajes de la etiqueta
+public/media/            fotos, giros, luz y video
 pagos/                   servicio de cobro con Stripe (listo, sin conectar)
 supabase/                tablas con permisos y datos de desarrollo
 tests/                   unit, db y e2e

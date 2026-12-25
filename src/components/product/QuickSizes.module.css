@@ -1,73 +1,77 @@
-/* Tallas que compran de un toque: tarjetas y barra fija de la ficha. */
-.hint {
-  display: grid;
-  height: 1.5em;
-  margin-bottom: 7px;
-  overflow: hidden;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.hint span {
-  animation: hint-in 0.45s var(--ease-wind) both;
-}
-
-@keyframes hint-in {
-  from {
-    transform: translateY(110%);
-  }
-}
-
+/* Tallas de un toque: transparentes, con una orilla delgada. Al tocarlas se llenan de hueso. */
 .sizes {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(5px, 0.6vw, 8px);
+  gap: 6px;
 }
 
 .size {
   position: relative;
   display: grid;
   place-items: center;
-  height: 50px;
-  border-radius: 12px;
-  background: var(--papel);
-  box-shadow: inset 0 0 0 1px rgba(40, 28, 18, 0.18);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  font-stretch: 108%;
+  min-width: 0;
+  height: max(48px, 2.9rem);
   overflow: hidden;
+  border: 1px solid var(--line-control);
+  border-radius: 12px;
+  color: var(--hueso);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  font-stretch: 108%;
+  line-height: 1;
   transition:
     background-color 0.22s var(--ease-out),
+    border-color 0.22s var(--ease-out),
     color 0.22s var(--ease-out),
     transform 0.16s var(--ease-out);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
+.letter,
+.check {
+  grid-area: 1 / 1;
+}
+
 @media (hover: hover) {
   .size:not(:disabled):hover {
-    background: var(--ink);
-    color: var(--hueso);
+    border-color: var(--hueso);
+    background: var(--vidrio-2);
   }
 }
 
+/* Ya la llevas: la orilla se queda encendida. */
+.size[data-mine] {
+  border-color: var(--hueso);
+  box-shadow: inset 0 0 0 1px var(--hueso);
+}
+
 .size:not(:disabled):active {
-  transform: scale(0.94);
+  background: var(--hueso);
+  color: var(--tinta);
+  transform: scale(0.95);
 }
 
-.size[data-flash="added"] {
-  background: var(--ink);
-  color: var(--hueso);
+.size[data-flash="added"],
+.size[data-flash="added"]:hover {
+  border-color: var(--hueso);
+  background: var(--hueso);
+  color: var(--tinta);
 }
 
-.size[data-flash="added"] svg {
-  animation: check-in 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+.size[data-flash="added"] .letter {
+  opacity: 0;
+}
+
+/* La palomita llega girando, como todo aquí. */
+.check {
+  animation: check-in 0.55s cubic-bezier(0.3, 1.7, 0.5, 1) both;
 }
 
 @keyframes check-in {
   from {
-    transform: scale(0.2) rotate(-40deg);
+    opacity: 0;
+    transform: scale(0.2) rotate(-120deg);
   }
 }
 
@@ -85,35 +89,58 @@
   }
 }
 
-/* Agotada: se lee, pero tachada. */
+/* Agotada: apagada y tachada. */
 .size:disabled {
-  background: transparent;
-  color: rgba(40, 28, 18, 0.62);
+  border-color: var(--line);
+  color: rgba(239, 232, 218, 0.4);
   cursor: not-allowed;
 }
 
 .size:disabled::after {
   content: "";
   position: absolute;
-  left: 10%;
-  right: 10%;
+  left: 18%;
+  right: 18%;
   top: 50%;
-  height: 1.5px;
+  height: 1px;
   background: currentColor;
   transform: rotate(-24deg);
 }
 
-@media (max-width: 599px) {
-  .size {
-    height: 46px;
-    border-radius: 10px;
-    font-size: 1rem;
+/* El renglón existe siempre; el texto, solo cuando pasa algo. */
+.feedback {
+  height: 1.7em;
+  overflow: hidden;
+  color: var(--hueso);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.feedback span {
+  display: block;
+  animation: aviso 0.45s var(--ease-wind) both;
+}
+
+@keyframes aviso {
+  from {
+    opacity: 0;
+    transform: translateY(80%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hint span,
-  .size svg {
+  .check,
+  .feedback span,
+  .size {
     animation: none !important;
+  }
+}
+
+/* Tarjeta angosta (dos por fila en un celular): dos y dos, para que el dedo atine. */
+@container (max-width: 209px) {
+  .sizes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

@@ -5,7 +5,7 @@ import { ProductView } from "@/components/product/ProductView";
 import { RollLabel } from "@/components/ui/RollLabel";
 import { ArrowIcon } from "@/components/ui/icons";
 import { getCatalog } from "@/lib/catalog";
-import { availabilityOf, colorOf, priceOf, productBySlug, publishedProducts } from "@/lib/catalog/queries";
+import { availabilityOf, colorOf, dropOf, isUpcoming, priceOf, productBySlug, publishedProducts } from "@/lib/catalog/queries";
 import { getMedia } from "@/lib/media";
 import { productHref } from "@/lib/routes";
 import { absoluteUrl, isPreview, SITE } from "@/lib/site";
@@ -78,8 +78,10 @@ export async function ProductPage({ slug, colorId }: { slug: string; colorId?: s
   if (colorId && !product.colors.some((c) => c.id === colorId)) notFound();
   const color = colorOf(product, colorId);
 
-  // Datos estructurados: la oferta solo se publica con precio confirmado.
+  // Datos estructurados: la oferta solo se publica con precio confirmado y con el drop abierto
+  // (lo que se aparta no enseña precio en ningún lado, tampoco en Google).
   const price = priceOf(product, null, false);
+  const forSale = price.cents !== null && !isPreview && !isUpcoming(dropOf(catalog, product));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ProductGroup",
@@ -103,7 +105,7 @@ export async function ProductPage({ slug, colorId }: { slug: string; colorId?: s
           size: v.size,
           image: img ? absoluteUrl(img.jpg) : undefined,
           offers:
-            price.cents !== null && !isPreview
+            forSale && price.cents !== null
               ? {
                   "@type": "Offer",
                   priceCurrency: "MXN",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import fundido from "@/components/catalog/Fundido.module.css";
 import { Photo } from "@/components/Photo";
 import { ScrollScene } from "@/components/story/ScrollScene";
 import { ArrowIcon } from "@/components/ui/icons";
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 export default function HistoriaPage() {
   return (
     <>
-      <ScrollScene className={`${styles.hero} on-dark`} aria-labelledby="historia-title" data-header-overlay="" data-tone="dark">
+      <ScrollScene className={styles.hero} aria-labelledby="historia-title" data-header-overlay="">
         <div className={styles.heroMedia}>
           <div className={styles.fill} data-parallax="5">
             <Photo id="campana-campo" sizes="100vw" priority className={styles.fill} imgClassName={styles.img} />
@@ -37,9 +38,9 @@ export default function HistoriaPage() {
           const shape = media && media.height > media.width ? "alta" : "ancha";
           return (
             <article key={c.id} className={styles.chapter} data-shape={shape}>
-              <div className={styles.frame}>
+              <div className={`${styles.frame} ${fundido.fundido}`}>
                 <div className={styles.fill} data-parallax="6">
-                  <Photo id={c.image} sizes="(max-width: 899px) 100vw, 55vw" className={styles.fill} imgClassName={styles.img} />
+                  <Photo id={c.image} sizes="(max-width: 899px) 100vw, 64vw" className={styles.fill} imgClassName={styles.img} />
                 </div>
               </div>
               <div className={styles.text} data-reveal>
@@ -51,10 +52,10 @@ export default function HistoriaPage() {
         })}
       </ScrollScene>
 
-      <section className={`${styles.end} on-dark`} data-tone="dark" data-header-dark="">
+      <section className={styles.end}>
         <div className="container">
           <p>{manifesto.closing}</p>
-          <Link href={hero.ctaPrimary.href} className="btn btn--light btn--lg" data-testid="historia-tienda">
+          <Link href={hero.ctaPrimary.href} className="btn btn--lg" data-testid="historia-tienda">
             {hero.ctaPrimary.label}
             <ArrowIcon className="btn__arrow" />
           </Link>

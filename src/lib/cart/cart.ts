@@ -108,7 +108,8 @@ export function parseStoredCart(raw: string | null): CartLine[] {
       lines.push({
         variantId,
         quantity: Math.min(Math.trunc(quantity), MAX_LINE_QUANTITY),
-        seenPriceCents: Number.isFinite(Number(item?.seenPriceCents)) ? Number(item.seenPriceCents) : null,
+        // `null` (por cotizar o apartada) se conserva: Number(null) sería 0 y daría un aviso falso.
+        seenPriceCents: typeof item.seenPriceCents === "number" && Number.isFinite(item.seenPriceCents) ? item.seenPriceCents : null,
         addedAt: Number.isFinite(Number(item?.addedAt)) ? Number(item.addedAt) : 0,
       });
     }
@@ -137,6 +138,8 @@ export interface ResolvedLine {
   maxQuantity: number;
   /** Se puede pedir pero sin precio confirmado: la tienda lo cotiza por WhatsApp. */
   quote: boolean;
+  /** Apartada de un drop que viene: no se cobra ni lleva precio. */
+  reserve: boolean;
 }
 
 export interface CartNotice {
@@ -147,10 +150,14 @@ export interface CartNotice {
 
 export interface ResolvedCart {
   lines: ResolvedLine[];
-  /** Líneas que se pueden pedir (con precio o por cotizar). */
+  /** Líneas que se pueden pedir hoy (con precio o por cotizar). Las apartadas no van aquí. */
   ready: ResolvedLine[];
+  /** Piezas apartadas del próximo drop: no cuentan en subtotal, descuento ni pago. */
+  reserves: ResolvedLine[];
+  /** Todas las piezas del carrito, también las apartadas (el número del encabezado). */
   units: number;
   readyUnits: number;
+  reserveUnits: number;
   /** Suma de las líneas con precio (las por cotizar no cuentan). */
   subtotalCents: number;
   /** Piezas que se pueden pedir pero esperan cotización. */
@@ -178,14 +185,18 @@ export function resolveCart(lines: CartLine[], catalog: Pick<Catalog, "products"
       lineTotalCents: check.ok && check.unitPriceCents !== null ? check.unitPriceCents * line.quantity : null,
       maxQuantity: check.ok ? Math.min(check.maxQuantity, MAX_LINE_QUANTITY) : 0,
       quote: check.ok && check.quote,
+      reserve: check.ok && check.reserve,
     });
   }
-  const ready = resolved.filter((l) => l.state === "ok");
+  const ready = resolved.filter((l) => l.state === "ok" && !l.reserve);
+  const reserves = resolved.filter((l) => l.reserve);
   return {
     lines: resolved,
     ready,
+    reserves,
     units: resolved.reduce((n, l) => n + l.line.quantity, 0),
     readyUnits: ready.reduce((n, l) => n + l.line.quantity, 0),
+    reserveUnits: reserves.reduce((n, l) => n + l.line.quantity, 0),
     subtotalCents: sumCents(ready.map((l) => l.lineTotalCents ?? 0)),
     quoteUnits: ready.filter((l) => l.quote).reduce((n, l) => n + l.line.quantity, 0),
   };
@@ -237,10 +248,27 @@ export function reconcileCart(
       notices.push({
         id: `clamp:${line.variantId}`,
         variantId: line.variantId,
-        message: `${label}: ajustamos la cantidad a ${max} ${max === 1 ? "pieza" : "piezas"}, lo que hay disponible.`,
+        message: check.reserve
+          ? `${label}: puedes apartar hasta ${max}.`
+          : `${label}: ajustamos la cantidad a ${max} ${max === 1 ? "pieza" : "piezas"}, lo que hay disponible.`,
       });
     }
-    if (line.seenPriceCents !== null && check.unitPriceCents !== null && line.seenPriceCents !== check.unitPriceCents) {
+    if (check.reserve) {
+      if (line.seenPriceCents !== null) {
+        notices.push({
+          id: `reserve:${line.variantId}`,
+          variantId: line.variantId,
+          message: `${label}: por ahora solo se aparta, sin pagar nada.`,
+        });
+      }
+    } else if (line.seenPriceCents === null && check.unitPriceCents !== null) {
+      // Se apartó o se pidió sin precio y ya lo tiene: que nadie se entere hasta el total.
+      notices.push({
+        id: `priced:${line.variantId}`,
+        variantId: line.variantId,
+        message: `${label} ya tiene precio: ${formatPrice(check.unitPriceCents)}.`,
+      });
+    } else if (line.seenPriceCents !== null && check.unitPriceCents !== null && line.seenPriceCents !== check.unitPriceCents) {
       notices.push({
         id: `price:${line.variantId}`,
         variantId: line.variantId,

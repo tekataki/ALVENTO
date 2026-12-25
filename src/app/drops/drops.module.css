@@ -1,11 +1,13 @@
 .items {
-  padding-block: clamp(56px, 7vw, 120px);
+  /* La luz se sale tantito de la orilla: que no ensanche la página en celular. */
+  overflow-x: clip;
+  padding-block: clamp(20px, 3vw, 72px) calc(var(--section) * 0.5);
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(14px, 1.8vw, 32px);
+  gap: clamp(48px, 4.4vw, 104px) clamp(20px, 2.6vw, 64px);
 }
 
 .empty {
@@ -15,9 +17,15 @@
   font-size: 1.25rem;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 34px 16px;
+  }
+}
+
+@media (max-width: 599px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
   }
 }

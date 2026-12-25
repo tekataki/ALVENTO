@@ -2,30 +2,38 @@
   border-bottom: 1px solid var(--line);
 }
 
+.line:last-child {
+  border-bottom-color: transparent;
+}
+
 .line[data-leaving] {
   pointer-events: none;
 }
 
 .inner {
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
+  grid-template-columns: clamp(104px, 27vw, 128px) minmax(0, 1fr);
   gap: 16px;
+  align-items: center;
   padding-block: 18px;
 }
 
-/* La prenda sobre la pared del estudio, igual que en la tienda. */
+/* La prenda en su luz, igual que en la tienda. */
 .thumb {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
-  align-self: start;
-  aspect-ratio: 1 / 1.12;
-  overflow: hidden;
-  border-radius: 16px;
-  background: #cfbcad url("../../assets/estudio/pared-cerca.webp") 0 0 / 100% 100%;
+  aspect-ratio: 1;
+}
+
+/* Aquí la luz es más corta: que no toque el nombre. */
+.thumb > picture:first-child {
+  inset: -7% -9% -4%;
 }
 
 .cutout {
-  width: 92%;
+  width: 96%;
   transition: transform 0.7s var(--ease-wind);
 }
 
@@ -34,6 +42,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.photo {
+  overflow: hidden;
+  border-radius: 14px;
 }
 
 @media (hover: hover) {
@@ -61,6 +74,7 @@
   font-stretch: 104%;
   letter-spacing: -0.02em;
   line-height: 1.2;
+  text-wrap: balance;
 }
 
 .price {
@@ -86,14 +100,14 @@
   color: var(--muted);
 }
 
-/* Talla: se lee como texto y se cambia como selector. El área de toque mide 44 px. */
+/* Talla: se lee como texto y se cambia como selector. El área de toque mide 48 px. */
 .size {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 44px;
-  color: var(--ink);
+  min-height: 46px;
+  color: var(--hueso);
 }
 
 .size label {
@@ -105,7 +119,7 @@
   -webkit-appearance: none;
   /* Ancho fijo: si no, mide lo que la opción más larga ("S (agotada)"). */
   width: 62px;
-  height: 44px;
+  height: 46px;
   margin-right: -27px;
   padding: 0 0 0 3px;
   border: 0;
@@ -114,6 +128,11 @@
   font-size: 1.0625rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+.size option {
+  background: var(--cafe);
+  color: var(--hueso);
 }
 
 .size svg {
@@ -142,18 +161,20 @@
 
 .stepper {
   display: inline-grid;
-  grid-template-columns: 44px 34px 44px;
+  grid-template-columns: 48px 32px 48px;
   align-items: center;
   border-radius: var(--radius-pill);
-  background: var(--sand);
+  box-shadow: inset 0 0 0 1px var(--line-control);
 }
 
 .step {
   display: grid;
   place-items: center;
-  height: 44px;
+  height: 48px;
   border-radius: var(--radius-pill);
-  transition: background-color var(--fast) var(--ease-out);
+  transition:
+    background-color var(--fast) var(--ease-out),
+    color var(--fast) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -165,26 +186,27 @@
 
 @media (hover: hover) {
   .step:not(:disabled):hover {
-    background: var(--sand-deep);
+    background: var(--vidrio-2);
   }
 }
 
 .step:not(:disabled):active {
-  background: var(--sand-deep);
+  background: var(--hueso);
+  color: var(--tinta);
 }
 
 .qty {
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   font-weight: 700;
   text-align: center;
 }
 
 .remove {
-  min-height: 44px;
-  padding-inline: 6px;
+  min-height: 48px;
+  padding-inline: 8px;
   color: var(--muted);
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 550;
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 0.25em;
@@ -194,7 +216,7 @@
 }
 
 .remove:hover {
-  color: var(--ink);
+  color: var(--hueso);
   text-decoration-color: currentColor;
 }
 
@@ -204,9 +226,13 @@
   color: var(--muted);
 }
 
-@media (max-width: 400px) {
+@media (max-width: 380px) {
   .inner {
-    grid-template-columns: 88px minmax(0, 1fr);
-    gap: 13px;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .stepper {
+    grid-template-columns: 44px 28px 44px;
   }
 }

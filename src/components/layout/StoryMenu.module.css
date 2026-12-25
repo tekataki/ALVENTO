@@ -1,6 +1,6 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   Menú. De noche, como el Drop 002. Pantalla completa hasta 1023 px; después, un panel
-   que se abre desde la izquierda con la foto del enlace activo. <dialog> nativo.
+   Menú: la misma noche a pantalla completa, letra grande y una sola luz (la foto del
+   enlace que estás viendo). <dialog> nativo.
    ───────────────────────────────────────────────────────────────────────────── */
 .dialog {
   position: fixed;
@@ -31,12 +31,13 @@
 .scrim {
   position: absolute;
   inset: 0;
-  background: rgba(6, 7, 9, 0.55);
+  background: var(--scrim);
 }
 
 .panel {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -76,15 +77,16 @@
 }
 
 .logo {
-  display: inline-flex;
-  align-items: center;
-  padding-inline: 8px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 64px;
+  min-height: 56px;
+  perspective: 400px;
 }
 
-.wordmark {
-  height: 50px;
-  width: auto;
-  transform: translateY(-3px);
+.star {
+  width: 50px;
+  height: auto;
 }
 
 .cartCount {
@@ -95,7 +97,7 @@
   padding: 0 6px;
   border-radius: var(--radius-pill);
   background: var(--hueso);
-  color: var(--ink);
+  color: var(--tinta);
   font-size: 13px;
   font-weight: 700;
   line-height: 1;
@@ -110,7 +112,7 @@
 @media (hover: hover) {
   .close:hover,
   .cart:hover {
-    background: rgba(239, 232, 218, 0.12);
+    background: var(--vidrio-2);
   }
 }
 
@@ -127,20 +129,21 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 28px;
-  padding: clamp(8px, 2vh, 24px) max(var(--gutter), env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  gap: 24px;
+  padding: clamp(10px, 3vh, 44px) max(var(--gutter), env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
 }
 
 .links a {
   display: block;
   overflow: hidden;
-  padding-block: 0.13em;
-  font-size: clamp(2.125rem, min(9.6vw, 6.4vh), 3.25rem);
+  padding-block: 0.17em;
+  font-size: clamp(2.125rem, min(9.8vw, 6.7vh), 4.5rem);
   font-weight: 800;
   font-stretch: 114%;
   letter-spacing: -0.045em;
   line-height: 1.02;
-  transition: opacity 0.3s var(--ease-out);
+  transition: opacity 0.35s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .links span {
@@ -154,9 +157,13 @@
   width: 0.36em;
   height: 0.36em;
   margin-left: 0.28em;
-  background: currentColor;
+  background: var(--ambar);
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
   vertical-align: 0.24em;
+}
+
+.links a:active {
+  opacity: 0.6;
 }
 
 .contact {
@@ -164,7 +171,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 18px 24px;
+  gap: 14px 24px;
 }
 
 .whatsapp {
@@ -172,6 +179,7 @@
   align-items: center;
   gap: 13px;
   min-height: 56px;
+  color: var(--muted);
   line-height: 1.25;
 }
 
@@ -181,86 +189,31 @@
 
 .whatsapp strong {
   display: block;
+  color: var(--hueso);
   font-size: 1.25rem;
   letter-spacing: -0.02em;
 }
 
-/* ── Foto del enlace activo ──────────────────────────────────────────────── */
+/* ── La luz: la foto del enlace, apagada hacia la noche por los cuatro lados ── */
 .visual {
-  display: none;
+  position: absolute;
+  inset: 24% -22% -6% 14%;
+  z-index: -1;
+  opacity: 0.5;
+  -webkit-mask: radial-gradient(closest-side, #000 18%, rgba(0, 0, 0, 0.55) 52%, transparent);
+  mask: radial-gradient(closest-side, #000 18%, rgba(0, 0, 0, 0.55) 52%, transparent);
+  pointer-events: none;
 }
 
-@media (min-width: 1024px) {
-  .panel {
-    inset: 12px auto 12px 12px;
-    width: min(1120px, calc(100vw - 24px));
-  }
-
-  .panel {
-    border-radius: 26px;
-  }
-
-  .bar {
-    grid-template-columns: auto auto minmax(0, 1fr);
-    padding-inline: 22px;
-  }
-
-  .body {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 30px;
-    padding: 6px 22px 22px 34px;
-    overflow: hidden;
-  }
-
-  .main {
-    padding: 14px 0 14px;
-  }
-
-  .links a {
-    font-size: clamp(2.25rem, min(4.2vw, 7.4vh), 4.25rem);
-  }
-
-  .links:hover a:not([data-active]) {
-    opacity: 0.42;
-  }
-
-  .links a:hover span {
-    translate: 12px 0;
-  }
-
-  .visual {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    border-radius: 18px;
-    background: #14161c;
-  }
-
-  .shot {
-    position: absolute;
-    inset: 0;
-    visibility: hidden;
-  }
-
-  .shot[data-state="prev"] {
-    z-index: 1;
-    visibility: visible;
-  }
-
-  .shot[data-state="active"] {
-    z-index: 2;
-    visibility: visible;
-    animation: shot-in 0.75s var(--ease-wind) both;
-  }
+.shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-out);
 }
 
-@keyframes shot-in {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
+.shot[data-state="active"] {
+  opacity: 1;
 }
 
 .shotPicture,
@@ -274,11 +227,50 @@
   object-fit: cover;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .shot[data-state="active"] {
-    animation: none;
+@media (prefers-reduced-motion: no-preference) {
+  .shot[data-state="active"] .shotImg {
+    animation: luz 9s var(--ease-out) both;
+  }
+}
+
+@keyframes luz {
+  from {
+    transform: scale(1.12);
+  }
+}
+
+@media (min-width: 1024px) {
+  .links {
+    width: fit-content;
   }
 
+  .links a {
+    padding-right: 0.4em;
+    font-size: clamp(2.5rem, min(5.2vw, 7.9vh), 8.5rem);
+    padding-block: 0.12em;
+  }
+
+  .links:hover a:not([data-active]) {
+    opacity: 0.38;
+  }
+
+  .links a:hover span {
+    translate: 0.22em 0;
+  }
+
+  .visual {
+    inset: -6% -8% -6% 34%;
+    opacity: 0.86;
+  }
+
+  .contact {
+    justify-content: flex-start;
+    gap: 14px 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot,
   .links span {
     transition: none;
   }

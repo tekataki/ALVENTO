@@ -3,20 +3,20 @@
   isolation: isolate;
   overflow: hidden;
   overflow: clip;
-  background: #0d0b09;
-  color: var(--hueso);
 }
 
+/* La foto ocupa el lado derecho y se apaga hacia la noche por los cuatro lados. */
 .media {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 auto;
   z-index: -1;
+  width: 82%;
   overflow: hidden;
 }
 
 .mover {
   position: absolute;
-  inset: -8% 0;
+  inset: -6% 0;
 }
 
 .picture {
@@ -30,75 +30,85 @@
   object-fit: cover;
 }
 
-.shade {
+/* Primero la luz tibia de la ventana, encima la noche entrando por cada orilla. */
+.media::after {
+  content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(13, 11, 9, 0.92) 0%, rgba(13, 11, 9, 0.68) 38%, rgba(13, 11, 9, 0) 68%),
-    linear-gradient(180deg, rgba(18, 21, 29, 0.9) 0%, rgba(18, 21, 29, 0) 18%);
+    linear-gradient(90deg, #0b0908 0%, rgba(11, 9, 8, 0.93) 10%, rgba(11, 9, 8, 0.74) 24%, rgba(11, 9, 8, 0.42) 38%, rgba(11, 9, 8, 0.14) 51%, rgba(11, 9, 8, 0) 62%),
+    linear-gradient(270deg, #0b0908 0%, rgba(11, 9, 8, 0.72) 6%, rgba(11, 9, 8, 0.3) 15%, rgba(11, 9, 8, 0) 27%),
+    linear-gradient(180deg, #0b0908 0%, rgba(11, 9, 8, 0.8) 7%, rgba(11, 9, 8, 0.4) 16%, rgba(11, 9, 8, 0.12) 26%, rgba(11, 9, 8, 0) 34%),
+    linear-gradient(0deg, #0b0908 0%, rgba(11, 9, 8, 0.94) 10%, rgba(11, 9, 8, 0.7) 22%, rgba(11, 9, 8, 0.3) 36%, rgba(11, 9, 8, 0) 50%),
+    radial-gradient(60% 70% at 74% 30%, rgba(240, 170, 88, 0.2) 0%, rgba(214, 134, 58, 0.09) 50%, rgba(214, 134, 58, 0) 100%);
 }
 
 .inner {
   display: grid;
-  align-items: center;
-  min-height: min(880px, 92vh);
-  padding-block: clamp(80px, 9vw, 140px);
+  grid-template-rows: 1fr auto;
+  gap: clamp(28px, 3vw, 72px);
+  min-height: min(100svh, 66rem);
+  padding-block: clamp(84px, 7vw, 160px) clamp(56px, 4vw, 96px);
 }
 
 .copy {
+  align-self: center;
   width: 100%;
   min-width: 0;
-  max-width: 620px;
+  max-width: 52%;
 }
 
 .lead {
-  max-width: 40ch;
-  margin-top: 20px;
-  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
-  line-height: 1.42;
-  color: rgba(239, 232, 218, 0.88);
+  margin-top: 0.8em;
+  font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.75rem);
+  line-height: 1.35;
+  color: var(--texto);
 }
 
 .box {
-  margin-top: 32px;
-  min-height: 116px;
+  max-width: 36rem;
+  min-height: 8.25rem;
+  margin-top: clamp(26px, 2.4vw, 52px);
 }
 
 .form label {
   display: block;
-  margin-bottom: 8px;
-  font-weight: 650;
+  margin-bottom: 0.6rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .field {
   display: flex;
   gap: 6px;
-  max-width: 500px;
-  padding: 6px;
+  padding: 7px;
   border-radius: var(--radius-pill);
-  background: rgba(52, 46, 39, 0.92);
-  box-shadow: inset 0 0 0 1.5px rgba(239, 232, 218, 0.55);
+  background: rgba(30, 24, 19, 0.86);
+  box-shadow: inset 0 0 0 1.5px var(--line-control);
+  transition: box-shadow 0.3s var(--ease-out);
 }
 
 .field:focus-within {
-  box-shadow: inset 0 0 0 2px var(--hueso);
+  box-shadow:
+    inset 0 0 0 2px var(--hueso),
+    0 0 0 6px rgba(240, 182, 103, 0.18);
 }
 
 .field[data-invalid] {
-  box-shadow: inset 0 0 0 2px #ffb59e;
+  box-shadow: inset 0 0 0 2px var(--error);
 }
 
 .field input {
   flex: 1;
   min-width: 0;
-  height: 50px;
-  padding: 0 18px;
+  height: 3.5rem;
+  padding: 0 1.25rem;
   border: 0;
   border-radius: var(--radius-pill);
   background: none;
-  color: inherit;
-  font-size: 1.1875rem;
+  font-size: 1.375rem;
   font-weight: 700;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 
@@ -107,10 +117,15 @@
   box-shadow: none;
 }
 
+.field :global(.btn) {
+  min-height: 3.5rem;
+  padding-inline: 1.6rem;
+}
+
 .error {
   min-height: 1.6em;
-  margin-top: 9px;
-  color: #ffc9b7;
+  margin-top: 0.6rem;
+  color: var(--error);
   font-weight: 550;
 }
 
@@ -118,66 +133,116 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px 18px;
-  max-width: 560px;
-  padding: 18px 20px;
-  border-radius: 22px;
-  background: rgba(52, 46, 39, 0.92);
+  gap: 1rem 1.4rem;
+  padding: 1.4rem 1.5rem;
+  border-radius: 1.6rem;
+  background: rgba(30, 24, 19, 0.9);
+  box-shadow: inset 0 0 0 1.5px rgba(240, 182, 103, 0.4);
 }
 
 .applied > div {
   flex: 1;
-  min-width: 160px;
+  min-width: 11rem;
 }
 
 .emblem {
-  width: 60px;
+  width: 4.75rem;
   height: auto;
 }
 
 .appliedCode {
-  font-size: 1.375rem;
+  font-size: 1.75rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  font-stretch: 112%;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.appliedCode span {
+  color: var(--ambar);
+  white-space: nowrap;
+}
+
+.appliedText {
+  margin-top: 0.2rem;
+  color: var(--muted);
 }
 
 .join {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px 22px;
-  margin-top: 22px;
-  padding-top: 26px;
-  border-top: 1px solid var(--line-dark);
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-top: clamp(20px, 1.6vw, 36px);
+  border-top: 1px solid var(--line);
 }
 
 .join p {
-  max-width: 27ch;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.375rem);
   line-height: 1.35;
+  color: var(--muted);
+}
+
+.join p span {
+  color: var(--texto);
+  font-weight: 650;
 }
 
 @media (max-width: 899px) {
-  /* La foto ocupa solo la parte de arriba: se lee "Alvento" en la playera y luego el texto. */
+  /* La foto ocupa solo la parte de arriba: se lee "Alvento" en la playera y se derrite en el texto. */
   .media {
-    bottom: auto;
-    height: min(118vw, 640px);
+    inset: 0 0 auto;
+    width: 100%;
+    height: min(126vw, 78svh);
+  }
+
+  .mover {
+    inset: 0;
   }
 
   .img {
-    object-position: 77% 50%;
+    object-position: 76.5% 50%;
   }
 
-  .shade {
+  .media::after {
     background:
-      linear-gradient(0deg, #0d0b09 2%, rgba(13, 11, 9, 0.86) 14%, rgba(13, 11, 9, 0) 42%),
-      linear-gradient(180deg, rgba(18, 21, 29, 0.85) 0%, rgba(18, 21, 29, 0) 16%);
+      linear-gradient(0deg, #0b0908 0%, rgba(11, 9, 8, 0.95) 9%, rgba(11, 9, 8, 0.74) 20%, rgba(11, 9, 8, 0.36) 33%, rgba(11, 9, 8, 0.08) 45%, rgba(11, 9, 8, 0) 52%),
+      linear-gradient(180deg, #0b0908 0%, rgba(11, 9, 8, 0.8) 7%, rgba(11, 9, 8, 0.4) 16%, rgba(11, 9, 8, 0) 30%),
+      linear-gradient(90deg, rgba(11, 9, 8, 0.8) 0%, rgba(11, 9, 8, 0.28) 9%, rgba(11, 9, 8, 0) 22%, rgba(11, 9, 8, 0) 78%, rgba(11, 9, 8, 0.28) 91%, rgba(11, 9, 8, 0.8) 100%),
+      radial-gradient(80% 60% at 70% 30%, rgba(240, 170, 88, 0.17) 0%, rgba(214, 134, 58, 0) 100%);
   }
 
   .inner {
-    align-items: end;
+    gap: 14px;
     min-height: 0;
-    padding-top: min(102vw, 556px);
-    padding-bottom: 72px;
+    padding-block: min(100vw, 62svh) 56px;
+  }
+
+  .copy {
+    max-width: none;
+  }
+
+  .box {
+    margin-top: 24px;
+    min-height: 7.5rem;
+  }
+
+  .field input {
+    padding-inline: 1rem;
+    font-size: 1.25rem;
+  }
+
+  .field :global(.btn) {
+    padding-inline: 1.25rem;
+  }
+
+  .applied :global(.btn) {
+    width: 100%;
+  }
+
+  .join :global(.btn) {
+    width: 100%;
+    min-height: 56px;
   }
 }

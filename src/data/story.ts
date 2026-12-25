@@ -18,6 +18,22 @@ export const hero = {
   ctaSecondary: { label: "Cómo se pide", href: "/#como-se-pide" },
 } as const;
 
+/**
+ * "¿Cuál sale primero?": lo que viene en el próximo drop, por slug de producto.
+ * "confirmada" = Dalí ya dijo que sale; "borrador" = todavía se decide, por eso se vota.
+ */
+export const seleccion = {
+  title: "¿Cuál sale primero?",
+  lead: "Órbita ya es un hecho. Las otras tres las decides tú.",
+  fine: "Los diseños pueden cambiar. Las fotos están hechas con IA.",
+  piezas: {
+    "sudadera-orbita": { corto: "Órbita", estado: "confirmada" },
+    "chaqueta-piloto": { corto: "Piloto", estado: "borrador" },
+    "playera-hierro": { corto: "Hierro", estado: "borrador" },
+    "hoodie-norte": { corto: "Norte", estado: "borrador" },
+  } as Record<string, { corto: string; estado: "confirmada" | "borrador" }>,
+} as const;
+
 /** Barra superior. `href` relativo al sitio; "whatsapp" abre el chat. `short`, para celular. */
 export const announcements = [
   { id: "promo", text: "15 % en tu primera compra", short: "15 % en tu primera compra", href: "/#registro", cta: "Quiero mi 15 %" },
@@ -30,7 +46,7 @@ export const manifesto = {
 } as const;
 
 export const newsletterStory = {
-  body: "Deja tu correo y te damos tu código aquí mismo.",
+  body: "Deja tu correo y tu código sale aquí mismo.",
   fine: "Un código por persona. Lo validamos al confirmar tu pedido por WhatsApp.",
 } as const;
 

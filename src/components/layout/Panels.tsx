@@ -1,11 +1,11 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Emblema } from "@/components/brand/Emblema";
 import { CartPanel } from "@/components/cart/CartPanel";
 import { Recorte } from "@/components/garment/Recorte";
 import { Photo } from "@/components/Photo";
-import { QuickView } from "@/components/product/QuickView";
 import { SizeGuideDialog } from "@/components/product/SizeGuideDialog";
 import { useStore } from "@/components/store/StoreProvider";
 import { CheckIcon, CloseIcon, InfoIcon } from "@/components/ui/icons";
@@ -23,7 +23,10 @@ export function Panels() {
 
   // El aviso visible y su salida: se conserva el último mientras se desvanece
   // (estado ajustado durante el render, sin efectos).
-  const incoming = toast && !panel ? toast : null;
+  const pathname = usePathname();
+  // En la ficha, el botón de compra ya dice que quedó y lleva al carrito.
+  const enFicha = /\/tienda\/[^/]+/.test(pathname);
+  const incoming = toast && !panel && !(enFicha && toast.kind === "added") ? toast : null;
   const [shown, setShown] = useState<{ toast: ToastData; leaving: boolean } | null>(null);
   if (incoming && shown?.toast !== incoming) {
     setShown({ toast: incoming, leaving: false });
@@ -66,7 +69,6 @@ export function Panels() {
     <>
       <StoryMenu />
       <CartPanel />
-      <QuickView />
       <SizeGuideDialog />
       {current && shown ? (
         <div ref={dockRef} className={styles.dock}>
@@ -105,7 +107,7 @@ export function Panels() {
             {current.kind === "note" ? null : (
               <div className={styles.actions}>
                 <button type="button" className={styles.action} data-testid="toast-view-cart" onClick={viewCart}>
-                  Ver carrito
+                  {current.reserve ? "Apartarla" : "Ver carrito"}
                 </button>
                 {current.kind === "added" ? (
                   <button type="button" className={styles.undo} data-testid="toast-undo" onClick={undoAdd}>

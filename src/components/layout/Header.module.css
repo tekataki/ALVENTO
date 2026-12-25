@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Encabezado. Va debajo de la barra de anuncios (top: --chrome-top); al bajar,
    html[data-scrolled] lo sube a --preview-h con transform (sin saltos de layout).
-   ::before = gradiente para leer sobre la foto · ::after = fondo sólido.
+   ::before = lo que pasa por abajo se pierde en la noche. No hay barra ni orilla.
    ───────────────────────────────────────────────────────────────────────────── */
 .header {
   position: fixed;
@@ -10,10 +10,10 @@
   right: 0;
   z-index: 50;
   height: var(--header-h);
-  color: var(--ink);
+  color: var(--hueso);
+  pointer-events: none;
   transition:
     transform 0.6s var(--ease-wind),
-    color var(--base) var(--ease-out),
     opacity 420ms var(--ease-out);
 }
 
@@ -25,77 +25,24 @@
   transition: none;
 }
 
-.header::before,
-.header::after {
+.header::before {
   content: "";
   position: absolute;
   z-index: -1;
+  inset: calc(var(--chrome-top) * -1) 0 -30px 0;
+  /* Casi sólido donde van el menú y la estrella: los títulos grandes no se leen encimados. */
+  background: linear-gradient(to bottom, #0b0908 0%, rgba(11, 9, 8, 0.97) 66%, rgba(11, 9, 8, 0.6) 84%, rgba(11, 9, 8, 0) 100%);
+  opacity: 0.5;
   pointer-events: none;
-  transition:
-    opacity var(--base) var(--ease-out),
-    background-color var(--base) var(--ease-out);
+  transition: opacity 0.5s var(--ease-out);
 }
 
-.header::before {
-  inset: 0 0 -48px 0;
-  background: linear-gradient(to bottom, rgba(8, 6, 4, 0.5), rgba(8, 6, 4, 0));
-  opacity: 0;
-}
-
-.header::after {
-  inset: 0;
-  background: rgba(247, 243, 236, 0.92);
-  backdrop-filter: saturate(1.3) blur(14px);
-  -webkit-backdrop-filter: saturate(1.3) blur(14px);
-  border-bottom: 1px solid var(--line);
-}
-
-/* Celular: papel casi sólido; desenfocar lo que pasa detrás en cada cuadro gasta batería. */
-@media (max-width: 767px) {
-  .header::after {
-    background: rgba(247, 243, 236, 0.975);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
-
-.header[data-overlay],
-.header[data-dark] {
-  color: var(--hueso);
-}
-
-.header[data-dark]::after {
-  background: rgba(9, 11, 17, 0.92);
-  border-bottom-color: rgba(239, 232, 218, 0.14);
-}
-
-.header[data-overlay]::before {
+:global(html[data-scrolled]) .header::before {
   opacity: 1;
 }
 
-.header[data-overlay]::after {
-  opacity: 0;
-}
-
-:is(.header[data-overlay], .header[data-dark]) :focus-visible {
-  outline-color: var(--white);
-  box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.5);
-}
-
-/* Antes de la primera medición (HTML del servidor, hasta hidratar): si la página abre con
-   una foto a sangre, el encabezado nace transparente y no destella en claro. */
-@media (scripting: enabled) {
-  :global(html:has([data-header-overlay="hero"])) .header:not([data-measured]) {
-    color: var(--hueso);
-  }
-
-  :global(html:has([data-header-overlay="hero"])) .header:not([data-measured])::before {
-    opacity: 1;
-  }
-
-  :global(html:has([data-header-overlay="hero"])) .header:not([data-measured])::after {
-    opacity: 0;
-  }
+.inner > * {
+  pointer-events: auto;
 }
 
 .inner {
@@ -104,8 +51,6 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   height: 100%;
-  max-width: var(--max);
-  margin-inline: auto;
   /* viewport-fit=cover: en horizontal el menú y el carrito no quedan bajo la muesca. */
   padding-left: max(6px, calc(var(--gutter) - 12px), env(safe-area-inset-left));
   padding-right: max(6px, calc(var(--gutter) - 12px), env(safe-area-inset-right));
@@ -175,11 +120,7 @@
 
 @media (hover: hover) {
   .menuBtn:hover {
-    background: rgba(40, 28, 18, 0.07);
-  }
-
-  :is(.header[data-overlay], .header[data-dark]) .menuBtn:hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: var(--vidrio-2);
   }
 
   :hover > .glyph > span:nth-child(2),
@@ -207,21 +148,27 @@
   transform: rotate(-45deg);
 }
 
-/* ── Logo ────────────────────────────────────────────────────────────────── */
+/* ── La estrella ─────────────────────────────────────────────────────────── */
 .logo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
   height: 100%;
-  padding-inline: 8px;
   border-radius: var(--radius-sm);
+  perspective: 420px;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.wordmark {
-  height: 50px;
-  width: auto;
-  /* Las letras quedan al centro óptico: la punta de arriba es más larga que la de abajo. */
-  transform: translateY(-3px);
+.star {
+  display: block;
+  width: 46px;
+  will-change: transform;
+}
+
+.star svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
 /* ── Navegación (compu) ──────────────────────────────────────────────────── */
@@ -315,11 +262,7 @@
 @media (hover: hover) {
   .iconLink:hover,
   .cartBtn:hover {
-    background: rgba(40, 28, 18, 0.07);
-  }
-
-  :is(.header[data-overlay], .header[data-dark]) :is(.iconLink, .cartBtn):hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: var(--vidrio-2);
   }
 }
 
@@ -332,8 +275,8 @@
   height: 23px;
   padding: 0 6px;
   border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--hueso);
+  background: var(--hueso);
+  color: var(--tinta);
   font-size: 13px;
   font-weight: 700;
   line-height: 1;
@@ -344,13 +287,7 @@
     box-shadow var(--base) var(--ease-out);
 }
 
-:is(.header[data-overlay], .header[data-dark]) .badge {
-  background: var(--hueso);
-  color: var(--ink);
-}
-
-.badge[data-empty],
-:is(.header[data-overlay], .header[data-dark]) .badge[data-empty] {
+.badge[data-empty] {
   background: transparent;
   color: inherit;
   box-shadow: inset 0 0 0 1.5px currentColor;
@@ -407,25 +344,23 @@
     display: inline-grid;
   }
 
-  .wordmark {
-    height: 56px;
+  .star {
+    width: 54px;
+  }
+
+  .logo {
+    width: 84px;
   }
 }
 
 @media (min-width: 1024px) {
   .inner {
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    column-gap: 6px;
-    padding-left: max(calc(var(--gutter) - 14px), env(safe-area-inset-left));
-  }
-
-  .logo {
-    padding-inline: 8px 18px;
+    padding-inline: max(calc(var(--gutter) - 14px), env(safe-area-inset-left)) max(calc(var(--gutter) - 14px), env(safe-area-inset-right));
   }
 
   .nav {
     display: block;
-    justify-self: start;
+    margin-left: 6px;
   }
 
   .nav ul {

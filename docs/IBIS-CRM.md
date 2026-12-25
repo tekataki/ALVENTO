@@ -67,6 +67,19 @@ Definido en `src/lib/checkout/order.ts`. Hoy viaja como mensaje de WhatsApp e in
     }
   ],
   "units": 2,
+  "reserves": [
+    {
+      "productId": "prd_sudadera_orbita",
+      "variantId": "prd_sudadera_orbita__negro__m",
+      "sku": null,
+      "name": "Sudadera Órbita",
+      "color": "Negro",
+      "size": "M",
+      "quantity": 1,
+      "drop": "Drop 002"
+    }
+  ],
+  "reserveUnits": 1,
   "quoteUnits": 0,
   "subtotalCents": 258000,
   "discount": { "code": "DALI10", "percent": 10, "label": "Apoyas a Dalí", "amountCents": 25800 },
@@ -78,6 +91,10 @@ Definido en `src/lib/checkout/order.ts`. Hoy viaja como mensaje de WhatsApp e in
   "source": { "site": "https://tekataki.github.io/ALVENTO", "env": "production", "catalog": "supabase" }
 }
 ```
+
+`reserves` son las piezas **apartadas** de un drop que todavía no sale: no traen precio, no se cobran y no
+cuentan en ningún importe. `lines` puede venir vacío si la persona solo apartó. En el CRM sirven para
+saber qué producir y a quién avisarle.
 
 Qué cambió contra la v2: `promo.athlete` (qué atleta trajo la venta) y `customer` (nombre, ciudad y
 nota, opcionales; la tienda no los guarda). Los códigos de atleta siguen la regla del módulo de

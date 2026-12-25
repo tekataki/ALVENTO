@@ -18,19 +18,12 @@ export function availabilityOf(variant: Pick<Variant, "status" | "stock">): Avai
   return "available";
 }
 
-/** Las tallas que ya no hay: "S y XL agotadas". Vacío si están todas, o si no queda ninguna. */
-export function soldOutLabel(variants: Variant[]): string {
-  const gone = variants.filter((v) => ["sold_out", "unavailable"].includes(availabilityOf(v))).map((v) => v.size);
-  if (!gone.length || gone.length === variants.length) return "";
-  if (gone.length === 1) return `${gone[0]} agotada`;
-  return `${gone.slice(0, -1).join(", ")} y ${gone.at(-1)} agotadas`;
-}
-
+/** `drop_not_live` = el drop sigue en borrador o ya cerró. Uno anunciado o con fecha se aparta. */
 export type BlockReason = "not_published" | "drop_not_live" | "unavailable" | "sold_out" | "price_pending";
 
 export const blockReasonLabel: Record<BlockReason, string> = {
   not_published: "Esta prenda aún no se publica.",
-  drop_not_live: "Se podrá pedir cuando abra el drop.",
+  drop_not_live: "Este drop está cerrado.",
   unavailable: "Esta variante no está disponible.",
   sold_out: "Esta talla está agotada.",
   price_pending: "Precio por confirmar. Aún no se puede pedir.",
@@ -52,18 +45,29 @@ export function priceOf(product: Product, variant: Variant | null, allowReferenc
   return { cents, status: "confirmed" };
 }
 
+/**
+ * - `quote`: se pide hoy, pero el precio lo confirma la tienda por WhatsApp.
+ * - `reserve`: es de un drop que viene. Se aparta sin pagar nada y sin precio.
+ */
 export type PurchaseCheck =
-  | { ok: true; unitPriceCents: number | null; maxQuantity: number; quote: boolean }
+  | { ok: true; unitPriceCents: number | null; maxQuantity: number; quote: boolean; reserve: boolean }
   | { ok: false; reason: BlockReason };
 
 export function dropOf(catalog: Pick<Catalog, "drops">, product: Product): Drop | null {
   return product.dropId ? (catalog.drops.find((d) => d.id === product.dropId) ?? null) : null;
 }
 
+/** Un drop que ya se anunció (con fecha o sin ella) y todavía no abre: sus piezas se apartan. */
+export function isUpcoming(drop: Pick<Drop, "status"> | null): boolean {
+  return drop?.status === "announced" || drop?.status === "scheduled";
+}
+
 /**
  * ¿Se puede añadir esta variante al carrito? El reloj nunca abre ventas: manda el estado del drop.
  * Una prenda sin precio confirmado sí se puede pedir, pero "por cotizar" (`unitPriceCents: null`):
  * la tienda confirma el precio por WhatsApp y nunca se inventa un importe.
+ * Las piezas de un drop anunciado se apartan (`reserve`): no se cobran ni llevan precio, aunque
+ * ya lo tuvieran capturado, y un cero en existencias solo quiere decir que aún no se producen.
  */
 export function checkPurchasable(
   catalog: Pick<Catalog, "drops">,
@@ -73,13 +77,18 @@ export function checkPurchasable(
 ): PurchaseCheck {
   if (product.status !== "published") return { ok: false, reason: "not_published" };
   const drop = dropOf(catalog, product);
+  if (isUpcoming(drop)) {
+    if (variant.status !== "active") return { ok: false, reason: "unavailable" };
+    const planned = variant.stock !== null && variant.stock > 0 ? variant.stock : UNCONFIRMED_STOCK_MAX;
+    return { ok: true, unitPriceCents: null, maxQuantity: Math.min(planned, UNCONFIRMED_STOCK_MAX), quote: false, reserve: true };
+  }
   if (drop && drop.status !== "live") return { ok: false, reason: "drop_not_live" };
   const availability = availabilityOf(variant);
   if (availability === "unavailable") return { ok: false, reason: "unavailable" };
   if (availability === "sold_out") return { ok: false, reason: "sold_out" };
   const price = priceOf(product, variant, allowReference);
   const maxQuantity = variant.stock === null ? UNCONFIRMED_STOCK_MAX : Math.max(0, variant.stock);
-  return { ok: true, unitPriceCents: price.cents, maxQuantity, quote: price.cents === null };
+  return { ok: true, unitPriceCents: price.cents, maxQuantity, quote: price.cents === null, reserve: false };
 }
 
 // ── Consultas ────────────────────────────────────────────────────────────────

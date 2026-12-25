@@ -12,16 +12,11 @@ export const metadata: Metadata = {
 
 export default function TiendaPage() {
   return (
-    <div className={styles.page}>
-      <header className={`container ${styles.head}`}>
-        <h1 id="tienda-title" className={styles.title}>
-          Tienda
-        </h1>
-        <p className={styles.lead}>Toca tu talla y se va a tu carrito. Cuando termines, lo mandas por WhatsApp.</p>
-      </header>
-      <div className={`container ${styles.body}`}>
-        <CatalogGrid headingId="tienda-title" />
-      </div>
+    <div className={`container ${styles.page}`}>
+      <h1 id="tienda-title" className={styles.title}>
+        Tienda
+      </h1>
+      <CatalogGrid headingId="tienda-title" />
     </div>
   );
 }

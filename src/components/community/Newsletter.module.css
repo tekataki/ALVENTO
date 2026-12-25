@@ -1,151 +1,340 @@
-/* Registro: la pared del estudio, la cifra pintada y una etiqueta colgando enfrente. */
+/* Registro: la última parada de la noche. Una luz tibia, la cifra encendida con su órbita y la
+   etiqueta colgando enfrente. */
 .section {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   overflow: clip;
-  background: #c8b5a6 url("../../assets/estudio/pared-cerca.webp") 0 0 / 100% 100%;
-  color: var(--ink);
+  padding-block: clamp(48px, 2.8vw, 72px) clamp(64px, 5vw, 120px);
 }
 
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
-  gap: clamp(24px, 4vw, 72px);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 80px);
   align-items: center;
-  min-height: min(760px, 88vh);
+  min-height: min(90svh, 60rem);
 }
 
-/* "15 %" mide 2.7 veces su letra: siempre cabe en su columna, sin que la etiqueta lo tape. */
+/* "15 %" mide 2.7 veces su letra: siempre cabe en su columna. */
 .title {
   container-type: inline-size;
-  align-self: end;
-  padding-bottom: clamp(48px, 6vw, 96px);
   line-height: 1;
+  transition: opacity 0.5s var(--ease-out);
 }
 
-/* La cifra va en negro: sobre la parte más clara de la pared, en hueso no se leía. */
+.section[data-festejo] .title {
+  opacity: 0;
+  transition-duration: 0.12s;
+}
+
 .figure {
+  position: relative;
   display: block;
-  margin-left: -0.05em;
+  width: fit-content;
+  margin-left: -0.04em;
   font-size: 19vw;
-  font-size: min(35.5cqw, 23rem);
+  font-size: min(35cqw, 62svh);
   font-weight: 850;
   font-stretch: 122%;
   letter-spacing: -0.035em;
-  line-height: 0.78;
+  line-height: 0.8;
   white-space: nowrap;
+}
+
+/* Encendida del lado de la luz. */
+.numero {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding-block: 0.06em;
+  color: var(--hueso);
+  background: linear-gradient(98deg, #cfc4b2 0%, var(--hueso) 34%, #fff6e6 66%, var(--ambar) 118%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* La órbita: un aro acostado con una cometa. La mitad de atrás pasa detrás de la cifra. */
+.orbita {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 114%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(-11deg) rotateX(75deg);
+  pointer-events: none;
+}
+
+.detras {
+  z-index: 0;
+  clip-path: inset(-2% -2% 50% -2%);
+}
+
+.delante {
+  z-index: 2;
+  clip-path: inset(50% -2% -2% -2%);
+}
+
+.orbita i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(rgba(240, 182, 103, 0.2) 0deg, rgba(240, 182, 103, 0.2) 170deg, rgba(240, 182, 103, 0.7) 300deg, #fff6e2 354deg, rgba(240, 182, 103, 0.2) 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 5px), #000 calc(100% - 1px), transparent);
+  mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 5px), #000 calc(100% - 1px), transparent);
+  animation: gira 8s linear infinite;
+  animation-play-state: paused;
+}
+
+.section[data-vivo] .orbita i {
+  animation-play-state: running;
+}
+
+@keyframes gira {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .rest {
   display: block;
-  margin-top: clamp(18px, 2.4vw, 36px);
+  margin-top: 0.75em;
   font-size: var(--text-xl);
   font-stretch: 112%;
   letter-spacing: -0.035em;
 }
 
 /* ── Etiqueta ────────────────────────────────────────────────────────────── */
-.hang {
-  --clavo: 44px;
-  --largo: clamp(78px, 9vw, 122px);
+.lugar {
   position: relative;
-  z-index: 1;
-  align-self: start;
-  /* El ojillo está a 31 px de la orilla de la etiqueta: ahí llega el cordón. */
-  padding-top: calc(var(--clavo) + var(--largo) - 31px);
-  transform-origin: 50% var(--clavo);
-  perspective: 1300px;
+  display: grid;
+  justify-items: center;
 }
 
+/* El charco de luz donde cuelga: se apaga hacia la noche por los cuatro lados. */
+.luz {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 150%;
+  height: 116%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(244, 204, 150, 0.7) 0%, rgba(230, 180, 120, 0.5) 26%, rgba(190, 134, 78, 0.24) 54%, rgba(146, 96, 52, 0.075) 79%, rgba(146, 96, 52, 0) 100%);
+  pointer-events: none;
+}
+
+.hang {
+  --clavo: 2.4em;
+  --largo: 7em;
+  position: relative;
+  width: min(100%, 27em);
+  /* El ojillo está a 1.94em de la orilla de la etiqueta: ahí llega el cordón. */
+  padding-top: calc(var(--clavo) + var(--largo) - 1.94em);
+  font-size: 1rem;
+  transform-origin: 50% var(--clavo);
+  perspective: 82em;
+  will-change: transform;
+}
+
+/* Es papel, pero sin color-scheme: light: el modo oscuro forzado de Samsung le voltearía los
+   colores. Por eso el campo, la casilla y el autollenado se pintan aquí a mano. */
 .tag {
+  --muted: #63584b;
+  --line-control: rgba(20, 16, 13, 0.52);
+  --error: #9c2c08;
   position: relative;
   z-index: 1;
   display: grid;
-  gap: 18px;
-  padding: 62px clamp(22px, 2.6vw, 36px) clamp(24px, 2.4vw, 32px);
-  border-radius: 26px;
-  background: var(--papel);
+  color: var(--tinta);
+  transform-style: preserve-3d;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tag[data-jala] {
+  cursor: grabbing;
+}
+
+/* Sin física (movimiento reducido) el lado se cambia aquí. */
+.tag[data-lado="reverso"] {
+  transform: rotateY(180deg);
+}
+
+.tag :global(.btn) {
+  --btn-bg: var(--tinta);
+  --btn-fg: var(--hueso);
+  --btn-border: var(--tinta);
+}
+
+/* Aquí el botón no se encoge al presionarlo: dentro de algo girado en 3D, Chrome le atina a lo
+   que está detrás y el toque se pierde. */
+.tag.tag :global(.btn):active {
+  opacity: 0.82;
+  transform: none;
+}
+
+.cara {
+  position: relative;
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
+  gap: 1.15em;
+  padding: 4.6em 2.1em 1.9em;
+  border-radius: 1.75em;
+  background: linear-gradient(166deg, #fbf5ea 0%, var(--hueso) 46%, #dfd2be 100%);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7) inset,
-    0 34px 60px -28px rgba(52, 33, 20, 0.6),
-    0 6px 16px -8px rgba(52, 33, 20, 0.35);
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2.6em 4.4em -1.8em rgba(0, 0, 0, 0.8),
+    0 0.5em 1.3em -0.5em rgba(20, 10, 2, 0.6);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.reverso {
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+  transform: rotateY(180deg);
+}
+
+.voltear {
+  position: absolute;
+  right: 0.7em;
+  top: 0.7em;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--tinta);
+  transition: background-color 0.3s var(--ease-out);
+}
+
+.voltear svg {
+  width: max(24px, 1.5em);
+  height: max(24px, 1.5em);
+  transition: transform 0.7s var(--ease-wind);
+}
+
+@media (hover: hover) {
+  .voltear:hover {
+    background: rgba(20, 16, 13, 0.08);
+  }
+
+  .voltear:hover svg {
+    transform: rotateY(180deg);
+  }
 }
 
 .logo {
   justify-self: center;
-  width: 128px;
+  width: 9em;
   height: auto;
 }
 
 .body {
-  font-size: 1.125rem;
-  line-height: 1.4;
+  font-size: 1.1875em;
+  font-weight: 550;
+  line-height: 1.35;
   text-align: center;
 }
 
 .form {
   display: grid;
-  gap: 14px;
+  gap: 0.95em;
 }
 
 .label {
   display: block;
-  margin-bottom: 7px;
+  margin-bottom: 0.45em;
   font-weight: 650;
 }
 
 .input {
   width: 100%;
-  height: 54px;
-  padding: 0 18px;
+  height: 3.5em;
+  padding: 0 1.1em;
   border: 1.5px solid var(--line-control);
-  border-radius: 14px;
+  border-radius: 0.9em;
   background: #fffdf9;
-  font-size: 1.0625rem;
+  color: var(--tinta);
+  caret-color: var(--tinta);
+  font-size: 1.0625em;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.input:is(:-webkit-autofill, :-webkit-autofill:hover, :-webkit-autofill:focus) {
+  -webkit-text-fill-color: var(--tinta);
+  box-shadow: inset 0 0 0 100px #fffdf9;
 }
 
 .input::placeholder {
-  color: #7a7168;
+  color: #70665a;
+  opacity: 1;
 }
 
 .input:focus {
-  border-color: var(--ink);
-  outline: 2px solid var(--ink);
+  border-color: var(--tinta);
+  outline: 2px solid var(--tinta);
   outline-offset: 0;
-  border-radius: 14px;
+  border-radius: 0.9em;
   box-shadow: none;
 }
 
 .input[aria-invalid="true"] {
-  border-color: #a8330d;
+  border-color: var(--error);
 }
 
 .check {
   display: grid;
-  grid-template-columns: 24px 1fr;
-  gap: 12px;
-  align-items: start;
-  padding-block: 4px;
-  font-size: 0.9375rem;
-  line-height: 1.4;
+  grid-template-columns: 26px 1fr;
+  gap: 0.75em;
+  align-items: center;
+  min-height: 48px;
+  font-size: 0.9375em;
+  line-height: 1.35;
   color: var(--muted);
   cursor: pointer;
 }
 
 .check input {
-  width: 24px;
-  height: 24px;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
   margin: 0;
-  accent-color: var(--ink);
+  border: 2px solid rgba(20, 16, 13, 0.62);
+  border-radius: 8px;
+  background: #fffdf9 center / 0 0 no-repeat;
+  cursor: pointer;
+  transition:
+    background-size 0.3s cubic-bezier(0.3, 1.7, 0.5, 1),
+    background-color 0.18s,
+    border-color 0.18s;
+}
+
+.check input:checked {
+  border-color: var(--tinta);
+  background-color: var(--tinta);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23efe8da' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  background-size: 20px 20px;
+}
+
+.check input[aria-invalid="true"] {
+  border-color: var(--error);
 }
 
 .error {
   display: flex;
-  gap: 7px;
-  margin-top: 8px;
-  color: #a8330d;
-  font-size: 0.9375rem;
+  gap: 0.45em;
+  margin-top: 0.5em;
+  color: var(--error);
+  font-size: 0.9375em;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -156,26 +345,67 @@
 }
 
 .fine {
-  font-size: 0.875rem;
-  line-height: 1.45;
+  font-size: 0.875em;
+  line-height: 1.42;
   text-align: center;
   color: var(--muted);
 }
 
+/* Frente, ya registrado. */
+.gracias {
+  align-self: center;
+  padding-block: 2.4em 3em;
+  font-size: 1.1875em;
+  font-weight: 650;
+  text-align: center;
+}
+
+.graciasCifra {
+  font-size: 5em;
+  font-weight: 850;
+  font-stretch: 118%;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
 /* ── Reverso ─────────────────────────────────────────────────────────────── */
+.vacio {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  gap: 1.5em;
+}
+
+.emblemaGrande {
+  width: 78%;
+  height: auto;
+}
+
+/* El hueco donde cae el sello. */
+.hueco {
+  width: 100%;
+  padding: 1.35em 1em;
+  border: 2px dashed rgba(20, 16, 13, 0.42);
+  border-radius: 1em;
+  font-size: 1.125em;
+  font-weight: 650;
+  text-align: center;
+}
+
 .back {
   display: grid;
-  gap: 18px;
+  align-content: center;
   justify-items: center;
+  gap: 1.05em;
 }
 
 .emblem {
-  width: 92px;
+  width: 6em;
   height: auto;
 }
 
 .backTitle {
-  font-size: 1.625rem;
+  font-size: 1.75em;
   text-align: center;
 }
 
@@ -186,71 +416,133 @@
 
 .code {
   display: grid;
-  gap: 4px;
+  gap: 0.5em;
   justify-items: center;
   width: 100%;
-  padding: 18px 12px 14px;
-  border: 1.5px dashed var(--line-control);
-  border-radius: 18px;
+  padding: 1.3em 0.75em 1em;
+  border: 2px dashed rgba(20, 16, 13, 0.42);
+  border-radius: 1.1em;
   transition: background-color 0.25s var(--ease-out);
 }
 
 .code strong {
-  font-size: clamp(2rem, 1.3rem + 2vw, 2.75rem);
+  font-size: clamp(2.2em, 11cqw, 3.1em);
   font-weight: 850;
-  font-stretch: 118%;
+  font-stretch: 120%;
   letter-spacing: -0.02em;
-  line-height: 1.05;
+  line-height: 1;
+  transform: rotate(-3deg);
+}
+
+/* El código cae como sello cuando llega la luz de la celebración. */
+@media (prefers-reduced-motion: no-preference) {
+  .back:not([data-sellado]) .code strong {
+    opacity: 0;
+  }
+
+  .back[data-sellado] .code strong {
+    animation: sella 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+}
+
+@keyframes sella {
+  0% {
+    opacity: 0;
+    transform: rotate(-17deg) scale(2.5);
+  }
+  46% {
+    opacity: 1;
+    transform: rotate(-2deg) scale(0.9);
+  }
+  72% {
+    transform: rotate(-4deg) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-3deg);
+  }
 }
 
 .code span {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-weight: 600;
-  color: var(--muted);
+  gap: 0.45em;
+  font-weight: 650;
+  color: var(--tinta);
 }
 
 @media (hover: hover) {
   .code:hover {
-    background: var(--sand);
+    background: rgba(20, 16, 13, 0.07);
   }
 }
 
 .applied {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-weight: 650;
+  gap: 0.5em;
+  font-size: 1.1875em;
+  font-weight: 700;
 }
 
 .confirm {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.35em;
   min-height: 32px;
-  color: var(--ink);
+  color: var(--tinta);
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
 @media (max-width: 899px) {
+  .section {
+    padding-block: 56px 72px;
+  }
+
   .grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
     min-height: 0;
-    padding-bottom: 64px;
   }
 
-  .title {
-    padding: 64px 0 0;
+  .figure {
+    font-size: min(36cqw, 40svh);
+  }
+
+  .orbita {
+    width: 107%;
+    transform: translate(-50%, -50%) rotate(-11deg) rotateX(70deg);
+  }
+
+  .orbita i {
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px), #000 calc(100% - 1px), transparent);
+    mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px), #000 calc(100% - 1px), transparent);
+  }
+
+  .rest {
+    margin-top: 0.9em;
+  }
+
+  .luz {
+    width: 150%;
+    height: 108%;
   }
 
   .hang {
-    justify-self: center;
-    --clavo: 34px;
-    --largo: 74px;
-    width: min(100%, 440px);
+    --clavo: 1.9em;
+    --largo: 5em;
+    width: min(94%, 26em);
+    margin-top: 0.75em;
+  }
+
+  .cara {
+    gap: 1em;
+    padding: 4.4em 1.35em 1.4em;
+  }
+
+  .logo {
+    width: 7.6em;
   }
 }

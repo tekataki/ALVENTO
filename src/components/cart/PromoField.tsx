@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Emblema } from "@/components/brand/Emblema";
+import { celebrar } from "@/components/community/Celebracion";
 import { useStore } from "@/components/store/StoreProvider";
 import { CloseIcon } from "@/components/ui/icons";
 import { findPromo, SIGNUP_PROMO } from "@/lib/checkout/promo";
@@ -59,6 +60,8 @@ export function PromoField({ onNavigate }: { onNavigate?: () => void }) {
       return;
     }
     if (applyPromo(value)) {
+      const nuevo = findPromo(value);
+      if (nuevo) void celebrar(nuevo.percent, rootRef.current);
       focusAfter.current = "applied";
       setValue("");
       setError("");
@@ -94,7 +97,7 @@ export function PromoField({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       ) : (
         <form className={styles.form} onSubmit={submit} noValidate>
-          <label htmlFor={uid}>Código de atleta o descuento</label>
+          <label htmlFor={uid}>Código de atleta o de descuento</label>
           <div className={styles.field} data-promo-campo="" data-invalid={error ? "" : undefined}>
             <input
               ref={inputRef}
