@@ -19,19 +19,39 @@
   stroke-linejoin: round;
 }
 
+.angosta {
+  display: none;
+}
+
 @media (max-width: 599px) {
   .ring path {
     stroke-width: 2.4;
   }
+
+  .ring .ancha {
+    display: none;
+  }
+
+  .ring .angosta {
+    display: inline;
+  }
+
+  .stage .ancha {
+    display: inline;
+  }
+
+  .stage .angosta {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ring path:first-child {
+  .trazo {
     stroke-dasharray: 1;
     animation: orbita-piso 0.95s cubic-bezier(0.62, 0.02, 0.24, 1) both;
   }
 
-  .ring path:last-child {
+  .punta {
     animation: orbita-flecha 0.95s linear both;
   }
 }
@@ -116,13 +136,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 130px;
+  min-width: 140px;
   min-height: 48px;
   padding: 0 12px;
   font-size: 1.0625rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1;
+  white-space: nowrap;
   transform: translateX(-50%);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;

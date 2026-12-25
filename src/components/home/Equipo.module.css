@@ -158,20 +158,26 @@
 }
 
 @media (max-width: 899px) {
+  /* La foto ocupa solo la parte de arriba: se lee "Alvento" en la playera y luego el texto. */
+  .media {
+    bottom: auto;
+    height: min(118vw, 640px);
+  }
+
   .img {
-    object-position: 80% 0;
+    object-position: 77% 50%;
   }
 
   .shade {
     background:
-      linear-gradient(0deg, #0d0b09 46%, rgba(13, 11, 9, 0.82) 60%, rgba(13, 11, 9, 0.05) 84%),
-      linear-gradient(180deg, rgba(18, 21, 29, 0.85) 0%, rgba(18, 21, 29, 0) 14%);
+      linear-gradient(0deg, #0d0b09 2%, rgba(13, 11, 9, 0.86) 14%, rgba(13, 11, 9, 0) 42%),
+      linear-gradient(180deg, rgba(18, 21, 29, 0.85) 0%, rgba(18, 21, 29, 0) 16%);
   }
 
   .inner {
     align-items: end;
     min-height: 0;
-    padding-top: min(86vw, 520px);
+    padding-top: min(102vw, 556px);
     padding-bottom: 72px;
   }
 }

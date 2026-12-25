@@ -95,6 +95,22 @@ export const media = [
     focal: [50, 55],
   },
 
+  // Los mismos looks con la pared del estudio ensanchada: se ve de la cabeza a los tenis.
+  {
+    id: "fit-negro",
+    source: "5 Fotos para la tienda/fit-negro.jpeg",
+    kind: "look",
+    alt: "Modelo de espaldas, de cuerpo completo, con hoodie y pants ALVENTO negros y tenis blancos.",
+    focal: [51, 50],
+  },
+  {
+    id: "fit-gris",
+    source: "5 Fotos para la tienda/fit-gris.jpeg",
+    kind: "look",
+    alt: "Modelo de espaldas, de cuerpo completo, con hoodie y pants ALVENTO gris jaspe y tenis blancos.",
+    focal: [51, 50],
+  },
+
   // ── Producto: Hoodie Estructura 01 ────────────────────────────────────────
   {
     id: "hoodie-negro-frente",

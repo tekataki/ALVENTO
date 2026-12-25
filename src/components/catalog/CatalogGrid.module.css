@@ -128,7 +128,16 @@
   }
 
   .view {
-    flex: 1;
+    flex: 1 1 auto;
     padding: 0 8px;
+  }
+}
+
+/* Celular angosto: los tres modos siguen cabiendo en un renglón. */
+@media (max-width: 374px) {
+  .view {
+    padding: 0 4px;
+    font-size: 0.875rem;
+    letter-spacing: -0.01em;
   }
 }

@@ -46,7 +46,7 @@ export function ProductView({ product, initialColorId }: { product: Product; ini
   const sample = variantsOfColor(product, color.id)[0];
   const sellable = Boolean(sample && (checkPurchasable(catalog, product, sample, allowReference).ok || drop?.status === "live"));
 
-  // Primero la otra mitad del fit en el mismo color; luego lo demás.
+  // Primero la otra mitad del conjunto en el mismo color; luego lo demás.
   const related = publishedProducts(catalog)
     .flatMap((p) => p.colors.map((c) => ({ product: p, color: c })))
     .filter((x) => !(x.product.id === product.id && x.color.id === color.id))

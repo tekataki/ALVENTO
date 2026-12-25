@@ -25,7 +25,7 @@ npm run dev            # http://localhost:3000 · vista previa con datos de mues
 | `npm run test:e2e` | Construye la vista previa y recorre la tienda en Edge (compu y celular). Con `E2E_WEBKIT=1`, también en el motor de Safari de iPhone. |
 | `npm run images:import` · `npm run images` | Trae las fotos originales y genera los tamaños para la web. |
 | `npm run recortes` | Prendas y modelos recortados (`assets/photos/recortes`, `capas`). |
-| `npm run marca` · `npm run estudio` | Logo en trazos · pared y sombras del estudio. |
+| `npm run marca` · `npm run estudio` | Logo en trazos · pared, sombras y herrajes del estudio. |
 | `npm run seed:generate` | Regenera `supabase/seed.sql` (desarrollo). |
 
 Variables: copia `.env.example` a `.env.local`. WhatsApp y redes ya vienen confirmados.
@@ -48,7 +48,7 @@ src/lib/catalog/         modelo, reglas y fuentes (muestra, confirmados, Supabas
 src/lib/cart/            carrito puro, guardado y revisión contra el catálogo
 src/lib/checkout/        pedido v3, mensaje de WhatsApp, códigos y pago con tarjeta
 src/data/                prendas, precios, atletas, drops, textos y navegación
-src/assets/estudio/      la pared y las sombras donde flotan las prendas
+src/assets/estudio/      la pared, las sombras y los herrajes de la etiqueta
 pagos/                   servicio de cobro con Stripe (listo, sin conectar)
 supabase/                tablas con permisos y datos de desarrollo
 tests/                   unit, db y e2e

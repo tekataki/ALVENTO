@@ -138,13 +138,13 @@ export const baseProducts: BaseProduct[] = [
     dropId: "drp_001",
     summary: "Corte amplio, con ALVENTO en relieve en la espalda.",
     description:
-      "Hombro caído y corte amplio. Los paneles curvos se unen con costura flatlock. En la espalda va ALVENTO en puff print, del mismo color que la tela: se nota cuando le pega la luz y se siente con la mano. Al frente, el emblema.",
+      "Hombro caído y corte amplio. Los paneles curvos se unen con costura plana. En la espalda va ALVENTO en relieve, del mismo color que la tela: se nota cuando le pega la luz y se siente con la mano. Al frente, el emblema.",
     details: [
       "Felpa de 400 g/m²: se siente sólida sin ser pesada",
       "80 % algodón: respira y se adapta al calor o al frío",
       "20 % poliéster: conserva la forma y la caída",
-      "Logotipos en puff print",
-      "Costuras flatlock, bolsa canguro y puños acanalados",
+      "Logotipos en relieve (puff print)",
+      "Costuras planas (flatlock), bolsa canguro y puños acanalados",
     ],
     care: ["Lávalo del revés en agua fría", "No planches sobre el relieve", "Sécalo a la sombra"],
     currency: "MXN",
@@ -161,12 +161,12 @@ export const baseProducts: BaseProduct[] = [
     dropId: "drp_001",
     summary: "Pierna amplia que cae recta, con la firma bordada.",
     description:
-      "La pierna es amplia y cae recta, no se pega. Los vivos laterales van en costura flatlock, la cintura es elástica con cordón y al frente lleva la firma Alvento bordada.",
+      "La pierna es amplia y cae recta, no se pega. Los vivos laterales van en costura plana, la cintura es elástica con cordón y al frente lleva la firma Alvento bordada.",
     details: [
       "Felpa de 400 g/m²: se siente sólida sin ser pesada",
       "80 % algodón: respira y se adapta al calor o al frío",
       "20 % poliéster: conserva la forma y la caída",
-      "Firma ALVENTO bordada y vivos laterales en flatlock",
+      "Firma ALVENTO bordada y vivos laterales en costura plana (flatlock)",
       "Cintura elástica con cordón y bolsas laterales",
     ],
     care: ["Lávalo del revés en agua fría", "No uses secadora", "Sécalo a la sombra"],
@@ -233,7 +233,7 @@ export const baseProducts: BaseProduct[] = [
     name: "Hoodie Norte",
     category: "hoodies",
     dropId: "drp_002",
-    summary: "Negro sobre negro, con una estrella que ocupa toda la espalda.",
+    summary: "Una estrella que ocupa toda la espalda, dibujada solo con su contorno.",
     description:
       "De frente casi no dice nada: el emblema chico y ya. Te das la vuelta y la estrella ocupa toda la espalda, negra sobre negro, dibujada solo con su contorno en hueso.",
     details: ["Estrella gigante en contorno hueso en la espalda", "Interior negro sobre negro", "Emblema chico al pecho y gorro amplio sin tiras", EN_DISENO],

@@ -61,6 +61,18 @@
   object-fit: cover;
 }
 
+/* El texto se apoya en la sombra de abajo, no en la ropa. */
+.tarde {
+  transform-origin: 50% 46%;
+}
+
+.tarde::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(20deg, rgba(9, 5, 2, 0.86) 6%, rgba(9, 5, 2, 0.46) 32%, rgba(9, 5, 2, 0) 56%);
+}
+
 .ocaso {
   background: linear-gradient(180deg, rgba(6, 7, 9, 0.96), #060709);
   opacity: 0;
@@ -146,16 +158,18 @@
 .point::before {
   content: "";
   position: absolute;
-  inset: 7px;
+  inset: 8px;
   border-radius: 50%;
-  background: rgba(6, 7, 9, 0.5);
-  box-shadow: 0 0 0 1.5px rgba(239, 232, 218, 0.8);
+  background: var(--hueso);
+  box-shadow:
+    0 0 0 5px rgba(6, 7, 9, 0.3),
+    0 5px 16px rgba(0, 0, 0, 0.5);
 }
 
 .point svg {
   position: relative;
-  width: 24px;
-  height: auto;
+  color: var(--ink);
+  stroke-width: 2.3;
   transition: transform 0.7s var(--ease-wind);
 }
 
@@ -261,6 +275,15 @@
 
   .layer {
     transform-origin: 50% 56%;
+  }
+
+  /* Celular: los logos quedan arriba del texto. */
+  .tarde {
+    transform-origin: 54% 36%;
+  }
+
+  .tarde::after {
+    background: none;
   }
 
   .sign {

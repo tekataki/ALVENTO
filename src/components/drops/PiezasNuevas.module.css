@@ -66,22 +66,26 @@
   border-radius: inherit;
 }
 
-/* La prenda sola, asomada por la orilla de la foto. */
+/* El otro lado de la prenda, sobre un pedazo de la pared del estudio: en negro sobre negro
+   no se veía. */
 .mini {
   position: absolute;
-  right: -6px;
-  bottom: -34px;
-  width: 42%;
-  max-width: 150px;
+  right: 14px;
+  bottom: -38px;
+  width: 38%;
+  max-width: 134px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #cbb9aa url("../../assets/estudio/pared-cerca.webp") 50% 50% / 170% 170%;
+  box-shadow:
+    0 0 0 5px var(--noche),
+    0 22px 34px -14px rgba(0, 0, 0, 0.8);
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Sombra pintada: un filtro sobre algo que siempre flota se recalcularía en cada cuadro. */
-.mini::before {
-  content: "";
+.mini > * {
   position: absolute;
-  inset: 12% 2% -6%;
-  background: url("../../assets/estudio/sombra-noche.webp") 0 0 / 100% 100% no-repeat;
+  inset: 3%;
 }
 
 .text {

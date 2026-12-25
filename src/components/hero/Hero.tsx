@@ -19,11 +19,19 @@ export const HERO_MOBILE = "(max-width: 767px), (orientation: portrait) and (max
  */
 const ORBITS = {
   h: { box: "0 0 1672 941", at: "translate(112 -34) scale(1.42 1.2)", center: "49.2 47.8" },
-  v: { box: "0 0 941 1672", at: "translate(78 356) scale(0.79 0.94)", center: "50.4 43.9" },
+  v: { box: "0 0 941 1672", at: "rotate(8 474 760) translate(-40 420) scale(1.03 0.8)", center: "50.4 45.4" },
 } as const;
 
-function Orbit({ kind, part }: { kind: "h" | "v"; part: "atras" | "frente" }) {
-  const id = `orbita-${kind}-${part}`;
+/**
+ * En pantallas muy altas el cuarto modelo queda cortado en la orilla: la punta del arco pasa
+ * por detrás de su hombro y sale por enfrente abajo de su logo, para no taparlo. Zona de
+ * enfrente, en píxeles de la foto. Si él se ve completo, el arco lo rodea sin corte.
+ */
+const FRENTE_V = "M-60 722H1000V1672H-60Z";
+
+function Orbit({ kind, part, behind = false }: { kind: "h" | "v"; part: "atras" | "frente"; behind?: boolean }) {
+  const id = `orbita-${kind}-${part}${behind ? "-fondo" : ""}`;
+  const cut = kind === "v" && part === "frente" && !behind;
   const arc = part === "atras" ? EMBLEMA.arc2 : EMBLEMA.arc1;
   return (
     <svg className={styles.orbit} data-orbita={part} data-centro={ORBITS[kind].center} data-kind={kind} viewBox={ORBITS[kind].box} preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -44,8 +52,20 @@ function Orbit({ kind, part }: { kind: "h" | "v"; part: "atras" | "frente" }) {
             <stop offset="1" stopColor="#ffcf8a" stopOpacity="0" />
           </linearGradient>
         )}
+        {cut ? (
+          <clipPath id={`${id}-corte`}>
+            <path d={FRENTE_V} />
+          </clipPath>
+        ) : null}
       </defs>
-      <path transform={ORBITS[kind].at} d={arc} fill={`url(#${id}-luz)`} />
+      <g clipPath={cut ? `url(#${id}-corte)` : undefined} className={cut ? styles.orillado : undefined}>
+        <path transform={ORBITS[kind].at} d={arc} fill={`url(#${id}-luz)`} />
+      </g>
+      {cut ? (
+        <g className={styles.completo}>
+          <path transform="rotate(8 474 760) translate(-34 428) scale(1.045 0.8)" d={arc} fill={`url(#${id}-luz)`} />
+        </g>
+      ) : null}
     </svg>
   );
 }
@@ -73,6 +93,7 @@ export function Hero() {
             />
             <Orbit kind="h" part="atras" />
             <Orbit kind="v" part="atras" />
+            <Orbit kind="v" part="frente" behind />
             <picture className={styles.people} data-hero-people>
               <source media={HERO_MOBILE} srcSet={`${asset("/media/capas/jardin-v-640.webp")} 640w, ${asset("/media/capas/jardin-v-941.webp")} 941w`} sizes="100vw" />
               <img

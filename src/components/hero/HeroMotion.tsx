@@ -70,7 +70,7 @@ export function HeroMotion({ className, children }: { className?: string; childr
         const spots = q<HTMLElement>("[data-hero-spots]");
         const orbits = root.querySelectorAll<SVGSVGElement>("[data-orbita]");
         /** Solo los arcos de la foto que se está viendo (horizontal o vertical). */
-        const arc = (part: "atras" | "frente") => Array.from(orbits).find((o) => o.dataset.orbita === part && o.clientWidth > 0) ?? null;
+        const arcs = (part: "atras" | "frente") => Array.from(orbits).filter((o) => o.dataset.orbita === part && o.clientWidth > 0);
 
         gsap
           .timeline({
@@ -91,16 +91,16 @@ export function HeroMotion({ className, children }: { className?: string; childr
         gsap.set(orbits, { opacity: 0.001 });
         /** La órbita necesita a los modelos recortados encima; si no cargan, no aparece. */
         const orbit = () => {
-          const back = arc("atras");
-          const front = arc("frente");
-          if (!back || !front || window.scrollY > window.innerHeight * 0.3) {
+          const back = arcs("atras");
+          const front = arcs("frente");
+          if (!back.length || !front.length || window.scrollY > window.innerHeight * 0.3) {
             gsap.set(orbits, { opacity: window.scrollY > 0 ? 0 : 1 });
             return;
           }
           const path = { back: 0, front: 0 };
           const draw = () => {
-            revealArc(back, path.back);
-            revealArc(front, path.front);
+            back.forEach((o) => revealArc(o, path.back));
+            front.forEach((o) => revealArc(o, path.front));
           };
           draw();
           gsap.set(orbits, { opacity: 1 });

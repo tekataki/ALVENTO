@@ -7,6 +7,8 @@ import { formatMXN } from "@/lib/money";
 import type { OrderRequest } from "./order";
 
 const RULE = "━━━━━━━━━━━━━━━━━━";
+/** Espacio que no se parte: "10 %" siempre en el mismo renglón. */
+const NB = String.fromCharCode(0xa0);
 
 function ticketDate(iso: string, timeZone = "America/Mexico_City"): string {
   return new Intl.DateTimeFormat("es-MX", { timeZone, dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
@@ -22,7 +24,7 @@ export function buildOrderMessage(order: OrderRequest): string {
     return [
       `${i + 1}. *${l.name}*`,
       `   ${l.color} · Talla ${l.size} · Cant. ${l.quantity}`,
-      `   ${price}${l.sku ? ` · SKU ${l.sku}` : ""}`,
+      `   ${price}`,
     ];
   });
 
@@ -32,10 +34,10 @@ export function buildOrderMessage(order: OrderRequest): string {
   // El código de atleta lleva su nombre: así se sabe qué venta llegó por quién.
   const codeLabel = order.promo ? (order.promo.athlete ? `Código de atleta ${order.promo.code} (${order.promo.athlete})` : `Cupón ${order.promo.code}`) : "";
   if (order.discount && order.promo) {
-    totals.push(`${codeLabel} −${order.discount.percent} %: −${formatMXN(order.discount.amountCents)}`);
+    totals.push(`${codeLabel} −${order.discount.percent}${NB}%: −${formatMXN(order.discount.amountCents)}`);
   } else if (order.promo) {
     // Sin subtotal con precio todavía: el código viaja para aplicarse al cotizar.
-    totals.push(`${codeLabel} −${order.promo.percent} %: para aplicar en la cotización`);
+    totals.push(`${codeLabel} −${order.promo.percent}${NB}%: para aplicar en la cotización`);
   }
   totals.push("Envío: por calcular");
   totals.push(
@@ -43,6 +45,9 @@ export function buildOrderMessage(order: OrderRequest): string {
       ? `*Total estimado: ${formatMXN(order.estimatedTotalCents)} MXN* + envío`
       : "*Total: se confirma con la cotización y el envío*",
   );
+
+  // Las claves son para quien surte el pedido: al final, sin estorbar la lectura.
+  const keys = order.lines.flatMap((l) => (l.sku ? [`${l.sku}${l.quantity > 1 ? ` x${l.quantity}` : ""}`] : []));
 
   const { name, city, note } = order.customer;
   const person = [
@@ -64,6 +69,7 @@ export function buildOrderMessage(order: OrderRequest): string {
     ...(person.length ? [RULE, ...person] : []),
     "",
     "Entiendo que es una solicitud hasta que confirmen existencias, envío y pago.",
+    ...(keys.length ? ["", `Claves para surtir: ${keys.join(", ")}`] : []),
   ].join("\n");
 }
 
@@ -73,7 +79,7 @@ export function buildWhatsAppUrl(phone: string | null, message: string): string 
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
-/** "La quiero": una pieza del próximo drop que todavía no se vende. */
+/** "Avísame cuando salga": una pieza del próximo drop que todavía no se vende. */
 export function wantMessage(name: string, color: string, drop?: string | null, size?: string | null): string {
   const piece = `${name} (${color.toLowerCase()})${size ? `, talla ${size}` : ""}`;
   return `Hola, ALVENTO 👋 Quiero esta pieza${drop ? ` del ${drop}` : ""}: ${piece}. ¿Me avisan cuando salga?${size ? "" : " Mi talla es: "}`;

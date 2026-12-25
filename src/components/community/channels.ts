@@ -29,7 +29,9 @@ const SOCIAL_META: Record<SocialId, { label: string; verb: string; Icon: typeof 
 export function socialChannels(social: SiteSettings["social"]): SocialChannel[] {
   return (Object.keys(SOCIAL_META) as SocialId[]).flatMap((id) => {
     const entry = social[id];
-    return entry ? [{ id, ...SOCIAL_META[id], handle: entry.handle, url: entry.url }] : [];
+    if (!entry) return [];
+    const meta = SOCIAL_META[id];
+    return [{ id, ...meta, label: entry.owner ? `${meta.label} de ${entry.owner}` : meta.label, handle: entry.handle, url: entry.url }];
   });
 }
 

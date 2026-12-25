@@ -10,7 +10,7 @@ import { whatsappLink } from "@/lib/checkout/whatsapp";
 import { gsap, MOTION_OK, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import styles from "./Equipo.module.css";
 
-const ASK = "Hola, ALVENTO 👋 Quiero mi código de atleta. Me llamo … y hago … Mi Instagram o TikTok es …";
+const ASK = "Hola, ALVENTO 👋 Quiero entrar al equipo y tener mi código. Me llamo … y hago … Mi Instagram o TikTok es …";
 
 /**
  * Equipo ALVENTO (#equipo): quien llega de parte de un atleta o creador pone su código aquí
@@ -69,7 +69,7 @@ export function Equipo() {
     <section ref={rootRef} id="equipo" className={`${styles.section} on-dark`} data-tone="dark" data-header-dark="" aria-labelledby="equipo-title">
       <div className={styles.media}>
         <div className={styles.mover} data-equipo-foto>
-          <Photo id="equipo-gym" sizes="100vw" className={styles.picture} imgClassName={styles.img} />
+          <Photo id="equipo-gym" sizes="(max-width: 899px) 250vw, 100vw" className={styles.picture} imgClassName={styles.img} />
         </div>
         <div className={styles.shade} aria-hidden="true" />
       </div>
@@ -128,10 +128,10 @@ export function Equipo() {
           </div>
 
           <div className={styles.join}>
-            <p>¿Entrenas, ruedas o haces contenido? Puedes tener el tuyo.</p>
+            <p>¿Entrenas, andas en moto o haces contenido? Puedes tener tu propio código.</p>
             {ask ? (
               <a href={ask} target="_blank" rel="noopener noreferrer" className="btn btn--outline-light" data-testid="equipo-ask">
-                <WhatsAppIcon size={20} /> Quiero mi código
+                <WhatsAppIcon size={20} /> Quiero entrar al equipo
                 <span className="sr-only"> (abre WhatsApp en otra pestaña)</span>
               </a>
             ) : null}

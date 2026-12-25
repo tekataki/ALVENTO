@@ -16,7 +16,7 @@
   min-height: min(760px, 88vh);
 }
 
-/* "15 %" mide 2.6 veces su letra: siempre cabe en su columna, sin que la etiqueta lo tape. */
+/* "15 %" mide 2.7 veces su letra: siempre cabe en su columna, sin que la etiqueta lo tape. */
 .title {
   container-type: inline-size;
   align-self: end;
@@ -24,16 +24,15 @@
   line-height: 1;
 }
 
-/* La cifra pintada, en el mismo tono que el "Drop 001" de arriba. */
+/* La cifra va en negro: sobre la parte más clara de la pared, en hueso no se leía. */
 .figure {
   display: block;
   margin-left: -0.05em;
-  color: #f8f0e4;
-  font-size: 20vw;
-  font-size: min(37cqw, 24rem);
+  font-size: 19vw;
+  font-size: min(35.5cqw, 23rem);
   font-weight: 850;
   font-stretch: 122%;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.035em;
   line-height: 0.78;
   white-space: nowrap;
 }
@@ -48,29 +47,20 @@
 
 /* ── Etiqueta ────────────────────────────────────────────────────────────── */
 .hang {
+  --clavo: 44px;
+  --largo: clamp(78px, 9vw, 122px);
   position: relative;
   z-index: 1;
   align-self: start;
-  padding-top: clamp(84px, 11vw, 150px);
-  transform-origin: 50% 0;
+  /* El ojillo está a 31 px de la orilla de la etiqueta: ahí llega el cordón. */
+  padding-top: calc(var(--clavo) + var(--largo) - 31px);
+  transform-origin: 50% var(--clavo);
   perspective: 1300px;
-}
-
-/* El cordón sale de arriba de la pantalla y pasa por el ojillo. */
-.cord {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  z-index: 2;
-  width: 3px;
-  height: calc(clamp(84px, 11vw, 150px) + 31px);
-  margin-left: -1.5px;
-  border-radius: 0 0 3px 3px;
-  background: linear-gradient(90deg, #17171b, #3a3a42 50%, #0e0e11);
 }
 
 .tag {
   position: relative;
+  z-index: 1;
   display: grid;
   gap: 18px;
   padding: 62px clamp(22px, 2.6vw, 36px) clamp(24px, 2.4vw, 32px);
@@ -80,22 +70,6 @@
     0 1px 0 rgba(255, 255, 255, 0.7) inset,
     0 34px 60px -28px rgba(52, 33, 20, 0.6),
     0 6px 16px -8px rgba(52, 33, 20, 0.35);
-}
-
-/* Ojillo de metal. */
-.hole {
-  position: absolute;
-  left: 50%;
-  top: 18px;
-  width: 26px;
-  height: 26px;
-  margin-left: -13px;
-  border-radius: 50%;
-  background: #a89482;
-  box-shadow:
-    inset 0 2px 4px rgba(40, 26, 16, 0.6),
-    0 0 0 4px #1b1b1f,
-    0 0 0 5px rgba(255, 255, 255, 0.35);
 }
 
 .logo {
@@ -275,11 +249,8 @@
 
   .hang {
     justify-self: center;
+    --clavo: 34px;
+    --largo: 74px;
     width: min(100%, 440px);
-    padding-top: 76px;
-  }
-
-  .cord {
-    height: 107px;
   }
 }

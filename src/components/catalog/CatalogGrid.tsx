@@ -13,8 +13,8 @@ import styles from "./CatalogGrid.module.css";
 
 const VIEWS: Array<{ id: Edit | null; label: string }> = [
   { id: null, label: "La prenda" },
-  { id: "ella", label: "En ella" },
-  { id: "el", label: "En él" },
+  { id: "ella", label: "Puesta en ella" },
+  { id: "el", label: "Puesta en él" },
 ];
 
 /** Lee el filtro de la URL. Vive en su propio Suspense: la retícula queda en el HTML estático. */
@@ -121,7 +121,7 @@ export function CatalogGrid({ headingId }: { headingId: string }) {
           <h2 id="viene-title" className={styles.laterTitle}>
             Lo que viene
           </h2>
-          <p className={styles.laterText}>Siguen en diseño y las fotos son de muestra. Dinos cuál quieres y te avisamos cuando se pueda pedir.</p>
+          <p className={styles.laterText}>Siguen en diseño y las fotos están hechas con IA. Dinos cuál quieres y te avisamos cuando se pueda pedir.</p>
           <ul key={`b-${filter.category}`} className={styles.grid}>
             {later.map(({ key, product, color }, i) => (
               <li key={key} className={styles.cell} style={{ animationDelay: `${(now.length + i) * 60}ms` }}>

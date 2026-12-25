@@ -70,6 +70,21 @@
   display: none;
 }
 
+.completo {
+  display: none;
+}
+
+/* La foto vertical se ve de orilla a orilla: iPhone con la barra de Safari, tabletas. */
+@media (min-aspect-ratio: 101/200) {
+  .orillado {
+    display: none;
+  }
+
+  .completo {
+    display: inline;
+  }
+}
+
 /* Lectura: abajo y a la izquierda para el texto, arriba para el encabezado. */
 .scrim {
   position: absolute;
@@ -114,7 +129,7 @@
   display: flex;
 }
 
-.spotStar {
+.spotDot {
   position: relative;
   flex: none;
   display: grid;
@@ -123,22 +138,22 @@
   height: 48px;
 }
 
-.spotStar svg {
+.spotDot svg {
   position: relative;
-  width: 24px;
-  height: auto;
-  filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.65));
+  color: var(--ink);
+  stroke-width: 2.3;
   transition: transform 0.6s var(--ease-wind);
 }
 
-/* Un aro que respira: avisa que se puede tocar. */
-.spotStar::before {
+.spotDot::before {
   content: "";
   position: absolute;
-  inset: 7px;
+  inset: 8px;
   border-radius: 50%;
-  background: rgba(16, 11, 7, 0.38);
-  box-shadow: 0 0 0 1.5px rgba(239, 232, 218, 0.8);
+  background: var(--hueso);
+  box-shadow:
+    0 0 0 5px rgba(16, 11, 7, 0.26),
+    0 5px 16px rgba(16, 11, 7, 0.5);
 }
 
 .spotTag {
@@ -177,16 +192,17 @@
     transform: none;
   }
 
-  .spot:hover .spotStar svg {
+  .spot:hover .spotDot svg {
     transform: rotate(180deg) scale(1.12);
   }
 }
 
+/* Un aro que respira: avisa que se puede tocar. */
 @media (prefers-reduced-motion: no-preference) {
-  .spotStar::after {
+  .spotDot::after {
     content: "";
     position: absolute;
-    inset: 7px;
+    inset: 8px;
     border-radius: 50%;
     box-shadow: 0 0 0 1.5px var(--hueso);
     animation: respira 2.8s var(--ease-out) infinite;
@@ -385,9 +401,15 @@
   }
 }
 
-/* Celular bajito: la estrella de la izquierda quedaría debajo del título. */
+/* Celular bajito: el punto de la izquierda quedaría debajo del título; en los más chicos, los dos. */
 @media (max-width: 767px) and (max-height: 740px) {
   .spot[data-side="der"] {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 600px) {
+  .spot[data-v] {
     display: none;
   }
 }

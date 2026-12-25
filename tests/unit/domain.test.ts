@@ -8,6 +8,7 @@ import {
   priceOf,
   productBySlug,
   publishedProducts,
+  soldOutLabel,
   variantsOfColor,
 } from "@/lib/catalog/queries";
 import { buildSku, skuSlug } from "@/lib/catalog/sku";
@@ -27,6 +28,22 @@ describe("dinero", () => {
     expect(formatMXN(129000)).toBe("$1,290");
     expect(formatMXN(129050)).toBe("$1,290.50");
     expect(formatMXNLabel(258000)).toBe("$2,580 MXN");
+  });
+});
+
+describe("tallas agotadas", () => {
+  const sizes = (stock: Array<number | null>) => {
+    const variants = variantsOfColor(sample.products[0]!, sample.products[0]!.colors[0]!.id);
+    return variants.map((v, i) => ({ ...v, stock: stock[i] ?? 0 }));
+  };
+  it("dice cuáles ya no hay", () => {
+    expect(soldOutLabel(sizes([0, 2, 2, 0]))).toBe("S y XL agotadas");
+    expect(soldOutLabel(sizes([0, 2, 2, 3]))).toBe("S agotada");
+    expect(soldOutLabel(sizes([0, 0, 0, 1]))).toBe("S, M y L agotadas");
+  });
+  it("calla si están todas o si no queda ninguna", () => {
+    expect(soldOutLabel(sizes([1, 1, 1, 1]))).toBe("");
+    expect(soldOutLabel(sizes([0, 0, 0, 0]))).toBe("");
   });
 });
 
@@ -144,7 +161,7 @@ describe("solicitud y WhatsApp", () => {
     const message = buildOrderMessage(o);
     expect(message).toContain("TICKET ALV-TEST02");
     expect(message).toContain("Precio por cotizar");
-    expect(message).toContain("Cupón VIENTO15 −15 %: −$580.50");
+    expect(message).toContain("Cupón VIENTO15 −15 %: −$580.50");
     expect(message).toContain("Necesito factura");
     expect(message).toContain("Por cotizar: 1 pieza");
   });
@@ -164,7 +181,7 @@ describe("solicitud y WhatsApp", () => {
     expect(o.promo).toEqual({ code: "VIENTO15", percent: 15, athlete: null });
     const message = buildOrderMessage(o);
     expect(message).toContain("Subtotal: por cotizar");
-    expect(message).toContain("Cupón VIENTO15 −15 %: para aplicar en la cotización");
+    expect(message).toContain("Cupón VIENTO15 −15 %: para aplicar en la cotización");
     expect(message).not.toContain("$0");
   });
 
@@ -183,7 +200,7 @@ describe("solicitud y WhatsApp", () => {
     expect(o.promo).toEqual({ code: "DALI10", percent: 10, athlete: "Dalí" });
     const message = buildOrderMessage(o);
     expect(message).toContain("Soy Aisha Ríos y quiero hacer este pedido:");
-    expect(message).toContain("Código de atleta DALI10 (Dalí) −10 %: −$387");
+    expect(message).toContain("Código de atleta DALI10 (Dalí) −10 %: −$387");
     expect(message).toContain("Ciudad: Ciudad Guzmán");
     expect(message).toContain("Nota: Es para regalo");
     expect(message).toContain("Total estimado: $3,483 MXN");
@@ -206,6 +223,9 @@ describe("solicitud y WhatsApp", () => {
   it("codifica el resumen en la URL de WhatsApp", () => {
     const message = buildOrderMessage(order);
     expect(message).toContain("Subtotal: $3,870 MXN");
+    // Las claves para surtir van al final y no se mezclan con lo que lee la persona.
+    expect(message.split("\n").at(-1)).toMatch(/^Claves para surtir: D1-HOODIEES-/);
+    expect(message).not.toContain("SKU");
     expect(message).toContain("Envío: por calcular");
     expect(message).toContain("Total estimado: $3,870 MXN");
     // Lo que no se pidió no se menciona.

@@ -74,82 +74,85 @@
   color: var(--muted);
 }
 
-/* ── Teléfono ────────────────────────────────────────────────────────────── */
-.stage {
+/* ── La etiqueta en la pared ─────────────────────────────────────────────── */
+.wall {
   position: relative;
-  display: grid;
-  justify-items: center;
-}
-
-/* El arco del emblema detrás del teléfono. */
-.stage::before {
-  content: "";
-  position: absolute;
-  inset: 12% -4%;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  border-left: 34px solid var(--sand-deep);
-  border-bottom: 12px solid var(--sand-deep);
-  transform: rotate(-18deg);
-}
-
-.phone {
-  position: relative;
-  width: min(100%, 304px);
-  aspect-ratio: 9 / 18.6;
-  padding: 10px;
-  border-radius: 46px;
-  background: linear-gradient(150deg, #2b2c33, #0d0e12 40%, #1c1d23);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
-    0 44px 70px -26px rgba(45, 30, 18, 0.55);
-}
-
-.screenBox {
-  position: relative;
-  height: 100%;
+  isolation: isolate;
+  width: 100%;
+  max-width: 600px;
+  height: clamp(560px, 43vw, 640px);
+  justify-self: end;
   overflow: hidden;
-  border-radius: 37px;
-  background: var(--papel);
-  /* Safari: que las pantallas que se deslizan respeten las esquinas. */
-  transform: translateZ(0);
+  border-radius: var(--radius-xl);
+  background: #cbb9aa url("../../assets/estudio/pared-cerca.webp") 0 0 / 100% 100%;
 }
 
-.screen {
+/* El emblema pintado en la pared; la estrella queda detrás de la etiqueta. */
+.mark {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  z-index: -1;
+  width: 118%;
+  max-width: none;
+  height: auto;
+  color: #f8f0e4;
+  opacity: 0.62;
+  transform: translate(-50%, -50%) rotate(-6deg);
+}
+
+.hang {
+  --clavo: 38px;
+  --largo: 92px;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 316px;
+  margin-left: -158px;
+  transform-origin: 50% var(--clavo);
+  perspective: 1300px;
+}
+
+.tag {
+  position: relative;
+  z-index: 1;
+  height: 446px;
+  /* El ojillo está a 31 px de la orilla: ahí llega el cordón. */
+  margin-top: calc(var(--clavo) + var(--largo) - 31px);
+  border-radius: 26px;
+  background: var(--papel);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 34px 60px -28px rgba(52, 33, 20, 0.62),
+    0 6px 16px -8px rgba(52, 33, 20, 0.36);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.face {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: 24px 16px 18px;
+  padding: 20px 18px 18px;
   font-size: 0.9375rem;
-}
-
-.shop {
-  background: linear-gradient(180deg, #a8937f, #cfbdae 46%, #dccdc1);
-}
-
-/* El segundo y el tercer paso esperan su turno; GSAP los trae. */
-.cart {
-  background: var(--papel);
   visibility: hidden;
 }
 
-.chat {
-  background: #e9dfd3;
-  padding: 0 0 18px;
-  visibility: hidden;
+/* Sin movimiento, la lista cambia la cara. Con movimiento, GSAP decide cuál se ve. */
+.wall[data-paso="1"] .shop,
+.wall[data-paso="2"] .cart,
+.wall[data-paso="3"] .chat {
+  visibility: visible;
 }
 
 .bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  height: 24px;
   font-weight: 750;
   letter-spacing: -0.02em;
-}
-
-.shop .bar {
-  color: #fdf8f0;
 }
 
 .cart .bar span:last-child {
@@ -164,12 +167,13 @@
 
 .bag i {
   position: absolute;
-  right: -7px;
-  top: -6px;
-  width: 15px;
-  height: 15px;
+  right: -6px;
+  top: -5px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: var(--ink);
+  background: #b4560f;
+  box-shadow: 0 0 0 2px var(--papel);
   transform: scale(0);
   transition: transform 0.4s cubic-bezier(0.3, 1.7, 0.5, 1);
 }
@@ -190,6 +194,7 @@
 .flyBox {
   grid-area: 1 / 1;
   width: 100%;
+  max-width: 268px;
 }
 
 .flyBox {
@@ -214,17 +219,19 @@
 .sizes {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 7px;
   margin-top: 10px;
 }
 
 .sizes span {
+  position: relative;
   display: grid;
   place-items: center;
-  height: 46px;
-  border-radius: 11px;
-  background: var(--papel);
+  height: 48px;
+  border-radius: 12px;
+  background: var(--sand);
   font-weight: 750;
+  overflow: hidden;
   transition:
     background-color 0.2s,
     color 0.2s;
@@ -235,12 +242,29 @@
   color: var(--hueso);
 }
 
+.sizes span[data-agotada] {
+  background: none;
+  box-shadow: inset 0 0 0 1px rgba(40, 28, 18, 0.16);
+  color: rgba(40, 28, 18, 0.72);
+}
+
+.sizes span[data-agotada]::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 50%;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(-24deg);
+}
+
 .line {
   display: grid;
-  grid-template-columns: 76px 1fr;
-  gap: 12px;
+  grid-template-columns: 84px 1fr;
+  gap: 14px;
   align-items: center;
-  margin-top: 22px;
+  margin-top: 30px;
 }
 
 .line b,
@@ -266,8 +290,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 18px;
-  padding: 13px 14px;
+  margin-top: 20px;
+  padding: 14px 15px;
   border-radius: 12px;
   background: var(--sand);
 }
@@ -275,7 +299,7 @@
 .sum {
   margin-top: auto;
   overflow: hidden;
-  font-size: 1.375rem;
+  font-size: 1.5rem;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -289,7 +313,7 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  height: 52px;
+  height: 54px;
   margin-top: 12px;
   border-radius: 999px;
   background: var(--ink);
@@ -301,13 +325,32 @@
   color: var(--whats);
 }
 
+.chat {
+  padding: 62px 16px 16px;
+}
+
+.chatBox {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #e9dfd3;
+}
+
 .chatBar {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 22px 16px 14px;
+  gap: 12px;
+  padding: 13px 15px;
   background: #14362f;
   color: #f4efe6;
+}
+
+.chatBar svg {
+  flex: none;
+  width: 38px;
+  height: auto;
 }
 
 .chatBar em {
@@ -315,19 +358,11 @@
   font-size: 0.8125rem;
 }
 
-.chatBar i {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--hueso);
-}
-
 .bubble,
 .reply {
   position: relative;
-  max-width: 84%;
-  margin: 16px 14px 0;
+  max-width: 86%;
+  margin: 15px 12px 0;
   padding: 11px 13px;
   border-radius: 15px;
   line-height: 1.38;
@@ -355,30 +390,33 @@
 .finger {
   position: absolute;
   left: 38%;
-  top: 84.5%;
+  top: 91%;
   z-index: 5;
-  width: 40px;
-  height: 40px;
-  margin: -20px 0 0 -20px;
+  width: 42px;
+  height: 42px;
+  margin: -21px 0 0 -21px;
   border-radius: 50%;
   background: rgba(17, 17, 20, 0.32);
-  box-shadow: 0 0 0 2px rgba(247, 243, 236, 0.85);
+  box-shadow: 0 0 0 2px rgba(247, 243, 236, 0.9);
   opacity: 0;
+  pointer-events: none;
 }
 
-/* Celular: título, teléfono y, justo debajo, el paso que está pasando en la pantalla. */
+/* Celular: título, etiqueta y, justo debajo, el paso que va. */
 @media (max-width: 899px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+    gap: 26px;
   }
 
   .copy {
     display: contents;
   }
 
-  .stage {
+  .wall {
     order: 1;
+    justify-self: center;
+    height: 476px;
   }
 
   .steps {
@@ -416,36 +454,43 @@
     opacity: 1;
   }
 
-  .phone {
-    width: min(62vw, 240px);
+  .hang {
+    --clavo: 30px;
+    --largo: 76px;
+    width: 272px;
+    margin-left: -136px;
   }
 
-  .screen {
-    padding: 20px 14px 14px;
+  .tag {
+    height: 372px;
+  }
+
+  .face {
+    padding: 19px 15px 15px;
     font-size: 0.875rem;
   }
 
   .chat {
-    padding: 0 0 14px;
+    padding: 60px 13px 13px;
+  }
+
+  .piece > picture,
+  .flyBox {
+    max-width: 212px;
   }
 
   .sizes span,
   .send {
-    height: 42px;
+    height: 46px;
   }
 
-  .phone {
-    border-radius: 40px;
+  .line {
+    grid-template-columns: 70px 1fr;
+    margin-top: 24px;
   }
 
-  .screenBox {
-    border-radius: 31px;
-  }
-}
-
-/* Sin movimiento: el teléfono se queda en el primer paso, ya elegido. */
-@media (prefers-reduced-motion: reduce) {
-  .step .stepTitle {
-    color: var(--ink);
+  .code {
+    margin-top: 14px;
+    padding: 12px 14px;
   }
 }

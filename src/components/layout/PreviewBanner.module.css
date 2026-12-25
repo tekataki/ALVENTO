@@ -28,6 +28,21 @@
   background: var(--ambar);
 }
 
+.short {
+  display: none;
+}
+
+/* En celulares angostos basta "En pruebas". */
+@media (max-width: 374px) {
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+}
+
 @media (hover: hover) {
   .toggle:hover {
     text-decoration: underline;

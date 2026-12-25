@@ -159,6 +159,18 @@
   box-shadow: 0 -1px 0 var(--line);
 }
 
+/* La lista se desvanece al llegar al total: se nota que hay más para abajo. */
+.foot::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 1px);
+  left: 0;
+  height: 26px;
+  background: linear-gradient(to top, var(--papel), rgba(247, 243, 236, 0));
+  pointer-events: none;
+}
+
 .total {
   display: flex;
   align-items: center;

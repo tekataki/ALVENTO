@@ -7,7 +7,8 @@ const WHATSAPP = "https://wa.me/523412187008?text=";
 async function orderText(panel: Locator): Promise<string> {
   const href = (await panel.getByTestId("whatsapp-checkout").getAttribute("href")) ?? "";
   expect(href.startsWith(WHATSAPP), `href de WhatsApp: ${href.slice(0, 60)}`).toBe(true);
-  return decodeURIComponent(href.slice(WHATSAPP.length));
+  // El "%" va pegado a su número con un espacio que no se parte; aquí se compara como texto normal.
+  return decodeURIComponent(href.slice(WHATSAPP.length)).replaceAll("\u00a0", " ");
 }
 
 test.describe("Pedir en tres toques", () => {
@@ -41,9 +42,27 @@ test.describe("Pedir en tres toques", () => {
     await chat.close();
     await expect(panel.getByTestId("cart-sent")).toBeVisible();
     await expect(panel.getByTestId("ticket-preview")).toContainText("Hoodie Estructura 01");
+    // Lo que falta es enviar: el botón grande regresa al chat con el mismo mensaje.
+    expect(await panel.getByTestId("sent-open").getAttribute("href")).toContain(encodeURIComponent(text.split("\n")[0]!));
     await panel.getByTestId("sent-done").click();
     await expect(page.locator("dialog[open]")).toHaveCount(0);
     await expect.poll(() => cartCount(page)).toBe(0);
+  });
+
+  test("una talla tocada sin querer se deshace desde el aviso", async ({ page }) => {
+    await openWithoutIntro(page, "#prendas");
+    await waitForHydration(page);
+    const card = page.locator("#prendas").getByTestId("product-card").first();
+    await expect(card.getByText("S y XL agotadas")).toBeVisible();
+    await card.getByTestId("card-size-M").click();
+    await card.getByTestId("card-size-M").click();
+    await expect.poll(() => cartCount(page)).toBe(2);
+    await page.getByTestId("toast-undo").click();
+    await expect.poll(() => cartCount(page)).toBe(1);
+    await expect(page.getByTestId("toast")).toHaveCount(0);
+    await card.getByTestId("card-size-L").click();
+    await page.getByTestId("toast-undo").click();
+    await expect.poll(() => cartCount(page)).toBe(1);
   });
 
   test("la prenda se da la vuelta y se puede ver puesta", async ({ page }) => {
@@ -52,7 +71,7 @@ test.describe("Pedir en tres toques", () => {
     const card = page.locator("#prendas").getByTestId("product-card").nth(1);
     await card.scrollIntoViewIfNeeded();
     const turn = card.getByTestId("turn-btn");
-    await expect(turn).toHaveAccessibleName(/Ver (la espalda|el frente): Hoodie Estructura 01, Gris jaspe/);
+    await expect(turn).toHaveAccessibleName(/Ver (espalda|frente): Hoodie Estructura 01, Gris jaspe/);
     await page.getByTestId("view-ella").click();
     await expect(page.getByTestId("view-ella")).toHaveAttribute("aria-pressed", "true");
     await expect(card.locator("[data-media-id], img").last()).toBeVisible();
@@ -61,7 +80,7 @@ test.describe("Pedir en tres toques", () => {
     await expect(turn).toBeVisible();
   });
 
-  test("el fit completo agrega las dos prendas", async ({ page }) => {
+  test("el conjunto completo agrega las dos prendas", async ({ page }) => {
     await openWithoutIntro(page);
     await waitForHydration(page);
     await page.getByTestId("fit-add").click();
@@ -127,7 +146,7 @@ test.describe("Carrito", () => {
     await expect.poll(() => cartCount(page)).toBe(1);
   });
 
-  test("completa el fit con un toque", async ({ page }) => {
+  test("completa el conjunto con un toque", async ({ page }) => {
     const panel = await openCart(page);
     await panel.getByTestId("fit-cart-M").click();
     await expect(panel.getByTestId("cart-line")).toHaveCount(2);
@@ -219,10 +238,10 @@ test.describe("Ficha", () => {
     await expect(page.locator("dialog[open]")).toHaveCount(0);
   });
 
-  test("las piezas del Drop 002 no se venden: se piden con «La quiero»", async ({ page }) => {
+  test("las piezas del Drop 002 no se venden: se apartan con «Avísame cuando salga»", async ({ page }) => {
     await openWithoutIntro(page, "tienda/chaqueta-piloto/");
     await waitForHydration(page);
-    await expect(page.getByTestId("product-price")).toHaveText("Sale en el Drop 002");
+    await expect(page.getByTestId("product-price")).toHaveText("Próximamente, en el Drop 002");
     await expect(page.getByTestId("add-to-cart")).toHaveCount(0);
     await page.getByTestId("size-L").check({ force: true });
     const href = (await page.locator("section[aria-label=Comprar]").getByTestId("want-btn").getAttribute("href")) ?? "";
@@ -284,6 +303,6 @@ test.describe("Menú, registro y contacto", () => {
     await expect(section.locator('a[href="https://www.instagram.com/7_wndal1/"]')).toBeVisible();
     await expect(section.locator('a[href="https://www.tiktok.com/@alvento.com"]')).toBeVisible();
     await expect(section.locator('a[href="https://www.youtube.com/@7_wndal1"]')).toBeVisible();
-    await expect(page.getByTestId("footer-signature")).toHaveText("Hecho por Alejandro Dali");
+    await expect(page.getByTestId("footer-signature")).toHaveText("Hecho por Alejandro Dalí");
   });
 });

@@ -36,9 +36,11 @@ verde es únicamente de WhatsApp. Contraste de texto secundario: 6:1 o más.
   lienzo. Solo existe la cara que se ve; se relevan cuando la prenda está de canto. Así funciona
   igual en Chrome y en Safari.
 - **La órbita del piso** (`Escenario.tsx`): rodea la prenda, termina en flecha y se vuelve a dibujar en
-  cada giro. Es el botón de «Espalda».
+  cada giro. Es el botón de «Ver espalda».
 - **La pared** (`src/assets/estudio`): imagen, no degradado de CSS.
-- **La etiqueta** del registro: cuelga, se balancea y se voltea para enseñar el código.
+- **La etiqueta** (`components/brand/Colgante.tsx`): cuelga de un clavo con su cordón, se mece y se da
+  la vuelta. En «Pides en tres toques» cada cara es un paso; en el registro, atrás viene tu código.
+- **El «+»** sobre las fotos: un punto sólido. Con la estrella se confundía con el bordado.
 
 ## Movimiento
 
@@ -50,9 +52,10 @@ o con movimiento reducido, todo se ve completo y se puede comprar.
 | **Apertura** (≈ 2.4 s, una vez por visita) | El emblema 3D da una vuelta, se escribe la frase y la estrella se vuelve ventana: adentro está el jardín. Se salta con «Saltar» o Escape. Si algo falla, se retira sola. |
 | **Hero** | Las letras suben, la órbita pasa por detrás de los cuatro y sale por enfrente. |
 | **Prendas** | Llegan de espaldas y se voltean una tras otra. El letrero de la pared baja más lento. |
+| **Pides en tres toques** | La etiqueta se da la vuelta en cada paso y se queda meciendo. |
 | **Agregar** | La prenda vuela al carrito y el contador cambia cuando aterriza. |
 | **Drop 002** | Se va el sol; en lo oscuro se prende una estrella; entra la luz por la derecha y resulta que la estrella está bordada en su pecho. |
 | **Código de atleta** | El emblema da la vuelta y el total rueda. |
 
 Lo que se mueve con el scroll es solo `transform` y `opacity`. Nada de desenfoques ni filtros sobre
-cosas en movimiento.
+cosas en movimiento, y los degradados chicos van como imagen (ver `docs/QA.md`).

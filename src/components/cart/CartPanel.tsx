@@ -75,7 +75,7 @@ export function CartPanel() {
     { dependencies: [open], scope: rootRef, revertOnUpdate: true },
   );
 
-  // Una prenda que llega con el panel abierto (Deshacer, "Completa el fit") abre su lugar.
+  // Una prenda que llega con el panel abierto (Deshacer, "Completa el conjunto") abre su lugar.
   useGSAP(
     () => {
       const keys = lineKeys ? lineKeys.split("|") : [];
@@ -322,8 +322,8 @@ export function CartPanel() {
               <footer className={styles.foot} data-cart-enter>
                 <div className={styles.total}>
                   <p className={styles.totalLabel}>
-                    Total
-                    <span>{quoteUnits > 0 ? `+ ${quoteUnits} ${pieces(quoteUnits)} por cotizar` : "+ envío"}</span>
+                    {quoteUnits > 0 && priced > 0 ? "Total por ahora" : "Total"}
+                    <span>{quoteUnits > 0 ? `+ envío y ${quoteUnits} por cotizar` : "+ envío"}</span>
                   </p>
                   <p className={styles.totalValue}>
                     {discount ? (

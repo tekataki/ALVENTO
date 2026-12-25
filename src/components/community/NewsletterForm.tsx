@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Colgante, Ojillo } from "@/components/brand/Colgante";
 import { Emblema } from "@/components/brand/Emblema";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { useStore } from "@/components/store/StoreProvider";
@@ -148,9 +149,9 @@ export function NewsletterForm({ whatsappPhone, source = "home" }: { whatsappPho
 
   return (
     <div className={styles.hang} ref={hangRef}>
-      <span className={styles.cord} aria-hidden="true" />
+      <Colgante />
       <div className={styles.tag} ref={tagRef} data-side={done ? "codigo" : "correo"}>
-        <span className={styles.hole} aria-hidden="true" />
+        <Ojillo />
         {done ? (
           <Codigo email={done.email} stored={done.stored} whatsappPhone={whatsappPhone} />
         ) : (

@@ -123,6 +123,13 @@ export interface Drop {
 
 export type ChannelStatus = "confirmed" | "unconfirmed";
 
+export interface SocialAccount {
+  handle: string;
+  url: string;
+  /** De quién es, si no es la cuenta de la marca: "Instagram de Dalí". */
+  owner?: string;
+}
+
 export interface SiteSettings {
   whatsapp: {
     /** Número E.164 sin "+" (ej. 5215512345678). Solo se usa si `status` es confirmed. */
@@ -130,9 +137,9 @@ export interface SiteSettings {
     status: ChannelStatus;
   };
   social: {
-    instagram: { handle: string; url: string } | null;
-    tiktok: { handle: string; url: string } | null;
-    youtube: { handle: string; url: string } | null;
+    instagram: SocialAccount | null;
+    tiktok: SocialAccount | null;
+    youtube: SocialAccount | null;
   };
   contactEmail: string | null;
   shipping: { status: ChannelStatus; summary: string };
