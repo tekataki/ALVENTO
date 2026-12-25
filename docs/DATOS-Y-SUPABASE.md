@@ -56,8 +56,8 @@ Seguridad (patrón oficial de Supabase):
 
 - `site_settings.youtube_handle text`: tercera red oficial. `mapSupabaseRows` la convierte en
   `settings.social.youtube` (`@handle` + `https://www.youtube.com/@handle`); vacía = no se muestra.
-  Llena `instagram_handle`, `tiktok_handle` y `youtube_handle` con `7_wndal1`, `alvento.com` y
-  `7_wndal1` en tu proyecto (la semilla de desarrollo no llena redes; sin Supabase salen de
+  Llena `instagram_handle` y `youtube_handle` con `alejandrodali_` y `7_wndal1` en tu proyecto; deja
+  `tiktok_handle` vacío hasta tener cuenta (la semilla de desarrollo no llena redes; sin Supabase salen de
   `src/config/store.config.ts`).
 - `newsletter_subscribers(id, email, consent, source, created_at)`: correos de quienes piden su
   código **VIENTO15** (15 % en la primera compra).
