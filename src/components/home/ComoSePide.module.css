@@ -99,7 +99,7 @@
 .tramo i {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, var(--ambar), var(--hueso) 60%);
+  background: var(--hueso) url("../../assets/estudio/avance.webp") 0 0 / 100% 100%;
   transform: scaleX(0);
   transform-origin: 0 50%;
 }
@@ -142,7 +142,7 @@
   width: 124%;
   height: 116%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgba(244, 204, 150, 0.7) 0%, rgba(230, 180, 120, 0.5) 26%, rgba(190, 134, 78, 0.24) 54%, rgba(146, 96, 52, 0.075) 79%, rgba(146, 96, 52, 0) 100%);
+  background: url("../../assets/estudio/halo.webp") 0 0 / 100% 100% no-repeat;
   pointer-events: none;
   transition: opacity 0.9s var(--ease-out);
 }
@@ -192,7 +192,7 @@
   /* El ojillo está a 1.94em de la orilla: ahí llega el cordón. */
   margin-top: calc(var(--clavo) + var(--largo) - 1.94em);
   border-radius: 1.65em;
-  background: linear-gradient(166deg, #fbf5ea 0%, var(--hueso) 46%, #dfd2be 100%);
+  background: var(--hueso) url("../../assets/estudio/papel.webp") 0 0 / 100% 100%;
   color: var(--tinta);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.8),
@@ -376,7 +376,7 @@
   aspect-ratio: 1;
   padding: 0.4em;
   border-radius: 0.9em;
-  background: linear-gradient(180deg, #c3ae9b, #dccdbd);
+  background: #d0bead;
 }
 
 .code {
@@ -528,7 +528,7 @@
   position: relative;
   aspect-ratio: 1.586;
   border-radius: 1em;
-  background: linear-gradient(128deg, #3a2d22 0%, var(--tinta) 48%, #2b211a 100%);
+  background: var(--tinta) url("../../assets/estudio/tarjeta.webp") 0 0 / 100% 100%;
   color: var(--hueso);
   box-shadow: 0 1em 2em -0.8em rgba(20, 10, 2, 0.7);
   transform: rotate(-5deg);
@@ -541,7 +541,7 @@
   width: 2.6em;
   height: 2em;
   border-radius: 0.4em;
-  background: linear-gradient(135deg, #f7d9a4, var(--ambar) 60%, #b87f36);
+  background: #eebd78;
 }
 
 .tarjeta svg {
