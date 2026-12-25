@@ -1,19 +1,20 @@
 .list {
-  --sl-fg: var(--white);
-  --sl-muted: var(--muted-dark);
-  --sl-ring: rgba(255, 255, 255, 0.28);
-  --sl-fill: var(--white);
-  --sl-fill-fg: var(--ink);
-  display: grid;
-  gap: 4px;
-}
-
-.list[data-tone="light"] {
-  --sl-fg: var(--ink);
+  --sl-fg: var(--hueso);
   --sl-muted: var(--muted);
   --sl-ring: var(--line-control);
-  --sl-fill: var(--ink);
-  --sl-fill-fg: var(--white);
+  --sl-fill: var(--hueso);
+  --sl-fill-fg: var(--tinta);
+  display: grid;
+  gap: 6px;
+}
+
+/* Sobre papel (hueso). */
+.list[data-tone="light"] {
+  --sl-fg: var(--tinta);
+  --sl-muted: #63584b;
+  --sl-ring: rgba(20, 16, 13, 0.46);
+  --sl-fill: var(--tinta);
+  --sl-fill-fg: var(--hueso);
 }
 
 .list[data-variant="icons"] {
@@ -27,8 +28,8 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  min-height: 44px;
+  gap: 14px;
+  min-height: 48px;
   color: var(--sl-fg);
   -webkit-tap-highlight-color: transparent;
 }
@@ -37,8 +38,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-pill);
   box-shadow: inset 0 0 0 1px var(--sl-ring);
   transition:
@@ -55,7 +56,7 @@
 
 .text {
   display: grid;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .label {
@@ -64,7 +65,8 @@
 }
 
 .handle {
-  font-size: 0.9375rem;
+  justify-self: start;
+  font-size: 1.0625rem;
   font-weight: 600;
   background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 1px;
   padding-bottom: 1px;

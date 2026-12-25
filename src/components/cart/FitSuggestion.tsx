@@ -1,9 +1,10 @@
 "use client";
 
+import { Luz, luzDe } from "@/components/garment/Escenario";
 import { Recorte } from "@/components/garment/Recorte";
 import { useStore } from "@/components/store/StoreProvider";
 import type { ResolvedCart } from "@/lib/cart/cart";
-import { checkPurchasable, priceOf, publishedProducts, variantsOfColor } from "@/lib/catalog/queries";
+import { checkPurchasable, dropOf, priceOf, publishedProducts, variantsOfColor } from "@/lib/catalog/queries";
 import type { Catalog, CategoryId, Product, ProductColor } from "@/lib/catalog/types";
 import { formatMXN } from "@/lib/money";
 import styles from "./FitSuggestion.module.css";
@@ -36,7 +37,10 @@ export function FitSuggestion() {
 
   return (
     <section className={styles.root} aria-labelledby="fit-cart-title" data-cart-enter data-testid="fit-suggestion">
-      <Recorte id={color.cutout!.front} sizes="110px" className={styles.piece} />
+      <div className={styles.stage}>
+        <Luz tono={luzDe(dropOf(catalog, product))} />
+        <Recorte id={color.cutout!.front} sizes="110px" className={styles.piece} />
+      </div>
       <div className={styles.text}>
         <h3 id="fit-cart-title" className={styles.title}>
           Completa el conjunto

@@ -1,0 +1,112 @@
+/* Lo que se gira con el dedo. El ángulo lo lleva Giro.tsx; el vaivén, solo CSS. */
+.giro {
+  position: relative;
+  aspect-ratio: var(--prop, 1);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.flota,
+.plano,
+.lado,
+.lienzo {
+  position: absolute;
+  inset: 0;
+}
+
+/* La perspectiva va en el padre directo de lo que gira. */
+.flota {
+  perspective: 1200px;
+}
+
+/* La espalda va en espejo: al dar media vuelta se endereza. */
+.atras {
+  transform: scaleX(-1);
+}
+
+.plano[data-cara="front"] > .atras,
+.plano[data-cara="back"] > .lado:not(.atras) {
+  visibility: hidden;
+}
+
+.picture,
+.img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.img {
+  object-fit: contain;
+  -webkit-user-drag: none;
+}
+
+.lienzo {
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  /* La foto nítida aparece encima antes de quitar el cuadro. */
+  transition: visibility 0s linear 0.34s;
+}
+
+.plano {
+  transition: opacity 0.3s ease-out;
+}
+
+.giro[data-modo="cuadros"] .plano {
+  opacity: 0;
+  transition-duration: 0.08s;
+}
+
+.giro[data-modo="cuadros"] .lienzo {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* Toda el área se agarra. Hacia arriba y abajo la página baja normal. */
+.agarre {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-card);
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.giro[data-agarrada] .agarre {
+  cursor: grabbing;
+}
+
+.sombra {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -5%;
+  height: 8%;
+  border-radius: 50%;
+  background: url("../../assets/estudio/sombra.webp") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flota {
+    animation: vaiven 6.4s ease-in-out infinite alternate;
+    animation-delay: calc(var(--fase, 0s) * -1);
+  }
+}
+
+.giro:is([data-quieta], [data-agarrada]) .flota {
+  animation-play-state: paused;
+}
+
+@keyframes vaiven {
+  from {
+    transform: translate3d(0, 0.9%, 0) rotate(-0.5deg);
+  }
+  to {
+    transform: translate3d(0, -1.4%, 0) rotate(0.6deg);
+  }
+}

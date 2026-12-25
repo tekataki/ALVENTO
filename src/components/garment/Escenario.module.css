@@ -3,10 +3,10 @@
   position: absolute;
   left: 50%;
   bottom: 3.5%;
-  width: 82%;
-  max-width: 300px;
+  width: 78%;
+  max-width: 460px;
   height: auto;
-  color: rgba(17, 17, 20, 0.62);
+  color: rgba(239, 232, 218, 0.42);
   transform: translateX(-50%);
   overflow: visible;
   pointer-events: none;
@@ -14,45 +14,19 @@
 
 .ring path {
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 0.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.angosta {
-  display: none;
-}
-
-@media (max-width: 599px) {
-  .ring path {
-    stroke-width: 2.4;
-  }
-
-  .ring .ancha {
-    display: none;
-  }
-
-  .ring .angosta {
-    display: inline;
-  }
-
-  .stage .ancha {
-    display: inline;
-  }
-
-  .stage .angosta {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .trazo {
     stroke-dasharray: 1;
-    animation: orbita-piso 0.95s cubic-bezier(0.62, 0.02, 0.24, 1) both;
+    animation: orbita-piso 1.2s cubic-bezier(0.62, 0.02, 0.24, 1) both;
   }
 
   .punta {
-    animation: orbita-flecha 0.95s linear both;
+    animation: orbita-flecha 1.2s linear both;
   }
 }
 
@@ -75,25 +49,40 @@
   }
 }
 
+/* ── La pared alumbrada (tarjetas y escenario) ───────────────────────────── */
+.luz {
+  position: absolute;
+  /* Más grande que la prenda: lo claro llega hasta las mangas. */
+  inset: -13% -20% -9%;
+  z-index: -2;
+  max-width: none;
+  pointer-events: none;
+}
+
+.luz img {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: fill;
+}
+
 /* ── Escenario de una sola prenda ────────────────────────────────────────── */
 .stage {
   position: relative;
   isolation: isolate;
   aspect-ratio: 1 / 1.02;
-  overflow: hidden;
-  border-radius: var(--radius-xl);
-  background: #cbb9aa url("../../assets/estudio/pared-cerca.webp") 0 0 / 100% 100%;
   container-type: inline-size;
   user-select: none;
 }
 
+/* El número del drop, apenas más claro que la luz: se descubre, no se anuncia. */
 .wall {
   position: absolute;
   left: 50%;
-  top: 5%;
+  top: 7%;
   z-index: -1;
-  color: #f8f0e4;
-  font-size: 45cqw;
+  color: rgba(246, 236, 222, 0.2);
+  font-size: 44cqw;
   font-weight: 850;
   font-stretch: 122%;
   letter-spacing: -0.07em;
@@ -102,20 +91,9 @@
   pointer-events: none;
 }
 
-/* La órbita sigue a la prenda, no a la orilla del escenario. */
-.stage .ring {
-  bottom: -11%;
-  width: 70%;
-  max-width: none;
-}
-
-.stage .ring path {
-  stroke-width: 1.1;
-}
-
 .piece {
   position: absolute;
-  inset: 6% 7% 15%;
+  inset: 4% 5% 12%;
   display: grid;
   place-items: center;
   container-type: size;
@@ -128,40 +106,45 @@
   width: min(100cqw, 100cqh);
 }
 
-.turn {
-  position: absolute;
-  left: 50%;
-  /* A la altura de la flecha de la órbita. */
-  bottom: calc(-8% - 24px);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 140px;
-  min-height: 48px;
-  padding: 0 12px;
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1;
-  white-space: nowrap;
-  transform: translateX(-50%);
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
+.giro {
+  width: 100%;
 }
 
-.turn span {
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.25em;
-  transition: text-decoration-color var(--fast);
+.stage .ring {
+  bottom: -9%;
+  width: 74%;
+  max-width: none;
+  color: rgba(239, 232, 218, 0.55);
 }
 
-.turn:hover span {
-  text-decoration-color: currentColor;
+.stage .ring path {
+  stroke-width: 0.5;
 }
 
 @media (max-width: 599px) {
   .stage .ring path {
-    stroke-width: 1.5;
+    stroke-width: 0.9;
   }
+}
+
+/* La pista cierra la órbita y se va en cuanto alguien la gira. */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 3.5%;
+  padding: 0 14px;
+  color: var(--hueso);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  transform: translateX(-50%);
+  transition:
+    opacity 0.5s var(--ease-out),
+    transform 0.7s var(--ease-wind);
+  pointer-events: none;
+}
+
+.hint[data-used] {
+  opacity: 0;
+  transform: translate(-50%, 8px);
 }

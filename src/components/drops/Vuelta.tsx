@@ -1,39 +1,104 @@
 "use client";
 
-import Link from "next/link";
-import { useRef, type CSSProperties } from "react";
-import { Photo } from "@/components/Photo";
-import { ArrowIcon, PlusIcon } from "@/components/ui/icons";
+import { useRef } from "react";
+import { Estrella } from "@/components/brand/Emblema";
+import { ArrowIcon } from "@/components/ui/icons";
+import { getMedia, srcSet } from "@/lib/media";
 import { gsap, useGSAP } from "@/lib/motion";
 import { asset } from "@/lib/site";
+import { STAR } from "./vuelta/cielo";
+import { filma } from "./vuelta/pelicula";
 import styles from "./Vuelta.module.css";
 
 /** Celular y tableta parada usan las fotos verticales (igual que el hero). */
 const VERTICAL = "(max-width: 767px), (orientation: portrait) and (max-width: 1199px)";
+/** La tableta sí aprovecha la foto más grande; al celular le sobra y le pesa. */
+const TABLETA = "(min-width: 768px) and (max-width: 1199px) and (orientation: portrait)";
+
+/** `w` es el ancho de la foto completa: las capas recortadas a una franja se eligen igual. */
+const lista = (nombre: string, ext: string, anchos: number[]) => anchos.map((w) => `${asset(`/media/vuelta/${nombre}-${w}.${ext}`)} ${w}w`).join(", ");
+
+interface Foto {
+  avif: string;
+  webp: string;
+  src: string;
+  sizes: string;
+  w: number;
+  h: number;
+}
+
+/** Foto propia de la escena: AVIF con respaldo WebP, en su versión acostada, parada o de tableta. */
+function Capa({ h, v, t, alt = "", className = "" }: { h: Foto; v: Foto; t?: Foto; alt?: string; className?: string }) {
+  return (
+    <picture className={`${styles.foto} ${className}`}>
+      {t ? <source type="image/avif" media={TABLETA} srcSet={t.avif} sizes={t.sizes} /> : null}
+      <source type="image/avif" media={VERTICAL} srcSet={v.avif} sizes={v.sizes} />
+      <source type="image/webp" media={VERTICAL} srcSet={v.webp} sizes={v.sizes} />
+      <source type="image/avif" srcSet={h.avif} sizes={h.sizes} />
+      <img src={h.src} srcSet={h.webp} sizes={h.sizes} alt={alt} width={h.w} height={h.h} loading="lazy" decoding="async" data-capa="" />
+    </picture>
+  );
+}
+
+const TARDE_H = "(min-aspect-ratio: 1413/1000) 108vw, 152vh";
+const TARDE_V = "150vw";
+const NOCHE_H = "(min-aspect-ratio: 16/9) 100vw, 178vh";
+const NOCHE_V = "112vw";
+
+const foto = (nombre: string, anchos: number[], sizes: string, w: number, h: number): Foto => ({
+  avif: lista(nombre, "avif", anchos),
+  webp: lista(nombre, "webp", anchos),
+  src: asset(`/media/vuelta/${nombre}-${anchos[0]}.webp`),
+  sizes,
+  w,
+  h,
+});
+
+const delCatalogo = (id: string, ancho: number, sizes: string, w: number, h: number): Foto => {
+  const m = getMedia(id);
+  return { avif: srcSet(m?.avif ?? []), webp: srcSet(m?.webp ?? []), src: asset(`/media/${id}-${ancho}.webp`), sizes, w, h };
+};
+
+const FOTOS = {
+  tarde: {
+    h: delCatalogo("campana-jardin-cerca", 1080, TARDE_H, 1491, 1055),
+    v: delCatalogo("campana-jardin-v", 768, TARDE_V, 941, 1672),
+  },
+  tardeGente: {
+    h: foto("gente-ocaso-h", [900, 1491], TARDE_H, 1491, 538),
+    v: foto("gente-ocaso-v", [640, 941], TARDE_V, 941, 552),
+  },
+  ocaso: {
+    h: foto("ocaso-h", [900, 1491], TARDE_H, 1491, 1055),
+    v: foto("ocaso-v", [640, 941], TARDE_V, 941, 1672),
+  },
+  noche: {
+    h: foto("noche-h", [1200, 1920, 2400], NOCHE_H, 2400, 1350),
+    v: foto("noche-v", [720, 1080], NOCHE_V, 1080, 1920),
+    t: foto("noche-v", [1080, 1440], NOCHE_V, 1440, 2560),
+  },
+  nocheGente: {
+    h: foto("gente-noche-h", [1200, 1920, 2400], NOCHE_H, 1512, 702),
+    v: foto("gente-noche-v", [720, 1080], NOCHE_V, 1080, 442),
+    t: foto("gente-noche-v", [1080, 1440], NOCHE_V, 1440, 589),
+  },
+};
 
 /**
- * La estrella bordada de la Sudadera Órbita, calcada de la foto de noche (misma forma y
- * proporción en las dos). Se prende sola en lo oscuro y la luz descubre que estaba en su pecho.
- */
-const STAR = "M659 455C645 440 630 437 610 434C570 428 530 420 512 410C498 402 500 388 505 375C520 335 550 275 577 225C550 262 525 302 500 330C475 365 450 395 420 408C385 420 330 428 285 433C262 436 255 445 235 459C250 457 262 455 275 455C310 454 345 455 368 463C390 472 392 490 385 512C372 555 345 605 321 650C350 605 385 550 425 510C455 482 480 465 510 460C555 452 600 455 640 452C650 451 652 457 659 455Z";
-
-/** Dónde queda cada prenda en la foto de noche, en % de la foto (horizontal y vertical). */
-const PIECES = [
-  { slug: "playera-hierro", label: "Playera Hierro", h: [38.4, 62], v: [15.5, 61.5] },
-  { slug: "sudadera-orbita", label: "Sudadera Órbita", h: [53.6, 70], v: [38.6, 64.4] },
-  { slug: "chaqueta-piloto", label: "Chaqueta Piloto", h: [68.2, 68], v: [62, 62.6] },
-  { slug: "hoodie-norte", label: "Hoodie Norte", h: [83.4, 66], v: [86.2, 61] },
-] as const;
-
-/**
- * Drop 002 · el momento fuerte. Los cuatro del hero te dan la espalda al atardecer; se va la
- * luz, entra un reflector por la derecha y ya están de frente, con lo nuevo puesto.
+ * Drop 002 · una película corta que se mueve con el dedo.
  *
- * La escena se queda fija mientras bajas (scrub). Solo se mueven transform y opacity: la
- * "luz" es una franja oscura que se recorre. Sin movimiento se ve directo la foto de noche.
+ *  1. Atardecer, de cerca: llega la frase palabra por palabra y pasa por detrás de los cuatro.
+ *  2. Se va la luz y la frase también se da la vuelta.
+ *  3. En lo oscuro se prende una estrella; se dibuja su órbita y el emblema da un giro completo.
+ *  4. Su estrella se vuelve ventana: era la que está bordada en la Sudadera Órbita.
+ *  5. Entra el reflector y ya están de frente, con el 002 gigante atrás.
+ *  6. «En el 002 nos volteamos.» se voltea hacia ti y aparece el botón.
+ *
+ * El guion (tiempos) está en vuelta/pelicula.ts y el cielo en vuelta/cielo.ts. Sin JavaScript
+ * o con movimiento reducido se ve la foto de noche quieta, con las dos frases y el botón.
  */
 export function Vuelta() {
-  const rootRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
@@ -42,41 +107,7 @@ export function Vuelta() {
         const { ok, vertical } = ctx.conditions as { ok: boolean; vertical: boolean };
         const root = rootRef.current;
         if (!ok || !root) return;
-        const q = <T extends Element>(s: string) => root.querySelector<T>(s);
-        const frame = q<HTMLElement>("[data-marco]")!;
-        const dark = q<HTMLElement>("[data-oscuro]")!;
-        root.dataset.vivo = "";
-
-        const tl = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.6 },
-        });
-        tl
-          // Atardecer, de cerca: los cuatro de espaldas y el relieve con el último sol.
-          .fromTo(q("[data-tarde]"), { scale: vertical ? 1.5 : 1.02 }, { scale: vertical ? 1.62 : 1.12, duration: 0.44 }, 0)
-          .fromTo(q("[data-frase-a]"), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.1, ease: "power2.out" }, 0.02)
-          .to(q("[data-frase-a]"), { autoAlpha: 0, y: -30, duration: 0.08, ease: "power1.in" }, 0.27)
-          // Se va el sol.
-          .fromTo(q("[data-ocaso]"), { opacity: 0 }, { opacity: 1, duration: 0.17, ease: "power1.in" }, 0.25)
-          .set(q("[data-noche]"), { autoAlpha: 1 }, 0.42)
-          // En lo oscuro se prende una estrella, sola. Se acomoda justo donde está bordada.
-          .fromTo(q("[data-chispa]"), { scale: 0, rotation: -200, autoAlpha: 0 }, { scale: 1, rotation: 12, autoAlpha: 1, duration: 0.09, ease: "power2.out" }, 0.365)
-          .to(q("[data-chispa]"), { scale: 0.5, rotation: 0, duration: 0.1, ease: "power2.inOut" }, 0.455)
-          .to(q("[data-chispa]"), { autoAlpha: 0, duration: 0.1 }, 0.66)
-          // Prende el reflector: la sombra se recorre hacia la izquierda.
-          .fromTo(dark, { x: 0 }, { x: () => -dark.offsetWidth * (vertical ? 0.762 : 0.602), duration: 0.3, ease: "power1.inOut" }, 0.44)
-          .fromTo(root.querySelectorAll("[data-foto-noche]"), { scale: 1.12 }, { scale: 1, duration: 0.4, ease: "power1.out" }, 0.42)
-          .fromTo(root.querySelectorAll("[data-letrero]"), { opacity: 0, xPercent: 7 }, { opacity: 1, xPercent: 0, duration: 0.26, ease: "power2.out" }, 0.52)
-          .fromTo(q("[data-frase-b]"), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.12, ease: "power2.out" }, 0.62)
-          .fromTo(root.querySelectorAll("[data-punto]"), { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.07, stagger: 0.025, ease: "back.out(2)" }, 0.74)
-          // Un respiro al final para verla completa.
-          .to({}, { duration: 0.1 }, 0.9);
-
-        // El encabezado se lee claro mientras la escena ocupa la pantalla.
-        frame.setAttribute("data-header-overlay", "");
-        return () => {
-          delete root.dataset.vivo;
-        };
+        return filma(root, vertical);
       });
       return () => mm.revert();
     },
@@ -84,80 +115,137 @@ export function Vuelta() {
   );
 
   return (
-    <div ref={rootRef} className={styles.scene}>
+    <section ref={rootRef} className={styles.scene} aria-labelledby="drop-002-title">
       <div className={styles.frame} data-marco data-header-overlay="">
-        <div className={styles.stage}>
-          <div className={`${styles.layer} ${styles.tarde}`} data-tarde>
-            <Photo id="campana-jardin-cerca" mobile={{ id: "campana-jardin-v", media: VERTICAL, sizes: "150vw" }} sizes="(min-aspect-ratio: 16/9) 104vw, 186vh" alt="" className={styles.picture} imgClassName={styles.img} />
-          </div>
-          <div className={styles.ocaso} data-ocaso />
-
-          <div className={styles.night} data-noche>
-            <div className={styles.layer} data-foto-noche>
-              <Photo id="campana-noche-h" mobile={{ id: "campana-noche-v", media: VERTICAL, sizes: "100vw" }} sizes="(min-aspect-ratio: 16/9) 100vw, 178vh" className={styles.picture} imgClassName={styles.img} />
-              {/* Dos manos de pintura: una se funde con el muro y la otra se ve sobre las plantas. */}
-              <span className={`${styles.sign} ${styles.coat}`} data-letrero aria-hidden="true">
-                002
-              </span>
-              <span className={styles.sign} data-letrero aria-hidden="true">
-                002
-              </span>
-              <picture className={styles.people}>
-                <source media={VERTICAL} srcSet={`${asset("/media/capas/noche-v-720.webp")} 720w, ${asset("/media/capas/noche-v-1200.webp")} 1200w`} sizes="100vw" />
-                {/* Los cuatro, recortados: el letrero queda pintado en el muro, detrás de ellos. */}
-                <img
-                  src={asset("/media/capas/noche-h-1200.webp")}
-                  srcSet={`${asset("/media/capas/noche-h-1200.webp")} 1200w, ${asset("/media/capas/noche-h-2000.webp")} 2000w`}
-                  sizes="(min-aspect-ratio: 16/9) 100vw, 178vh"
-                  alt=""
-                  width={2400}
-                  height={1350}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </picture>
+        {/* 1 y 2 · Atardecer */}
+        <div className={styles.tarde} data-tarde aria-hidden="true">
+          <div className={styles.cajaTarde} data-caja-tarde>
+            <div className={styles.capa} data-tarde-fondo>
+              <Capa {...FOTOS.tarde} />
             </div>
-            <div className={styles.dark} data-oscuro />
-            <div className={styles.points}>
-              {PIECES.map((p) => (
-                <Link
-                  key={p.slug}
-                  href={`/tienda/${p.slug}/`}
-                  className={styles.point}
-                  aria-label={p.label}
-                  data-punto
-                  style={{ "--hx": `${p.h[0]}%`, "--hy": `${p.h[1]}%`, "--vx": `${p.v[0]}%`, "--vy": `${p.v[1]}%` } as CSSProperties}
-                >
-                  <PlusIcon size={18} />
-                  <span className={styles.pointTag}>{p.label}</span>
-                </Link>
+          </div>
+          <div className={styles.sol} data-sol />
+          <span className={`${styles.palabra} ${styles.enEl}`} data-atras="enel">
+            En el
+          </span>
+          <span className={`${styles.palabra} ${styles.drop}`} data-atras="drop">
+            Drop
+          </span>
+          <span className={`${styles.palabra} ${styles.uno}`} data-atras="uno">
+            001
+          </span>
+          <div className={styles.cajaTarde}>
+            <div className={styles.capa} data-tarde-gente>
+              <Capa {...FOTOS.tardeGente} className={styles.franjaTarde} />
+            </div>
+          </div>
+          <div className={styles.cajaTarde}>
+            <div className={`${styles.capa} ${styles.ocaso}`} data-ocaso>
+              <Capa {...FOTOS.ocaso} />
+            </div>
+          </div>
+          <div className={styles.piso} data-piso />
+          <div className={styles.frente} data-frente>
+            <span className={styles.teDimos}>
+              {["te", "dimos", "la"].map((w) => (
+                <span key={w} className={styles.pieza} data-corta="">
+                  {w}
+                </span>
               ))}
-            </div>
-          </div>
-
-          <div className={`${styles.layer} ${styles.sparkLayer}`} data-foto-noche aria-hidden="true">
-            <svg className={styles.spark} data-chispa viewBox="235 225 424 425" fill="currentColor" focusable="false">
-              <path d={STAR} />
-            </svg>
+            </span>
+            <span className={styles.espalda} data-espalda>
+              {Array.from("espalda.").map((c, i) => (
+                <span key={i} className={styles.letra} data-letra="">
+                  {c}
+                </span>
+              ))}
+            </span>
           </div>
         </div>
 
-        <div className={styles.words}>
-          <p className={styles.phraseA} data-frase-a>
-            En el Drop&nbsp;001 te dimos la&nbsp;espalda.
-          </p>
-          <div className={styles.phraseB} data-frase-b>
-            <h2 id="drop-002-title" className={styles.title}>
-              En el 002 <br />
-              nos volteamos.
-            </h2>
-            <a href="#piezas-002" className="btn btn--light btn--lg">
-              Ver las cuatro piezas
-              <ArrowIcon className="btn__arrow" />
-            </a>
+        {/* 4 y 5 · Noche: ya están de frente */}
+        <div className={styles.noche} data-noche>
+          <div className={styles.cajaNoche} data-caja-noche>
+            <div className={styles.capa} data-camara>
+              <Capa {...FOTOS.noche} alt={getMedia("campana-noche-h")?.alt ?? "Los cuatro de frente, de noche, con las piezas del Drop 002"} />
+              <div className={styles.numero} data-numero aria-hidden="true">
+                {["0", "0", "2"].map((d, i) => (
+                  <span key={i} className={styles.digito} data-digito="">
+                    {d}
+                  </span>
+                ))}
+              </div>
+              <div className={styles.despega} />
+              <Capa {...FOTOS.nocheGente} className={styles.franjaNoche} />
+              <div className={styles.sombra} data-sombra />
+              {/* La estrella de la Órbita, prendida en lo oscuro, justo donde está bordada. */}
+              <div className={styles.bordado} data-bordado aria-hidden="true">
+                <svg viewBox="235 225 424 425" fill="currentColor" focusable="false">
+                  <path d={STAR} />
+                </svg>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element -- luz decorativa de la escena, sin optimizador en hosting estático. */}
+              <img className={styles.haz} data-haz src={asset("/media/vuelta/haz.webp")} alt="" width={560} height={373} loading="lazy" decoding="async" />
+            </div>
           </div>
+          <div className={styles.suelo} data-suelo />
+        </div>
+
+        {/* 3 · La estrella, su órbita y la ventana */}
+        <canvas className={styles.cielo} data-cielo aria-hidden="true" />
+
+        <div className={styles.orillaArriba} data-orilla-arriba />
+        <div className={styles.orillaAbajo} data-orilla-abajo />
+
+        <div className={styles.final}>
+          <p className={styles.quieto}>En el Drop&nbsp;001 te dimos la&nbsp;espalda.</p>
+          <h2 id="drop-002-title" className={styles.titulo}>
+            <span className="sr-only">En el 002 nos volteamos.</span>
+            <span className={styles.linea} aria-hidden="true">
+              <span className={styles.arriba}>
+                <span className={`${styles.voltea} ${styles.angosta}`} data-voltea="">
+                  En el
+                </span>
+                <span className={`${styles.voltea} ${styles.ancha}`} data-voltea="">
+                  002
+                </span>
+                <span className={`${styles.voltea} ${styles.angosta}`} data-voltea="">
+                  nos
+                </span>
+              </span>
+              <span className={`${styles.voltea} ${styles.volteamos}`} data-voltea="">
+                volteamos.
+              </span>
+            </span>
+          </h2>
+          <a href="#piezas-002" className={`btn btn--light btn--lg ${styles.cta}`} data-cta>
+            Ver las cuatro piezas
+            <ArrowIcon className="btn__arrow" />
+          </a>
         </div>
       </div>
-    </div>
+
+      {/* Aviso: vive fuera del cuadro para verse desde que la escena asoma. */}
+      <div className={styles.sigueCaja}>
+        <button type="button" className={styles.sigue} data-sigue aria-label="Sigue bajando: ir a lo que sigue">
+          <span className={styles.sigueCuerpo} data-sigue-cuerpo>
+            <span className={styles.sigueTexto} aria-hidden="true">
+              <span data-sigue-a>Sigue bajando</span>
+              <span className={styles.sigueB} data-sigue-b>
+                Las cuatro piezas
+              </span>
+            </span>
+            <span className={styles.sigueOrbita} data-sigue-orbita aria-hidden="true">
+              <svg viewBox="0 0 44 72" focusable="false">
+                <ellipse cx="22" cy="36" rx="10" ry="32" />
+                <path d="M22 4A10 32 0 0 1 22 68" pathLength={1} data-sigue-arco="" />
+              </svg>
+              <span className={styles.sigueEco} data-sigue-eco />
+              <Estrella className={styles.sigueEstrella} data-sigue-estrella="" />
+            </span>
+          </span>
+        </button>
+      </div>
+    </section>
   );
 }

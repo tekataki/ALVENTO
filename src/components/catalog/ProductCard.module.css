@@ -1,258 +1,175 @@
-/* Tarjeta de compra: prenda que flota, nombre y precio, y las tallas a la mano. */
+/* Tarjeta de compra: la prenda en su luz, el nombre con su precio y las tallas a la mano.
+   Sin caja: la luz se apaga hacia la noche por los cuatro lados, nunca en una orilla. */
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
   height: 100%;
-  color: var(--ink);
+  container-type: inline-size;
 }
 
 .stage {
   position: relative;
-  aspect-ratio: 1 / 1.08;
-  border-radius: var(--radius-card);
-  background: #cfbcad url("../../assets/estudio/pared-cerca.webp") 0 0 / 100% 100%;
-}
-
-.card[data-bare] .stage {
-  background: none;
+  isolation: isolate;
+  aspect-ratio: 1 / 1.02;
 }
 
 .piece {
   position: absolute;
-  inset: 2% 5% 12%;
+  inset: 3% 3% 9%;
   display: grid;
   place-items: center;
-  transition: opacity 0.35s var(--ease-out);
 }
 
 .piece > * {
-  width: 100%;
-  max-height: 100%;
+  height: 100%;
+  max-width: 100%;
 }
 
-.piece[data-hidden] {
-  opacity: 0;
+.orbit {
+  bottom: -1%;
 }
 
-/* Foto con modelo: mismo estudio, así que solo se funde sobre la prenda. */
-.photo {
+/* Prenda sin recorte todavía: su primera foto. */
+.photo.photo {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  border-radius: var(--radius-card);
 }
 
-.photoImg {
+.picture,
+.img {
   width: 100%;
   height: 100%;
+}
+
+.img {
   object-fit: cover;
-}
-
-.worn {
-  animation: worn-in 0.6s var(--ease-out) both;
-}
-
-@keyframes worn-in {
-  from {
-    opacity: 0;
-    transform: scale(1.03);
-  }
-}
-
-.cover {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-card);
-}
-
-/* La palabra cierra la órbita. El área que se toca es más grande que el texto. */
-.turn {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  display: inline-flex;
-  align-items: flex-end;
-  justify-content: center;
-  min-width: 112px;
-  min-height: 46px;
-  padding: 0 10px 7%;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1;
-  white-space: nowrap;
-  transform: translateX(-50%);
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-
-.turn span {
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.25em;
-  transition: text-decoration-color var(--fast);
-}
-
-.turn:hover span {
-  text-decoration-color: currentColor;
 }
 
 /* ── Nombre y precio ─────────────────────────────────────────────────────── */
 .meta {
+  position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 3px 14px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 14px;
   align-items: baseline;
-  padding: 16px 2px 0;
+  padding-top: 14px;
+}
+
+.name,
+.price {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .name {
-  grid-column: 1 / 3;
-  font-size: clamp(1rem, 0.92rem + 0.35vw, 1.1875rem);
-  font-weight: 700;
-  font-stretch: 104%;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  font-stretch: 106%;
 }
 
-.nameLink {
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.2em;
-  transition: text-decoration-color var(--fast);
+/* La flecha va pegada al nombre y nunca cae sola a otro renglón. */
+.link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
 }
 
-.nameLink:hover {
-  text-decoration-color: currentColor;
+/* Todo el renglón lleva a la ficha: la prenda de arriba se gira, no se abre. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -4px;
+}
+
+.arrow {
+  flex: none;
+  color: var(--muted);
+  transform: translateY(0.14em);
+  transition: transform 0.45s var(--ease-wind);
+}
+
+@media (hover: hover) {
+  .meta:hover .arrow {
+    color: var(--hueso);
+    transform: translate(5px, 0.14em);
+  }
 }
 
 .price {
-  font-size: clamp(1rem, 0.92rem + 0.35vw, 1.1875rem);
-  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
   text-align: right;
   white-space: nowrap;
 }
 
-.color {
-  grid-column: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9375rem;
-  color: var(--muted-arena);
+.price[data-reserve] {
+  color: var(--ambar);
+}
+
+.detail {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 1rem;
 }
 
 .chip {
-  grid-column: 2 / -1;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-align: right;
+  margin-left: auto;
+  color: var(--hueso);
   white-space: nowrap;
 }
 
-/* Pocas piezas: una luz ámbar, como la del jardín. */
+/* Pocas piezas: la luz del sol, que ya se está yendo. */
 .chip[data-kind="low"]::before {
   content: "";
   display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 7px;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
   border-radius: 50%;
-  background: #b4560f;
-  vertical-align: 0.06em;
-}
-
-.swatch {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgba(20, 14, 9, 0.28);
+  background: var(--ambar);
+  vertical-align: 0.08em;
 }
 
 .buy {
   margin-top: auto;
-  padding: 12px 2px 0;
+  padding-top: 14px;
 }
 
-/* ── Piezas del próximo drop ─────────────────────────────────────────────── */
-.want {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 50px;
-  margin-top: 14px;
-  border-radius: 12px;
-  background: var(--ink);
-  color: var(--hueso);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  transition: background-color 0.25s var(--ease-out);
-}
-
-.wantStar {
-  width: 19px;
-  height: auto;
-  transition: transform 0.8s var(--ease-wind);
-}
-
-@media (hover: hover) {
-  .want:hover .wantStar {
-    transform: rotate(180deg) scale(1.15);
-  }
-}
-
-@media (max-width: 599px) {
+/* Tarjeta angosta (dos por fila en un celular): precio abajo del nombre y sin flecha. */
+@container (max-width: 259px) {
   .meta {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1px 10px;
-    padding-top: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 8px;
   }
 
   .name,
-  .color {
-    grid-column: 1 / -1;
+  .price {
+    font-size: 1.0625rem;
   }
 
   .price {
-    grid-column: 1;
     text-align: left;
   }
 
-  .color {
-    order: -1;
-    margin-bottom: 2px;
+  .arrow {
+    display: none;
+  }
+
+  .detail {
+    flex-wrap: wrap;
+    gap: 0 10px;
+    font-size: 0.9375rem;
   }
 
   .chip {
-    grid-column: 2;
-    font-size: 0.875rem;
+    margin-left: 0;
   }
 
-  .piece {
-    inset: 0 5% 14%;
-  }
-
-  .turn {
-    padding-inline: 4px;
-    font-size: 0.875rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .worn {
-    animation: none !important;
-  }
-}
-
-/* 320 px: precio y "Pocas piezas" ya no caben en el mismo renglón. */
-@media (max-width: 359px) {
-  .chip {
-    grid-column: 1 / -1;
-    text-align: left;
+  .buy {
+    padding-top: 10px;
   }
 }

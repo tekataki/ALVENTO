@@ -20,17 +20,11 @@ import { discountFor, findPromo, normalizeCode, PROMO_PARAMS, type AppliedDiscou
 import { promoStore } from "@/lib/checkout/promo-store";
 import { whenIntroRevealed } from "@/lib/intro";
 
-export type Panel = "cart" | "menu" | "quickview" | "sizeguide";
-
-export interface QuickViewTarget {
-  productId: string;
-  colorId: string;
-  /** Imagen de origen para la transición miniatura → vista rápida. */
-  sourceImage?: HTMLElement | null;
-}
+export type Panel = "cart" | "menu" | "sizeguide";
 
 export type AddResult =
-  | { ok: true; quantity: number; capped: boolean }
+  /** `reserve` = se apartó (es de un drop que viene): sin precio y sin pagar nada. */
+  | { ok: true; quantity: number; capped: boolean; reserve: boolean }
   | { ok: false; reason: BlockReason | "limit" };
 
 interface Toast {
@@ -41,6 +35,8 @@ interface Toast {
   detail: string;
   /** Variante añadida (para la miniatura del aviso). */
   variantId?: string;
+  /** La pieza se apartó del próximo drop. */
+  reserve?: boolean;
 }
 
 interface StoreContextValue {
@@ -62,8 +58,6 @@ interface StoreContextValue {
   panel: Panel | null;
   openPanel: (panel: Panel, trigger?: HTMLElement | null) => void;
   closePanel: (options?: { restoreFocus?: boolean }) => void;
-  quickView: QuickViewTarget | null;
-  openQuickView: (target: QuickViewTarget, trigger?: HTMLElement | null) => void;
   sizeGuideProductId: string | null;
   openSizeGuide: (productId: string, trigger?: HTMLElement | null) => void;
   announce: (message: string) => void;
@@ -104,12 +98,10 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
 
   const [lastRemoved, setLastRemoved] = useState<StoreContextValue["lastRemoved"]>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [quickView, setQuickView] = useState<QuickViewTarget | null>(null);
   const [sizeGuideProductId, setSizeGuideProductId] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [liveMessage, setLiveMessage] = useState("");
   const returnFocus = useRef<HTMLElement | null>(null);
-  const returnTo = useRef<{ panel: Panel; focus: HTMLElement | null } | null>(null);
 
   const cart = useMemo(() => resolveCart(lines, catalog, allowReference), [lines, catalog, allowReference]);
 
@@ -134,15 +126,16 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
       const max = Math.min(check.maxQuantity, MAX_LINE_QUANTITY);
       const label = lineLabel(ref.product, ref.color, ref.variant);
       if (current >= max) {
-        announce(`No hay más piezas disponibles de ${label}.`);
+        announce(check.reserve ? `Ya apartaste ${max} piezas de ${label}, es el máximo.` : `No hay más piezas disponibles de ${label}.`);
         return { ok: false, reason: "limit" };
       }
       const nextQty = Math.min(current + quantity, max);
       store.dispatch({ type: "add", variantId, quantity, max, priceCents: check.unitPriceCents, now: Date.now() });
       const units = cart.units + (nextQty - current);
-      setToast({ id: Date.now(), kind: "added", title: "Ya está en tu carrito", detail: label, variantId });
-      announce(`Ya está en tu carrito: ${label}. Tienes ${units} ${units === 1 ? "pieza" : "piezas"} en el carrito.`);
-      return { ok: true, quantity: nextQty, capped: current + quantity > max };
+      const inCart = `Tienes ${units} ${units === 1 ? "pieza" : "piezas"} en el carrito.`;
+      setToast({ id: Date.now(), kind: "added", title: check.reserve ? "Falta un toque para apartarla" : "Ya está en tu carrito", detail: label, variantId, reserve: check.reserve });
+      announce(check.reserve ? `Apartaste ${label}. No pagas nada. ${inCart}` : `Ya está en tu carrito: ${label}. ${inCart}`);
+      return { ok: true, quantity: nextQty, capped: current + quantity > max, reserve: check.reserve };
     },
     [catalog, allowReference, lines, cart.units, announce, store],
   );
@@ -211,26 +204,16 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
   }, [announce, store]);
 
   // ── Paneles: solo uno toma el foco a la vez ──────────────────────────────
-  // La guía de tallas abierta desde la vista rápida regresa a la vista rápida.
   const openPanel = useCallback((next: Panel, trigger?: HTMLElement | null) => {
     returnFocus.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     // Safari no enfoca los botones al tocarlos: así el <dialog> sabe a dónde regresar.
     trigger?.focus({ preventScroll: true });
-    returnTo.current = null;
     setToast(null);
     setPanel(next);
   }, []);
 
   const closePanel = useCallback((options?: { restoreFocus?: boolean }) => {
-    const back = returnTo.current;
-    returnTo.current = null;
     const target = returnFocus.current;
-    if (back && options?.restoreFocus !== false) {
-      returnFocus.current = back.focus;
-      setPanel(back.panel);
-      window.setTimeout(() => target?.focus({ preventScroll: true }), 80);
-      return;
-    }
     setPanel(null);
     returnFocus.current = null;
     if (options?.restoreFocus !== false && target && document.contains(target)) {
@@ -238,23 +221,12 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
     }
   }, []);
 
-  const openQuickView = useCallback(
-    (target: QuickViewTarget, trigger?: HTMLElement | null) => {
-      setQuickView(target);
-      openPanel("quickview", trigger);
-    },
-    [openPanel],
-  );
-
   const openSizeGuide = useCallback(
     (productId: string, trigger?: HTMLElement | null) => {
       setSizeGuideProductId(productId);
-      const fromQuickView = panel === "quickview";
-      const previousFocus = returnFocus.current;
       openPanel("sizeguide", trigger);
-      if (fromQuickView) returnTo.current = { panel: "quickview", focus: previousFocus };
     },
-    [openPanel, panel],
+    [openPanel],
   );
 
   // ¿Dedo o teclado? El aro de foco solo estorba cuando se toca la pantalla.
@@ -311,15 +283,22 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
     url.searchParams.delete("pago");
     window.history.replaceState(window.history.state, "", url);
     const paid = state === "listo";
-    if (paid) store.dispatch({ type: "clear" });
+    // Lo pagado sale del carrito; lo apartado no iba en el cobro y se queda para mandarse.
+    const kept = resolveCart(store.getSnapshot().lines, catalog, allowReference).reserves.map((l) => l.line);
+    if (paid) store.dispatch({ type: "replace", lines: kept });
     whenIntroRevealed(() => {
       setToast(
         paid
-          ? { id: Date.now(), kind: "note", title: "Pago recibido, gracias", detail: "Te escribimos por WhatsApp para la entrega." }
+          ? {
+              id: Date.now(),
+              kind: "note",
+              title: "Pago recibido, gracias",
+              detail: kept.length ? "Te escribimos para la entrega. Lo que apartaste sigue en tu carrito." : "Te escribimos por WhatsApp para la entrega.",
+            }
           : { id: Date.now(), kind: "note", title: "No se cobró nada", detail: "Tu carrito sigue como lo dejaste." },
       );
     });
-  }, [store]);
+  }, [store, catalog, allowReference]);
 
   // Enlace de atleta (?atleta=CODIGO o ?codigo=CODIGO): se aplica solo, avisa cuando la
   // apertura ya dejó ver la tienda y la dirección queda limpia para compartirse.
@@ -364,8 +343,6 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
       panel,
       openPanel,
       closePanel,
-      quickView,
-      openQuickView,
       sizeGuideProductId,
       openSizeGuide,
       announce,
@@ -398,8 +375,6 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
       panel,
       openPanel,
       closePanel,
-      quickView,
-      openQuickView,
       sizeGuideProductId,
       openSizeGuide,
       announce,

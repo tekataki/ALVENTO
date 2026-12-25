@@ -47,7 +47,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#060709",
+  themeColor: "#0b0908",
+  // Oscuro de origen: evita que Samsung Internet y Chrome le volteen los colores.
+  colorScheme: "dark",
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

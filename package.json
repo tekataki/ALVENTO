@@ -16,6 +16,8 @@
     "recortes": "node scripts/build-recortes.mjs",
     "marca": "node scripts/build-marca.mjs",
     "estudio": "node scripts/build-estudio.mjs",
+    "luz": "node scripts/build-luz.mjs",
+    "giros": "node scripts/build-giros.mjs",
     "images:import": "node scripts/import-photos.mjs",
     "seed:generate": "tsx scripts/generate-seed.ts",
     "lint": "eslint .",

@@ -1,0 +1,192 @@
+{
+  "emblema": {
+    "n": 40,
+    "w": 400,
+    "h": 400,
+    "base": "/media/giros/emblema",
+    "ext": [
+      "avif",
+      "webp"
+    ]
+  },
+  "hierro": {
+    "n": 48,
+    "w": 640,
+    "h": 640,
+    "base": "/media/giros/hierro",
+    "ext": [
+      "avif",
+      "webp"
+    ],
+    "fotos": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "hoodie-gris": {
+    "n": 48,
+    "w": 640,
+    "h": 640,
+    "base": "/media/giros/hoodie-gris",
+    "ext": [
+      "avif",
+      "webp"
+    ],
+    "fotos": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "hoodie-negro": {
+    "n": 48,
+    "w": 640,
+    "h": 640,
+    "base": "/media/giros/hoodie-negro",
+    "ext": [
+      "avif",
+      "webp"
+    ],
+    "fotos": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "norte": {
+    "n": 48,
+    "w": 640,
+    "h": 640,
+    "base": "/media/giros/norte",
+    "ext": [
+      "avif",
+      "webp"
+    ],
+    "fotos": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "orbita": {
+    "n": 48,
+    "w": 640,
+    "h": 640,
+    "base": "/media/giros/orbita",
+    "ext": [
+      "avif",
+      "webp"
+    ],
+    "fotos": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "pants-gris": {
+    "n": 48,
+    "w": 640,
+    "h": 640,
+    "base": "/media/giros/pants-gris",
+    "ext": [
+      "avif",
+      "webp"
+    ],
+    "fotos": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "pants-negro": {
+    "n": 48,
+    "w": 640,
+    "h": 640,
+    "base": "/media/giros/pants-negro",
+    "ext": [
+      "avif",
+      "webp"
+    ],
+    "fotos": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "persona-hierro": {
+    "n": 2,
+    "w": 544,
+    "h": 1400,
+    "base": "/media/giros/persona-hierro",
+    "ext": [
+      "avif",
+      "webp"
+    ],
+    "fotos": [
+      640,
+      1000,
+      1400
+    ]
+  },
+  "persona-norte": {
+    "n": 2,
+    "w": 487,
+    "h": 1400,
+    "base": "/media/giros/persona-norte",
+    "ext": [
+      "avif",
+      "webp"
+    ],
+    "fotos": [
+      640,
+      1000,
+      1400
+    ]
+  },
+  "persona-orbita": {
+    "n": 2,
+    "w": 499,
+    "h": 1400,
+    "base": "/media/giros/persona-orbita",
+    "ext": [
+      "avif",
+      "webp"
+    ],
+    "fotos": [
+      640,
+      1000,
+      1400
+    ]
+  },
+  "persona-piloto": {
+    "n": 2,
+    "w": 497,
+    "h": 1400,
+    "base": "/media/giros/persona-piloto",
+    "ext": [
+      "avif",
+      "webp"
+    ],
+    "fotos": [
+      640,
+      1000,
+      1400
+    ]
+  },
+  "piloto": {
+    "n": 48,
+    "w": 640,
+    "h": 640,
+    "base": "/media/giros/piloto",
+    "ext": [
+      "avif",
+      "webp"
+    ],
+    "fotos": [
+      480,
+      800,
+      1200
+    ]
+  }
+}

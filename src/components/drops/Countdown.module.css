@@ -17,12 +17,7 @@
   padding: clamp(12px, 1.6vw, 20px) clamp(10px, 1.4vw, 18px);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: var(--white);
-}
-
-.countdown[data-tone="dark"] .unit {
-  border-color: var(--line-dark);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--vidrio);
 }
 
 .tba {
@@ -45,10 +40,6 @@
   font-size: 0.875rem;
 }
 
-.countdown[data-tone="dark"] .unitLabel {
-  color: var(--muted-dark);
-}
-
 /* 320–380 px: cuatro casillas dentro de una tarjeta con relleno; que "horas" y "00" quepan. */
 @media (max-width: 380px) {
   .unit {
@@ -69,10 +60,6 @@
   text-transform: uppercase;
 }
 
-.countdown[data-tone="dark"] .when :global(.muted) {
-  color: var(--muted-dark);
-}
-
 .state {
   display: grid;
   justify-items: start;
@@ -80,11 +67,7 @@
   padding: clamp(16px, 2vw, 24px);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-}
-
-.countdown[data-tone="dark"] .state {
-  border-color: var(--line-dark);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--vidrio);
 }
 
 .stateTitle {
@@ -97,8 +80,4 @@
 .stateText {
   max-width: 42ch;
   color: var(--muted);
-}
-
-.countdown[data-tone="dark"] .stateText {
-  color: var(--muted-dark);
 }

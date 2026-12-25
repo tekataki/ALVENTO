@@ -17,6 +17,8 @@ const blackL = "prd_hoodie_estructura_01__negro__l";
 const blackXL = "prd_hoodie_estructura_01__negro__xl";
 const grayM = "prd_hoodie_estructura_01__gris-jaspe__m";
 const pantsM = "prd_pants_estructura_01__negro__m";
+const orbitaM = "prd_sudadera_orbita__negro__m";
+const pilotoL = "prd_chaqueta_piloto__azul__l";
 
 const empty: CartState = { lines: [] };
 const add = (state: CartState, variantId: string, quantity = 1, max = 2) =>
@@ -115,6 +117,56 @@ describe("resolución y reconciliación", () => {
     expect(next).toHaveLength(1);
     expect(notices[0]!.message).toContain("se agotó");
     expect(resolveCart(next, catalog, true).subtotalCents).toBe(0);
+  });
+
+  it("lo apartado cuenta en el carrito, pero no en el subtotal ni en lo que se paga", () => {
+    const lines: CartLine[] = [
+      { variantId: blackM, quantity: 1, seenPriceCents: 129000, addedAt: 1 },
+      { variantId: orbitaM, quantity: 2, seenPriceCents: null, addedAt: 2 },
+      { variantId: pantsM, quantity: 1, seenPriceCents: null, addedAt: 3 },
+    ];
+    const cart = resolveCart(lines, catalog, true);
+    expect(cart.units).toBe(4);
+    expect(cart.readyUnits).toBe(2);
+    expect(cart.reserveUnits).toBe(2);
+    expect(cart.subtotalCents).toBe(129000);
+    // Apartar no es cotizar: solo el pants espera precio.
+    expect(cart.quoteUnits).toBe(1);
+    expect(cart.ready.map((l) => l.variant.id)).toEqual([blackM, pantsM]);
+    expect(cart.reserves.map((l) => l.variant.id)).toEqual([orbitaM]);
+    expect(cart.reserves[0]).toMatchObject({ state: "ok", reserve: true, quote: false, unitPriceCents: null, lineTotalCents: null, maxQuantity: 5 });
+  });
+
+  it("un carrito guardado con apartados regresa igual y sin avisos falsos", () => {
+    const lines: CartLine[] = [
+      { variantId: orbitaM, quantity: 1, seenPriceCents: null, addedAt: 1 },
+      { variantId: pantsM, quantity: 1, seenPriceCents: null, addedAt: 2 },
+    ];
+    const back = parseStoredCart(serializeCart(lines));
+    expect(back).toEqual(lines);
+    expect(reconcileCart(back, catalog, true, formatMXN)).toEqual({ lines, notices: [] });
+  });
+
+  it("si el drop abre, lo apartado se vuelve pedido y avisa su precio; si se pospone, se vuelve apartado", () => {
+    const status = (value: "live" | "scheduled", priceCents: number | null) => ({
+      drops: catalog.drops.map((d) => ({ ...d, status: value })),
+      products: catalog.products.map((p) => (p.id === "prd_chaqueta_piloto" ? { ...p, priceCents, priceStatus: "confirmed" as const } : p)),
+    });
+    const reserved: CartLine[] = [{ variantId: pilotoL, quantity: 1, seenPriceCents: null, addedAt: 1 }];
+    const open = reconcileCart(reserved, status("live", 159000), true, formatMXN);
+    expect(open.lines[0]).toMatchObject({ seenPriceCents: 159000 });
+    expect(open.notices).toEqual([expect.objectContaining({ id: `priced:${pilotoL}`, message: expect.stringContaining("ya tiene precio: $1,590") })]);
+
+    const back = reconcileCart(open.lines, status("scheduled", 159000), true, formatMXN);
+    expect(back.lines[0]).toMatchObject({ seenPriceCents: null });
+    expect(back.notices.map((n) => n.id)).toEqual([`reserve:${pilotoL}`]);
+    expect(resolveCart(back.lines, status("scheduled", 159000), true)).toMatchObject({ subtotalCents: 0, reserveUnits: 1 });
+  });
+
+  it("el tope de lo apartado es el de la tienda", () => {
+    const { lines, notices } = reconcileCart([{ variantId: orbitaM, quantity: 9, seenPriceCents: null, addedAt: 1 }], catalog, true, formatMXN);
+    expect(lines[0]!.quantity).toBe(5);
+    expect(notices[0]!.message).toContain("puedes apartar hasta 5");
   });
 
   it("en producción un precio de referencia no se muestra: la prenda se cotiza", () => {

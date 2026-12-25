@@ -1,0 +1,23 @@
+/* Foto que se funde con la noche por los cuatro lados: se ve la persona, no el rectángulo.
+   Va en el <picture> (o en el marco que recorta). */
+.fundido {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  -webkit-mask:
+    linear-gradient(to right, transparent, #000 17%, #000 83%, transparent),
+    linear-gradient(to bottom, transparent, #000 11%, #000 82%, transparent);
+  -webkit-mask-composite: source-in;
+  mask:
+    linear-gradient(to right, transparent, #000 17%, #000 83%, transparent) intersect,
+    linear-gradient(to bottom, transparent, #000 11%, #000 82%, transparent);
+}
+
+/* La pared se va apagando desde el centro: la foto se vuelve una luz más. */
+.fundido::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 66% 66% at 50% 42%, transparent 26%, rgba(11, 9, 8, 0.34) 55%, rgba(11, 9, 8, 0.9) 98%);
+  pointer-events: none;
+}

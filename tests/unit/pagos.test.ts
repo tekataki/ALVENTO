@@ -15,6 +15,7 @@ const confirmed: Catalog = (() => {
 const HOODIE_M = "prd_hoodie_estructura_01__negro__m";
 const HOODIE_S = "prd_hoodie_estructura_01__negro__s";
 const PANTS_M = "prd_pants_estructura_01__negro__m";
+const ORBITA_M = "prd_sudadera_orbita__negro__m";
 const options = { catalog: confirmed, site: "https://tienda.test", shippingCents: null, now: new Date("2026-12-24T20:00:00Z") };
 const body = (over: Record<string, unknown> = {}) => ({ reference: "ALV-7K3P9Q", items: [{ variantId: HOODIE_M, quantity: 2 }], code: null, customer: { name: "", city: "", note: "" }, invoice: false, ...over });
 
@@ -54,6 +55,9 @@ describe("cobro con tarjeta (servicio)", () => {
     expect(error({ items: [{ variantId: HOODIE_M, quantity: 3 }] })).toBe("stock");
     expect(error({ items: [{ variantId: "no-existe", quantity: 1 }] })).toBe("stock");
     expect(error({ items: [{ variantId: PANTS_M, quantity: 1 }] })).toBe("price");
+    // Lo apartado del próximo drop nunca se cobra, ni solo ni junto con algo que sí se vende.
+    expect(error({ items: [{ variantId: ORBITA_M, quantity: 1 }] })).toBe("stock");
+    expect(error({ items: [{ variantId: HOODIE_M, quantity: 1 }, { variantId: ORBITA_M, quantity: 1 }] })).toBe("stock");
     expect(error({ items: [] })).toBe("request");
     expect(error({ items: [{ variantId: HOODIE_M, quantity: -1 }] })).toBe("request");
     expect(error({ items: [{ variantId: HOODIE_M, quantity: 1.5 }] })).toBe("request");

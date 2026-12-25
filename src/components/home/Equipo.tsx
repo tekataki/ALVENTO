@@ -2,6 +2,8 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Emblema } from "@/components/brand/Emblema";
+import { celebrar } from "@/components/community/Celebracion";
+import { alEntrar } from "@/components/community/entrada";
 import { Photo } from "@/components/Photo";
 import { useStore } from "@/components/store/StoreProvider";
 import { CheckIcon, WhatsAppIcon } from "@/components/ui/icons";
@@ -14,12 +16,14 @@ const ASK = "Hola, ALVENTO 👋 Quiero entrar al equipo y tener mi código. Me l
 
 /**
  * Equipo ALVENTO (#equipo): quien llega de parte de un atleta o creador pone su código aquí
- * y ya queda en el carrito. Los códigos viven en src/data/atletas.ts.
+ * y ya queda en el carrito. Los códigos viven en src/data/atletas.ts. La foto no tiene orillas:
+ * se apaga hacia la noche por los cuatro lados.
  */
 export function Equipo() {
-  const { promoCode, applyPromo, openPanel, catalog } = useStore();
+  const { promoCode, applyPromo, openPanel, catalog, cart } = useStore();
   const rootRef = useRef<HTMLElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   const inputId = useId();
@@ -31,21 +35,30 @@ export function Equipo() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
-        const photo = rootRef.current?.querySelector("[data-equipo-foto]");
-        if (!photo) return;
-        gsap.fromTo(photo, { yPercent: -7 }, { yPercent: 7, ease: "none", scrollTrigger: { trigger: rootRef.current, start: "top bottom", end: "bottom top", scrub: 0.4 } });
+        const root = rootRef.current;
+        if (!root) return;
+        const ancho = window.matchMedia("(min-width: 900px)").matches;
+        const foto = root.querySelector("[data-equipo-foto]");
+        // La foto respira al bajar; en celular solo se asienta una vez.
+        if (ancho) gsap.fromTo(foto, { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: 0.4 } });
+        else alEntrar(root, "top 80%", gsap.from(foto, { scale: 1.12, duration: 1.8, ease: "alvento-wind", clearProps: "transform", paused: true }));
+        const textos = gsap.from(gsap.utils.toArray("[data-entra]", root), { y: 44, opacity: 0, duration: 1, ease: "alvento-wind", stagger: 0.1, clearProps: "transform,opacity", paused: true });
+        alEntrar(ancho ? root : root.querySelector("h2"), ancho ? "top 62%" : "top 86%", textos);
       });
       return () => mm.revert();
     },
     { scope: rootRef },
   );
 
-  // La órbita da una vuelta completa cuando el código entra.
-  const celebrate = () => {
+  // El código entró: la cifra encendida y, al caer, el emblema da la vuelta con su resultado.
+  const festeja = (percent: number) => {
+    void celebrar(percent, boxRef.current);
+    if (prefersReducedMotion()) return;
     const mark = rootRef.current?.querySelector("[data-equipo-emblema]");
-    if (!mark || prefersReducedMotion()) return;
+    const box = boxRef.current?.firstElementChild;
     context.add(() => {
-      gsap.fromTo(mark, { rotationY: 0, scale: 0.8 }, { rotationY: 360, scale: 1, duration: 1.1, ease: "alvento-giro", clearProps: "transform" });
+      if (mark) gsap.fromTo(mark, { rotationY: -540, scale: 0.4 }, { rotationY: 0, scale: 1, duration: 1.3, delay: 1.35, ease: "alvento", clearProps: "transform" });
+      if (box) gsap.fromTo(box, { scale: 0.94 }, { scale: 1, duration: 0.8, delay: 1.76, ease: "back.out(3)", clearProps: "transform" });
     });
   };
 
@@ -53,12 +66,14 @@ export function Equipo() {
     event.preventDefault();
     if (!value.trim()) {
       setError("Escribe el código que te pasaron.");
+      formRef.current?.querySelector("input")?.focus();
       return;
     }
-    if (applyPromo(value)) {
+    const found = findPromo(value);
+    if (found && applyPromo(value)) {
       setError("");
       setValue("");
-      window.requestAnimationFrame(() => celebrate());
+      window.requestAnimationFrame(() => festeja(found.percent));
       return;
     }
     setError("Ese código no existe. Revísalo con quien te lo pasó.");
@@ -66,38 +81,39 @@ export function Equipo() {
   };
 
   return (
-    <section ref={rootRef} id="equipo" className={`${styles.section} on-dark`} data-tone="dark" data-header-dark="" aria-labelledby="equipo-title">
+    <section ref={rootRef} id="equipo" className={styles.section} aria-labelledby="equipo-title">
       <div className={styles.media}>
-        <div className={styles.mover} data-equipo-foto>
-          <Photo id="equipo-gym" sizes="(max-width: 899px) 250vw, 100vw" className={styles.picture} imgClassName={styles.img} />
+        <div className={styles.mover} data-equipo-foto="">
+          <Photo id="equipo-gym" sizes="(max-width: 899px) 220vw, 82vw" className={styles.picture} imgClassName={styles.img} style={{ backgroundColor: "transparent" }} />
         </div>
-        <div className={styles.shade} aria-hidden="true" />
       </div>
 
       <div className={`container ${styles.inner}`}>
         <div className={styles.copy}>
-          <h2 id="equipo-title" className="titulo">
+          <h2 id="equipo-title" className="titulo" data-entra="">
             ¿Vienes de parte de alguien?
           </h2>
-          <p className={styles.lead}>Pon el código de tu atleta o creador: tú pagas menos y nosotros sabemos que llegaste por esa persona.</p>
+          <p className={styles.lead} data-entra="">
+            Pon su código y pagas menos.
+          </p>
 
-          <div className={styles.box}>
+          <div ref={boxRef} className={styles.box} data-entra="">
             {promo ? (
               <div className={styles.applied} data-testid="equipo-applied">
-                <Emblema className={styles.emblem} data-equipo-emblema />
+                <Emblema className={styles.emblem} data-equipo-emblema="" />
                 <div>
                   <p className={styles.appliedCode}>
-                    {promo.code}, −{promo.percent} %
+                    {promo.code} <span>−{promo.percent} %</span>
                   </p>
-                  <p>{promo.athlete ? `Apoyas a ${promo.athlete.name}.` : "Listo, ya está en tu carrito."}</p>
+                  <p className={styles.appliedText}>{`${promo.athlete ? `Apoyas a ${promo.athlete.name}. ` : ""}${cart.units ? "Ya está en tu carrito." : "Se aplica solo al agregar tu prenda."}`}</p>
                 </div>
-                <button type="button" className="btn btn--light btn--sm" onClick={(e) => openPanel("cart", e.currentTarget)}>
+                <button type="button" className="btn" onClick={(e) => openPanel("cart", e.currentTarget)}>
                   Ver carrito
                 </button>
               </div>
             ) : (
               <form ref={formRef} className={styles.form} onSubmit={submit} noValidate>
-                <label htmlFor={inputId}>Código</label>
+                <label htmlFor={inputId}>Código de tu atleta o creador</label>
                 <div className={styles.field} data-invalid={error ? "" : undefined}>
                   <input
                     id={inputId}
@@ -116,7 +132,7 @@ export function Equipo() {
                     aria-describedby={`${inputId}-error`}
                     data-testid="equipo-input"
                   />
-                  <button type="submit" className="btn btn--light" data-testid="equipo-apply">
+                  <button type="submit" className="btn" data-testid="equipo-apply">
                     <CheckIcon /> Aplicar
                   </button>
                 </div>
@@ -126,16 +142,18 @@ export function Equipo() {
               </form>
             )}
           </div>
+        </div>
 
-          <div className={styles.join}>
-            <p>¿Entrenas, andas en moto o haces contenido? Puedes tener tu propio código.</p>
-            {ask ? (
-              <a href={ask} target="_blank" rel="noopener noreferrer" className="btn btn--outline-light" data-testid="equipo-ask">
-                <WhatsAppIcon size={20} /> Quiero entrar al equipo
-                <span className="sr-only"> (abre WhatsApp en otra pestaña)</span>
-              </a>
-            ) : null}
-          </div>
+        <div className={styles.join} data-entra="">
+          <p>
+            ¿Entrenas, andas en moto o haces contenido? <span>Ten tu propio código.</span>
+          </p>
+          {ask ? (
+            <a href={ask} target="_blank" rel="noopener noreferrer" className="btn btn--outline-light" data-testid="equipo-ask">
+              <WhatsAppIcon size={20} /> Quiero entrar al equipo
+              <span className="sr-only"> (abre WhatsApp en otra pestaña)</span>
+            </a>
+          ) : null}
         </div>
       </div>
     </section>

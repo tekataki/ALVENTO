@@ -5,7 +5,6 @@ import { Hero } from "@/components/hero/Hero";
 import { ComoSePide } from "@/components/home/ComoSePide";
 import { Dudas } from "@/components/home/Dudas";
 import { Equipo } from "@/components/home/Equipo";
-import { Fit } from "@/components/home/Fit";
 import { Prendas } from "@/components/home/Prendas";
 import { Intro } from "@/components/intro/Intro";
 import { getCatalog } from "@/lib/catalog";
@@ -25,9 +24,8 @@ export default async function HomePage() {
     <>
       <Intro />
       <Hero />
-      <Prendas drop={current} />
+      <Prendas drop={current} next={upcoming} />
       <ComoSePide />
-      <Fit />
       {upcoming ? (
         <div id="drop-002">
           <Vuelta />

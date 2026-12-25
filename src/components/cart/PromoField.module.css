@@ -1,6 +1,6 @@
 .form label {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   font-weight: 650;
 }
 
@@ -9,23 +9,23 @@
   gap: 6px;
   padding: 5px;
   border-radius: var(--radius-pill);
-  background: #fffdf9;
-  box-shadow: inset 0 0 0 1.5px var(--line-control);
+  background: var(--vidrio);
+  box-shadow: inset 0 0 0 1px var(--line-control);
   transition: box-shadow var(--fast);
 }
 
 .field:focus-within {
-  box-shadow: inset 0 0 0 2px var(--ink);
+  box-shadow: inset 0 0 0 2px var(--hueso);
 }
 
 .field[data-invalid] {
-  box-shadow: inset 0 0 0 2px #a8330d;
+  box-shadow: inset 0 0 0 2px var(--error);
 }
 
 .field input {
   flex: 1;
   min-width: 0;
-  height: 44px;
+  height: 46px;
   padding: 0 14px;
   border: 0;
   border-radius: var(--radius-pill);
@@ -42,51 +42,51 @@
 
 .message {
   min-height: 1.5em;
-  margin-top: 8px;
+  margin-top: 9px;
   color: var(--muted);
   font-size: 0.9375rem;
 }
 
 .message[data-error] {
-  color: #a8330d;
+  color: var(--error);
   font-weight: 600;
 }
 
 .message a {
-  color: var(--ink);
+  color: var(--hueso);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.22em;
 }
 
-/* Aplicado: la etiqueta de noche, con el emblema. */
+/* Aplicado: el emblema da la vuelta y se queda. */
 .applied {
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr) 44px;
+  grid-template-columns: 58px minmax(0, 1fr) 48px;
   gap: 14px;
   align-items: center;
   padding: 14px 8px 14px 16px;
   border-radius: 20px;
-  background: var(--ink);
-  color: var(--hueso);
+  background: var(--vidrio);
+  box-shadow: inset 0 0 0 1px var(--line-control);
   perspective: 500px;
 }
 
 .applied:focus {
   outline: none;
-  box-shadow: none;
 }
 
 .emblem {
   width: 58px;
   height: auto;
+  color: var(--ambar);
 }
 
 .text {
   min-width: 0;
+  color: var(--muted);
   font-size: 0.9375rem;
   line-height: 1.35;
-  color: rgba(239, 232, 218, 0.86);
 }
 
 .code {
@@ -100,17 +100,12 @@
 .remove {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   transition: background-color var(--fast);
 }
 
 .remove:hover {
-  background: rgba(239, 232, 218, 0.14);
-}
-
-.remove:focus-visible {
-  outline-color: var(--hueso);
-  box-shadow: 0 0 0 5px var(--ink);
+  background: var(--vidrio-2);
 }

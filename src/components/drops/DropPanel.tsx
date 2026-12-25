@@ -12,15 +12,17 @@ const vertical = (id: string) => (id.endsWith("-h") ? { id: id.replace(/-h$/, "-
 
 /**
  * Un drop a pantalla completa: su foto de campaña, su número y qué se puede hacer hoy con
- * él. `page` = es el encabezado de su propia página.
+ * él. La foto se apaga hacia la noche, así un drop sigue al otro sin que se vea un corte.
+ * `page` = es el encabezado de su propia página.
  */
 export function DropPanel({ drop, page = false }: { drop: Drop; page?: boolean }) {
   const Title = page ? "h1" : "h2";
   const live = drop.status === "live";
+  const upcoming = drop.status === "announced" || drop.status === "scheduled";
   const id = `drop-${drop.slug}`;
 
   return (
-    <section className={`${styles.panel} on-dark`} data-tone="dark" data-header-overlay="" aria-labelledby={id}>
+    <section className={styles.panel} data-header-overlay="" aria-labelledby={id}>
       {drop.heroImage ? (
         <Photo
           id={drop.heroImage}
@@ -39,19 +41,19 @@ export function DropPanel({ drop, page = false }: { drop: Drop; page?: boolean }
         <p className={styles.summary}>{drop.summary}</p>
         {live ? null : (
           <div className={styles.countdown}>
-            <Countdown drop={drop} tone="dark" />
+            <Countdown drop={drop} />
           </div>
         )}
         <div className={styles.actions}>
-          <Link href={page ? "#prendas-del-drop" : dropHref(drop.slug)} className="btn btn--light btn--lg">
-            {live ? "Ver las prendas" : "Ver las piezas"}
+          <Link href={page ? "#prendas-del-drop" : dropHref(drop.slug)} className="btn btn--lg">
+            {upcoming ? "Aparta la tuya" : "Ver las prendas"}
             <ArrowIcon className="btn__arrow" />
           </Link>
-          {live ? null : (
+          {upcoming ? (
             <Link href="/#registro" className="btn btn--glass btn--lg" data-testid="drop-notify">
               Avísame
             </Link>
-          )}
+          ) : null}
         </div>
       </div>
     </section>

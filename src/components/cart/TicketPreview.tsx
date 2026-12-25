@@ -101,7 +101,7 @@ export function TicketPreview({ message, autoSelect = false }: Props) {
   }, [autoSelect]);
 
   return (
-    <div ref={rootRef} className={styles.root} data-testid="ticket-preview">
+    <div ref={rootRef} className={`${styles.root} en-papel`} data-testid="ticket-preview">
       <div className={styles.tray}>
         <div className={styles.paperWrap}>
           <div ref={paperRef} className={styles.paper} data-paper role="group" aria-label="Ticket de tu pedido">

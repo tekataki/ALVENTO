@@ -12,7 +12,7 @@ export interface NavLink {
 /** Encabezado en compu: los cuatro lugares a los que la gente va. */
 export const headerLinks: NavLink[] = [
   { id: "tienda", label: "Tienda", href: "/tienda/" },
-  { id: "drop-002", label: "Drop 002", href: "/#drop-002" },
+  { id: "drop-002", label: "Drop 002", href: "/#prendas-002" },
   { id: "pedir", label: "Cómo se pide", href: "/#como-se-pide" },
   { id: "equipo", label: "Atletas", href: "/#equipo" },
 ];
@@ -20,7 +20,7 @@ export const headerLinks: NavLink[] = [
 /** Menú (hamburguesa): los mismos lugares y lo que no cabe en el encabezado. */
 export const menuLinks: NavLink[] = [
   { id: "tienda", label: "Tienda", href: "/tienda/", image: "campana-jardin-cerca" },
-  { id: "drop-002", label: "Drop 002", href: "/#drop-002", image: "campana-noche-h" },
+  { id: "drop-002", label: "Drop 002", href: "/#prendas-002", image: "campana-noche-h" },
   { id: "pedir", label: "Cómo se pide", href: "/#como-se-pide", image: "hoodie-negro-modelo-frente" },
   { id: "equipo", label: "Atletas", href: "/#equipo", image: "equipo-gym" },
   { id: "fotos", label: "Fotos", href: "/lookbook/", image: "look-calle-negro" },
@@ -34,7 +34,7 @@ export const footerLinks: { shop: NavLink[]; about: NavLink[] } = {
     { id: "tienda", label: "Todas las prendas", href: "/tienda/" },
     { id: "hoodies", label: "Hoodies", href: "/tienda/?categoria=hoodies" },
     { id: "pants", label: "Pants", href: "/tienda/?categoria=pants" },
-    { id: "drop-002", label: "Drop 002", href: "/#drop-002" },
+    { id: "drop-002", label: "Drop 002", href: "/#prendas-002" },
   ],
   about: [
     { id: "pedir", label: "Cómo se pide", href: "/#como-se-pide" },

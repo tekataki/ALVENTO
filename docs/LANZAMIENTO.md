@@ -16,7 +16,9 @@
 | **Registro de correos** | Con Supabase configurado se guardan en `newsletter_subscribers` (migración `0003`, solo inserción pública). Sin Supabase, la persona confirma su registro por WhatsApp. |
 | **Contacto, envíos y cambios** | `src/config/store.config.ts` (`contactEmail`, `shipping`, `returns` con `status: "confirmed"`). |
 | **Dominio y metadatos de producción** | `NEXT_PUBLIC_SITE_URL` y `NEXT_PUBLIC_BASE_PATH` (centralizados en `src/lib/site.ts`). |
-| **Prendas que se tocan en el hero** | `src/components/hero/spots.ts` (posición en % de la foto). |
+| **Qué pieza del 002 ya es segura** | `src/data/story.ts` → `seleccion.piezas`: `"confirmada"` o `"borrador"`. Las confirmadas dicen «Apartar la mía»; los borradores, «Voto por esta». |
+| **Video del hero** | `public/media/video/hero-pc*` y `hero-cel*` (mp4, AV1 y póster del primer cuadro). |
+| **La vuelta de una prenda** | `npm run giros -- <carpeta con 48 PNG> <id> 640 <recorte>`. Sin vuelta, la prenda se voltea con sus dos fotos. |
 | **Fotos de `/lookbook/`** | `src/data/lookbook.ts` (foto y prendas que trae). |
 | **Pago con tarjeta** | `pagos/README.md`. |
 
@@ -30,9 +32,10 @@
 
 ## Drop 002 (en la vista previa, todavía no se vende)
 
-Sudadera Órbita, Chaqueta Piloto, Playera Hierro y Hoodie Norte. Se enseñan sin precio y con el
-botón «Avísame cuando salga», que abre WhatsApp: así se sabe cuál producir primero. **Las fotos están hechas
-con IA a partir de los diseños** y la tienda lo dice. Antes de venderlas faltan: muestra física,
+Sudadera Órbita (confirmada), Chaqueta Piloto, Playera Hierro y Hoodie Norte (borradores). Se
+**apartan** desde la portada con su talla: entran al carrito sin precio, no se cobra nada y el ticket de
+WhatsApp las pone aparte. En «¿Cuál sale primero?» se vota por las que siguen en borrador. **Las fotos
+están hechas con IA a partir de los diseños** y la tienda lo dice. Antes de venderlas faltan: muestra física,
 tela y gramaje, medidas, precio, existencias y fotos reales.
 
 ## Datos que debes confirmar antes de lanzar

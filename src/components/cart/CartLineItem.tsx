@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useId } from "react";
+import { Luz, luzDe } from "@/components/garment/Escenario";
 import { Recorte } from "@/components/garment/Recorte";
 import { Photo } from "@/components/Photo";
 import { useStore } from "@/components/store/StoreProvider";
 import { ChevronDownIcon, InfoIcon, MinusIcon, PlusIcon } from "@/components/ui/icons";
 import type { ResolvedLine } from "@/lib/cart/cart";
-import { blockReasonLabel, checkPurchasable, variantsOfColor } from "@/lib/catalog/queries";
+import { blockReasonLabel, checkPurchasable, dropOf, variantsOfColor } from "@/lib/catalog/queries";
 import { formatMXN } from "@/lib/money";
 import { productHref } from "@/lib/routes";
 import { RollNumber } from "./RollNumber";
@@ -25,7 +26,8 @@ interface Props {
 
 /**
  * Una prenda del carrito: se ve completa, y la talla y la cantidad se cambian ahí mismo.
- * La talla es un <select> nativo: en el celular abre la rueda de siempre.
+ * La talla es un <select> nativo: en el celular abre la rueda de siempre. Lo apartado se ve
+ * igual, pero sin precio.
  */
 export function CartLineItem({ item, lineKey, onQuantity, onRemove, onNavigate }: Props) {
   const { catalog, allowReference, swapVariant } = useStore();
@@ -38,13 +40,23 @@ export function CartLineItem({ item, lineKey, onQuantity, onRemove, onNavigate }
   const sizes = variantsOfColor(product, color.id);
 
   return (
-    <li className={styles.line} data-line={lineKey} data-state={state} data-cart-enter data-testid="cart-line">
+    <li
+      className={styles.line}
+      data-line={lineKey}
+      data-state={state}
+      data-reserve={item.reserve ? "" : undefined}
+      data-cart-enter
+      data-testid={item.reserve ? "cart-reserve" : "cart-line"}
+    >
       <div className={styles.inner} data-line-inner>
         <Link href={href} className={styles.thumb} onClick={onNavigate} tabIndex={-1} aria-hidden="true">
           {color.cutout ? (
-            <Recorte id={color.images[0] === color.cutout.back ? color.cutout.back : color.cutout.front} sizes="112px" className={styles.cutout} />
+            <>
+              <Luz tono={luzDe(dropOf(catalog, product))} />
+              <Recorte id={color.images[0] === color.cutout.back ? color.cutout.back : color.cutout.front} sizes="140px" priority className={styles.cutout} />
+            </>
           ) : (
-            <Photo id={color.images[0] ?? ""} sizes="112px" alt="" className={styles.photo} />
+            <Photo id={color.images[0] ?? ""} sizes="140px" alt="" className={styles.photo} />
           )}
         </Link>
 
@@ -53,15 +65,17 @@ export function CartLineItem({ item, lineKey, onQuantity, onRemove, onNavigate }
             <Link href={href} className={styles.name} onClick={onNavigate}>
               {product.name}
             </Link>
-            <p className={styles.price}>
-              {blocked ? (
-                "No disponible"
-              ) : item.lineTotalCents !== null ? (
-                <RollNumber value={formatMXN(item.lineTotalCents)} compare={item.lineTotalCents} />
-              ) : (
-                "Por cotizar"
-              )}
-            </p>
+            {item.reserve ? null : (
+              <p className={styles.price}>
+                {blocked ? (
+                  "No disponible"
+                ) : item.lineTotalCents !== null ? (
+                  <RollNumber value={formatMXN(item.lineTotalCents)} compare={item.lineTotalCents} />
+                ) : (
+                  "Por cotizar"
+                )}
+              </p>
+            )}
           </div>
 
           <div className={styles.meta}>
@@ -99,7 +113,7 @@ export function CartLineItem({ item, lineKey, onQuantity, onRemove, onNavigate }
                 onClick={() => (line.quantity <= 1 ? onRemove() : onQuantity(line.quantity - 1))}
                 data-testid="line-dec"
               >
-                <MinusIcon size={17} />
+                <MinusIcon size={18} />
               </button>
               <span className={styles.qty}>
                 <RollNumber value={line.quantity} testId="line-qty" />
@@ -113,7 +127,7 @@ export function CartLineItem({ item, lineKey, onQuantity, onRemove, onNavigate }
                 disabled={blocked || atMax}
                 data-testid="line-inc"
               >
-                <PlusIcon size={17} />
+                <PlusIcon size={18} />
               </button>
             </div>
             <button type="button" className={styles.remove} onClick={onRemove} aria-label={`Quitar ${label}`} data-testid="line-remove">
@@ -125,7 +139,7 @@ export function CartLineItem({ item, lineKey, onQuantity, onRemove, onNavigate }
             <p className={styles.hint}>
               {/* El tope puede ser el de existencias o el de la tienda por línea: solo se
                   habla de lo que queda cuando de verdad es eso. */}
-              {variant.stock === null || variant.stock > item.maxQuantity
+              {item.reserve || variant.stock === null || variant.stock > item.maxQuantity
                 ? "¿Quieres más? Pídelas por WhatsApp."
                 : variant.stock === 1
                   ? "Es la última que queda."

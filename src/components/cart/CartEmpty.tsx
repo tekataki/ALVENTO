@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { Luz, luzDe } from "@/components/garment/Escenario";
 import { Recorte } from "@/components/garment/Recorte";
 import { useStore } from "@/components/store/StoreProvider";
 import { ArrowIcon } from "@/components/ui/icons";
-import { checkPurchasable, publishedProducts } from "@/lib/catalog/queries";
+import { checkPurchasable, dropOf, publishedProducts } from "@/lib/catalog/queries";
 import { findPromo, SIGNUP_PROMO } from "@/lib/checkout/promo";
 import { productHref } from "@/lib/routes";
 import styles from "./CartEmpty.module.css";
@@ -21,7 +22,7 @@ export function CartEmpty({ onNavigate }: { onNavigate: () => void }) {
   return (
     <div className={styles.empty} data-testid="cart-empty">
       <p className={styles.title} data-cart-enter>
-        Tu carrito está vacío. Toca tu talla en cualquier prenda y aquí aparece.
+        Está vacío. Toca tu talla en cualquier prenda y aquí aparece.
       </p>
 
       {promo ? (
@@ -35,7 +36,10 @@ export function CartEmpty({ onNavigate }: { onNavigate: () => void }) {
           {items.map(({ product, color }) => (
             <li key={`${product.id}:${color.id}`} data-testid="cart-suggestion">
               <Link href={productHref(product.slug, color.id)} onClick={onNavigate}>
-                <Recorte id={color.cutout!.front} sizes="220px" className={styles.piece} />
+                <span className={styles.stage}>
+                  <Luz tono={luzDe(dropOf(catalog, product))} />
+                  <Recorte id={color.cutout!.front} sizes="220px" className={styles.piece} />
+                </span>
                 <span>
                   {product.name}, {color.name.toLowerCase()}
                 </span>

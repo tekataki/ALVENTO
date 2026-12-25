@@ -1,9 +1,10 @@
+/* Todo en em: el cordón, el clavo y el ojillo crecen con la letra del contenedor. */
 .hebra {
   position: absolute;
   left: 50%;
   top: var(--clavo);
-  width: 24px;
-  margin-left: -12px;
+  width: 1.5em;
+  margin-left: -0.75em;
   overflow: visible;
   pointer-events: none;
 }
@@ -11,28 +12,33 @@
 /* Se esconde detrás de la etiqueta antes de llegar al ojillo. */
 .atras {
   z-index: 0;
-  height: calc(var(--largo) - 18px);
+  height: calc(var(--largo) - 1.1em);
 }
 
 /* Entra al ojillo por arriba: de ahí cuelga el peso. */
 .frente {
   z-index: 3;
-  height: calc(var(--largo) - 7px);
+  height: calc(var(--largo) - 0.45em);
 }
 
+/* Cordón claro: en la noche, el negro no se veía. */
 .hilo {
   fill: none;
-  stroke: #1a1a1f;
-  stroke-width: 3;
+  stroke: #d8cbb6;
+  stroke-width: 0.19em;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 
+.atras .hilo {
+  stroke: #8d7f6c;
+}
+
 .trenza {
   fill: none;
-  stroke: rgba(239, 232, 218, 0.34);
-  stroke-width: 1.2;
-  stroke-dasharray: 2.5 3.5;
+  stroke: rgba(58, 44, 30, 0.6);
+  stroke-width: 0.08em;
+  stroke-dasharray: 0.16em 0.22em;
   vector-effect: non-scaling-stroke;
 }
 
@@ -41,18 +47,20 @@
   left: 50%;
   top: var(--clavo);
   z-index: 4;
-  width: 30px;
-  height: 36px;
-  margin: -15px 0 0 -15px;
+  width: 1.9em;
+  height: 2.25em;
+  margin: -0.94em 0 0 -0.94em;
   background: url("../../assets/estudio/clavo.webp") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
 }
 
 .ojillo {
   position: absolute;
   left: 50%;
-  top: 12px;
-  width: 38px;
-  height: 38px;
-  margin-left: -19px;
+  top: 0.75em;
+  width: 2.375em;
+  height: 2.375em;
+  margin-left: -1.1875em;
   background: url("../../assets/estudio/ojillo.webp") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
 }

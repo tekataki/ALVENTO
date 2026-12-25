@@ -1,3 +1,4 @@
+/* Panel modal: una superficie apenas más clara que la noche, con la orilla iluminada. */
 .dialog {
   position: fixed;
   inset: 0;
@@ -10,7 +11,7 @@
   border: 0;
   background: transparent;
   overflow: hidden;
-  color: var(--ink);
+  color: var(--texto);
 }
 
 .dialog::backdrop {
@@ -20,14 +21,14 @@
 .scrim {
   position: absolute;
   inset: 0;
-  background: rgba(6, 7, 9, 0.58);
+  background: var(--scrim);
 }
 
 .panel {
   position: absolute;
   display: flex;
   flex-direction: column;
-  background: var(--papel);
+  background: var(--noche-2);
   box-shadow: var(--shadow-panel);
   overflow: hidden;
   will-change: transform;
@@ -48,7 +49,7 @@
   margin: auto;
   width: var(--sheet-width, min(1040px, calc(100vw - 48px)));
   height: var(--sheet-height, fit-content);
-  max-height: min(760px, calc(100svh - 48px));
+  max-height: min(56rem, calc(100svh - 48px));
   border-radius: var(--radius-lg);
 }
 
@@ -59,27 +60,23 @@
     margin: 0;
     width: 100%;
     height: auto;
-    max-height: calc(100svh - 32px);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    max-height: calc(100svh - 24px);
+    border-radius: 26px 26px 0 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  .panel[data-placement="side"] {
-    height: auto;
-  }
-
+  /* La agarradera: la hoja también se cierra deslizándola hacia abajo. */
   .panel[data-placement="side"]::before,
   .panel[data-placement="center"]::before {
     content: "";
     position: absolute;
-    top: 8px;
+    top: 9px;
     left: 50%;
-    width: 40px;
+    width: 42px;
     height: 4px;
-    margin-left: -20px;
+    margin-left: -21px;
     border-radius: 4px;
     background: var(--line-control);
-    opacity: 0.55;
     z-index: 2;
   }
 }

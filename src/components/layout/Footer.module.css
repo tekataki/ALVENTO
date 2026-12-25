@@ -1,54 +1,81 @@
+/* Cierre: la noche se queda sola con la estrella. */
 .footer {
   position: relative;
-  overflow: hidden;
-  overflow: clip;
-  background: var(--black);
-  color: var(--hueso);
+  padding-top: clamp(20px, 3vw, 60px);
+}
+
+.star {
+  position: relative;
+  display: block;
+  width: min(84vw, 60svh, 700px);
+  aspect-ratio: 1;
+  /* La mezcla ocurre aquí adentro, sobre el mismo color de la página. */
+  isolation: isolate;
+  background: var(--noche);
+  margin: 0 auto clamp(-10px, -1vw, -30px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* El video trae fondo negro: al sumarse como luz, el negro desaparece. */
+.star img,
+.star video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+}
+
+.star video {
+  opacity: 0;
+}
+
+.star video[data-on] {
+  opacity: 1;
+}
+
+.star img[data-off] {
+  opacity: 0;
 }
 
 .inner {
-  padding-top: clamp(64px, 7vw, 116px);
+  display: grid;
+  justify-items: center;
+  gap: clamp(26px, 2.6vw, 48px);
   padding-bottom: max(26px, calc(env(safe-area-inset-bottom) + 14px));
 }
 
-.top {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 48px clamp(32px, 6vw, 110px);
-  align-items: start;
+.links ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px clamp(20px, 2.4vw, 48px);
 }
 
-.phrase {
-  width: min(100%, 540px);
-  height: auto;
-}
-
-.cols {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: space-between;
-  gap: 32px;
-}
-
-.list li a {
+.links a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 48px;
   font-size: 1.0625rem;
-  background: linear-gradient(currentColor, currentColor) no-repeat 0 78% / 0 1.5px;
+  font-weight: 550;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 74% / 0 1.5px;
   transition: background-size 0.5s var(--ease-wind);
 }
 
 @media (hover: hover) {
-  .list li a:hover {
+  .links a:hover {
     background-size: 100% 1.5px;
   }
 }
 
 .contact {
-  display: grid;
-  align-content: start;
-  gap: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 34px;
 }
 
 .wa {
@@ -65,46 +92,31 @@
   color: var(--whats);
 }
 
-.mark {
-  margin-top: clamp(28px, 4vw, 64px);
-}
-
-.wordmark {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
 .bottom {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  justify-self: stretch;
   gap: 6px 28px;
-  margin-top: clamp(22px, 3vw, 44px);
   padding-top: 22px;
-  border-top: 1px solid var(--line-dark);
+  border-top: 1px solid var(--line);
   font-size: 0.9375rem;
-  color: var(--muted-dark);
-}
-
-@media (max-width: 1023px) {
-  .top {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  color: var(--muted);
 }
 
 @media (max-width: 599px) {
-  .cols {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .contact {
-    grid-column: 1 / -1;
+  .links ul {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    gap: 0 44px;
   }
 
   .bottom {
     flex-direction: column;
-    padding-bottom: 48px;
+    align-items: center;
+    text-align: center;
+    /* Deja libre el botón flotante de los navegadores. */
+    padding-bottom: 40px;
   }
 }

@@ -53,7 +53,7 @@ test.describe("Pedir en tres toques", () => {
     await openWithoutIntro(page, "#prendas");
     await waitForHydration(page);
     const card = page.locator("#prendas").getByTestId("product-card").first();
-    await expect(card.getByText("S y XL agotadas")).toBeVisible();
+    await expect(card.getByTestId("card-size-XL")).toHaveAccessibleName("Talla XL, agotada");
     await card.getByTestId("card-size-M").click();
     await card.getByTestId("card-size-M").click();
     await expect.poll(() => cartCount(page)).toBe(2);
@@ -65,50 +65,85 @@ test.describe("Pedir en tres toques", () => {
     await expect.poll(() => cartCount(page)).toBe(1);
   });
 
-  test("la prenda se da la vuelta y se puede ver puesta", async ({ page }) => {
+  test("la prenda se gira: con un toque se voltea y con las flechas avanza de a poco", async ({ page }) => {
     await openWithoutIntro(page, "#prendas");
     await waitForHydration(page);
-    const card = page.locator("#prendas").getByTestId("product-card").nth(1);
-    await card.scrollIntoViewIfNeeded();
-    const turn = card.getByTestId("turn-btn");
-    await expect(turn).toHaveAccessibleName(/Ver (espalda|frente): Hoodie Estructura 01, Gris jaspe/);
-    await page.getByTestId("view-ella").click();
-    await expect(page.getByTestId("view-ella")).toHaveAttribute("aria-pressed", "true");
-    await expect(card.locator("[data-media-id], img").last()).toBeVisible();
-    await expect(turn).toHaveCount(0);
-    await page.getByTestId("view-prenda").click();
-    await expect(turn).toBeVisible();
+    const turn = page.locator("#prendas").getByTestId("turn-btn").first();
+    await expect(turn).toHaveAccessibleName(/Ver (espalda|frente): Hoodie Estructura 01, Negro/);
+    // Los cuadros de la vuelta bajan solos cuando la prenda se ve, y da una vuelta de presentación.
+    await expect.poll(() => page.locator("#prendas [data-modo]").first().getAttribute("data-modo"), { timeout: 15_000 }).toBe("cuadros");
+    await expect.poll(() => page.locator("#prendas [data-modo]").first().getAttribute("data-modo"), { timeout: 15_000 }).toBe("foto");
+    await turn.focus();
+    await page.keyboard.press("Enter");
+    await expect(turn).toHaveAccessibleName("Ver frente: Hoodie Estructura 01, Negro");
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => page.locator("#prendas [data-modo]").first().getAttribute("data-modo")).toBe("cuadros");
   });
 
-  test("el conjunto completo agrega las dos prendas", async ({ page }) => {
-    await openWithoutIntro(page);
+  test("arrastrar la gira y no estorba para bajar la página", async ({ page }, info) => {
+    test.skip(info.project.name !== "escritorio", "el gesto con dedo se prueba aparte");
+    await openWithoutIntro(page, "#prendas");
     await waitForHydration(page);
-    await page.getByTestId("fit-add").click();
-    await expect(page.getByText("Falta la talla de tu hoodie.")).toBeVisible();
-    await page.getByTestId("fit-hoodie-L").click();
-    await page.getByTestId("fit-pants-M").click();
-    await page.getByTestId("fit-add").click();
-    await expect.poll(() => cartCount(page)).toBe(2);
-    await page.getByTestId("fit-cart").click();
-    await expect(page.getByTestId("cart-panel").getByTestId("cart-line")).toHaveCount(2);
+    const giro = page.locator("#prendas [data-modo]").nth(1);
+    await giro.scrollIntoViewIfNeeded();
+    const box = (await giro.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
+    await page.waitForTimeout(1_500);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.5, { steps: 12 });
+    await expect(giro).toHaveAttribute("data-agarrada", "");
+    await page.mouse.up();
+    await expect(giro).not.toHaveAttribute("data-agarrada", "");
   });
 
-  test("tocar una prenda en la foto del hero abre su talla", async ({ page }) => {
-    await openWithoutIntro(page);
+  test("en celular hay una prenda al frente y las demás a un toque", async ({ page }, info) => {
+    test.skip(info.project.name === "escritorio", "solo celular");
+    await openWithoutIntro(page, "#prendas");
     await waitForHydration(page);
-    const spot = page.getByTestId("hero-spot").first();
-    await spot.click();
-    const quick = page.getByTestId("quick-view");
-    await expect(quick.getByRole("heading", { name: "Hoodie Estructura 01" })).toBeVisible();
-    await quick.getByTestId("add-to-cart").click();
-    await expect(quick.getByText("Primero elige tu talla.")).toBeVisible();
-    await quick.getByTestId("size-L").check({ force: true });
-    await quick.getByTestId("add-to-cart").click();
+    const shelf = page.locator("#prendas");
+    await expect(shelf.getByTestId("product-card").filter({ visible: true })).toHaveCount(1);
+    await shelf.getByRole("button", { name: "Pants Estructura 01, Negro" }).first().click();
+    await expect(shelf.getByTestId("product-card").filter({ visible: true })).toContainText("Pants Estructura 01");
+  });
+
+  test("el Drop 002 se aparta ahí mismo, sin cobrar nada", async ({ page }) => {
+    await openWithoutIntro(page, "#prendas-002");
+    await waitForHydration(page);
+    const card = page.locator("#prendas-002").getByTestId("product-card").first();
+    await expect(card).toContainText("Sudadera Órbita");
+    await expect(card.getByTestId("card-price")).toHaveText("Próximamente");
+    await card.getByTestId("card-size-M").click();
     await expect.poll(() => cartCount(page)).toBe(1);
-    await expect(quick.getByTestId("view-cart")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(quick).not.toHaveAttribute("open", "");
-    await expect(spot).toBeFocused();
+    const panel = await openCart(page);
+    await expect(panel.getByText("Apartados del Drop 002")).toBeVisible();
+    const text = await orderText(panel);
+    expect(text).toContain("Sudadera Órbita");
+    expect(text).not.toMatch(/\$\d/);
+  });
+
+  test("¿cuál sale primero?: se elige una pieza y se vota por WhatsApp", async ({ page }) => {
+    await openWithoutIntro(page, "#piezas-002");
+    await waitForHydration(page);
+    const section = page.locator("#piezas-002");
+    await expect(section.getByText("Confirmada para el 002")).toBeVisible();
+    await expect(section.getByTestId("apartar-btn")).toHaveAttribute("href", /#prendas-002$/);
+    const cara = section.getByTestId("elige-chaqueta-piloto");
+    if (await cara.isVisible()) await cara.click();
+    else await section.locator("[data-persona]").nth(1).hover();
+    await expect(section.getByText("En votación")).toBeVisible();
+    const href = (await section.getByTestId("want-btn").getAttribute("href")) ?? "";
+    expect(decodeURIComponent(href)).toContain("Voto por la Chaqueta Piloto para el Drop 002");
+  });
+
+  test("el hero es un video mudo que se detiene fuera de la pantalla", async ({ page, browserName }) => {
+    test.skip(browserName === "webkit", "el WebKit de pruebas no trae códecs de video");
+    await openWithoutIntro(page);
+    await waitForHydration(page);
+    const video = page.getByTestId("hero-video");
+    await expect(video).toHaveAttribute("data-on", "", { timeout: 15_000 });
+    expect(await video.evaluate((v: HTMLVideoElement) => v.muted && v.loop && !v.paused)).toBe(true);
+    await page.locator("#dudas").scrollIntoViewIfNeeded();
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
   });
 });
 
@@ -238,15 +273,51 @@ test.describe("Ficha", () => {
     await expect(page.locator("dialog[open]")).toHaveCount(0);
   });
 
-  test("las piezas del Drop 002 no se venden: se apartan con «Avísame cuando salga»", async ({ page }) => {
+  test("las piezas del Drop 002 se apartan: sin precio, en su propio grupo y con su mensaje", async ({ page }) => {
     await openWithoutIntro(page, "tienda/chaqueta-piloto/");
     await waitForHydration(page);
     await expect(page.getByTestId("product-price")).toHaveText("Próximamente, en el Drop 002");
-    await expect(page.getByTestId("add-to-cart")).toHaveCount(0);
-    await page.getByTestId("size-L").check({ force: true });
-    const href = (await page.locator("section[aria-label=Comprar]").getByTestId("want-btn").getAttribute("href")) ?? "";
-    expect(decodeURIComponent(href)).toContain("del Drop 002: Chaqueta Piloto (azul), talla L");
     await expect(page.getByText(/las fotos están hechas con IA/)).toBeVisible();
+    await page.getByTestId("size-L").check({ force: true });
+    await page.getByTestId("add-to-cart").click();
+    await expect.poll(() => cartCount(page)).toBe(1);
+    await page.getByTestId("view-cart").click();
+
+    const panel = page.getByTestId("cart-panel");
+    await expect(panel.getByTestId("cart-reserves")).toContainText("Apartados del Drop 002");
+    await expect(panel.getByTestId("cart-reserve")).toHaveCount(1);
+    // Sin nada que cobrar no hay total, ciudad ni factura que preguntar.
+    await expect(panel.getByTestId("cart-total")).toHaveCount(0);
+    await expect(panel.getByTestId("customer-city")).toHaveCount(0);
+    await expect(panel.getByTestId("invoice-toggle")).toHaveCount(0);
+    await expect(panel.getByTestId("whatsapp-checkout")).toContainText("Apartar por WhatsApp");
+    const text = await orderText(panel);
+    expect(text).toContain("Quiero apartar:");
+    expect(text).toContain("Azul · Talla L · Cant. 1");
+    expect(text).toContain("avísenme cuando salga");
+    expect(text).not.toMatch(/\$|Envío|Total/);
+  });
+
+  test("lo apartado viaja junto al pedido y no mueve el total", async ({ page }) => {
+    await openWithoutIntro(page, "tienda/hoodie-estructura-01/negro/");
+    await waitForHydration(page);
+    await page.getByTestId("size-M").check({ force: true });
+    await page.getByTestId("add-to-cart").click();
+    await expect.poll(() => cartCount(page)).toBe(1);
+    await openWithoutIntro(page, "tienda/");
+    await waitForHydration(page);
+    const orbita = page.getByTestId("product-card").filter({ hasText: "Sudadera Órbita" });
+    await expect(orbita.getByTestId("card-price")).toHaveText("Apártala");
+    await orbita.getByRole("button", { name: "Apartar talla M" }).click();
+    await expect.poll(() => cartCount(page)).toBe(2);
+
+    const panel = await openCart(page);
+    await expect(panel.getByTestId("cart-line")).toHaveCount(1);
+    await expect(panel.getByTestId("cart-reserve")).toHaveCount(1);
+    await expect(panel.getByTestId("cart-total")).toHaveText("$1,290");
+    const text = await orderText(panel);
+    expect(text).toContain("Total estimado: $1,290 MXN");
+    expect(text.indexOf("*Quiero apartar:*")).toBeGreaterThan(text.indexOf("Total estimado"));
   });
 });
 
@@ -285,8 +356,10 @@ test.describe("Menú, registro y contacto", () => {
     await expect(page.getByTestId("newsletter-code")).toContainText("VIENTO15");
     // Sin base de datos, la persona puede mandar su registro por WhatsApp.
     await expect(page.getByTestId("newsletter-whatsapp")).toHaveAttribute("href", /^https:\/\/wa\.me\/523412187008\?text=/);
-    await page.getByTestId("newsletter-apply").click();
+    // Ya entra solo al carrito, y la celebración se quita sin estorbar.
     await expect(page.getByTestId("newsletter-applied")).toBeVisible();
+    await expect(page.getByTestId("celebracion")).toHaveCount(0);
+    await expect(page.getByTestId("registro-etiqueta")).toHaveAttribute("data-lado", "reverso");
 
     const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
     expect(stored).not.toContain("prueba@alvento.mx");

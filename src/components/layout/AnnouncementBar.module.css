@@ -1,3 +1,4 @@
+/* La misma noche, con una línea finita: se lee si la buscas y no estorba si no. */
 .bar {
   position: fixed;
   top: var(--preview-h);
@@ -5,13 +6,14 @@
   right: 0;
   z-index: 51;
   height: var(--announce-h);
-  background: var(--ink);
-  color: var(--hueso);
+  background: var(--noche);
+  box-shadow: 0 1px 0 var(--line);
+  color: var(--muted);
   transition: transform 0.6s var(--ease-wind);
 }
 
 :global(html[data-scrolled]) .bar {
-  transform: translateY(-100%);
+  transform: translateY(calc(-100% - 1px));
 }
 
 :global(html[data-chrome-instant]) .bar {
@@ -32,15 +34,11 @@
   position: absolute;
   inset: 0;
   opacity: 0;
-  transform: translateY(60%);
-  transition:
-    opacity 0.35s var(--ease-out),
-    transform 0.6s var(--ease-wind);
+  transition: opacity 0.6s var(--ease-out);
 }
 
 .item[data-active] {
   opacity: 1;
-  transform: none;
 }
 
 .link {
@@ -59,10 +57,18 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-  text-decoration-thickness: 1px;
+  color: var(--hueso);
+  font-weight: 650;
+}
+
+.cta svg {
+  transition: transform 0.45s var(--ease-wind);
+}
+
+@media (hover: hover) {
+  .link:hover .cta svg {
+    transform: translateX(4px);
+  }
 }
 
 /* Celular: el mensaje corto a la derecha; todo el renglón se toca. */
@@ -70,7 +76,7 @@
   .link {
     justify-content: flex-end;
     gap: 7px;
-    padding-inline: 12px max(14px, env(safe-area-inset-right));
+    padding-inline: 12px max(var(--gutter), env(safe-area-inset-right));
     font-size: 0.875rem;
   }
 
@@ -84,10 +90,8 @@
 
   .short {
     display: inline;
-    font-weight: 650;
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-    text-decoration-thickness: 1px;
+    color: var(--hueso);
+    font-weight: 600;
   }
 
   .cta span {

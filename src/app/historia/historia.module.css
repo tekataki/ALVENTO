@@ -16,9 +16,6 @@
   display: grid;
   min-height: 100vh;
   min-height: 100svh;
-  overflow: hidden;
-  background: #17110b;
-  color: var(--hueso);
 }
 
 .heroMedia {
@@ -28,11 +25,14 @@
   overflow: hidden;
 }
 
+/* El atardecer se apaga en la noche: la foto no termina en una línea. */
 .heroMedia::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(14, 9, 5, 0.86), rgba(14, 9, 5, 0.32) 46%, rgba(14, 9, 5, 0.12) 78%);
+  inset: 0 0 -1px;
+  background:
+    linear-gradient(to top, var(--noche) 1%, rgba(11, 9, 8, 0.8) 24%, rgba(11, 9, 8, 0.3) 54%, transparent 78%),
+    linear-gradient(to bottom, rgba(11, 9, 8, 0.7), transparent 26%);
 }
 
 .heroText {
@@ -44,95 +44,104 @@
 
 .heroText h1 {
   max-width: 9em;
-  font-size: clamp(3rem, 1.2rem + 7.4vw, 8.6rem);
+  font-size: clamp(3.25rem, 1.2rem + 8.4vw, 13rem);
   font-weight: 850;
-  font-stretch: 120%;
-  letter-spacing: -0.055em;
-  line-height: 0.86;
+  font-stretch: 122%;
+  letter-spacing: -0.06em;
+  line-height: 0.85;
+  /* El rabito de la "p" no se encaja en el párrafo. */
+  margin-bottom: 0.13em;
 }
 
 .heroText p {
-  max-width: 44ch;
+  max-width: 40ch;
   font-size: clamp(1.125rem, 1rem + 0.5vw, 1.4375rem);
   line-height: 1.42;
 }
 
-/* ── Ideas ───────────────────────────────────────────────────────────────── */
+/* ── Ideas: la foto entra desde la orilla de la pantalla ─────────────────── */
 .chapters {
+  /* La luz se sale tantito de la orilla: que no ensanche la página en celular. */
+  overflow-x: clip;
   display: grid;
-  gap: clamp(72px, 9vw, 160px);
-  padding-block: clamp(72px, 9vw, 150px);
+  gap: clamp(72px, 7vw, 150px);
+  padding-block: var(--section);
 }
 
 .chapter {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: clamp(24px, 6vw, 110px);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: clamp(24px, 4.4vw, 110px);
   align-items: center;
 }
 
 .chapter:nth-child(even) {
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
+}
+
+.frame {
+  aspect-ratio: 16 / 10;
+  margin-left: calc(var(--gutter) * -1);
 }
 
 .chapter:nth-child(even) .frame {
   order: 2;
-}
-
-.frame {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: var(--radius-xl);
+  margin-inline: 0 calc(var(--gutter) * -1);
 }
 
 .chapter[data-shape="alta"] .frame {
-  aspect-ratio: 5 / 6;
+  aspect-ratio: 1 / 1.02;
 }
 
 .text h2 {
   font-size: var(--text-2xl);
   font-stretch: 118%;
-  letter-spacing: -0.042em;
+  letter-spacing: -0.045em;
 }
 
 .text p {
-  max-width: 40ch;
+  max-width: 34ch;
   margin-top: 20px;
-  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
   line-height: 1.5;
   color: var(--muted);
 }
 
 /* ── Cierre ──────────────────────────────────────────────────────────────── */
 .end {
-  padding-block: clamp(80px, 10vw, 170px);
-  background: var(--noche);
-  color: var(--hueso);
+  padding-bottom: calc(var(--section) * 0.5);
 }
 
 .end p {
-  max-width: 13em;
-  margin-bottom: 32px;
-  font-size: clamp(2.25rem, 1.2rem + 4.2vw, 5rem);
+  max-width: 14em;
+  margin-bottom: 34px;
+  font-size: clamp(2.5rem, 1.2rem + 5.4vw, 8rem);
   font-weight: 800;
-  font-stretch: 116%;
-  letter-spacing: -0.045em;
-  line-height: 0.96;
+  font-stretch: 118%;
+  letter-spacing: -0.05em;
+  line-height: 0.94;
+  text-wrap: balance;
 }
 
 @media (max-width: 899px) {
   .chapter,
   .chapter:nth-child(even) {
     grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 
+  .frame,
   .chapter:nth-child(even) .frame {
     order: 0;
+    margin-inline: calc(var(--gutter) * -1);
   }
 
   .frame,
   .chapter[data-shape="alta"] .frame {
-    aspect-ratio: 1 / 1.05;
+    aspect-ratio: 1 / 1.08;
+  }
+
+  .text p {
+    margin-top: 14px;
   }
 }

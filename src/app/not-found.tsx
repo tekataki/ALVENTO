@@ -19,7 +19,7 @@ export default function NotFound() {
           </Link>
         </div>
       </div>
-      <Escenario front="hoodie-negro-frente" back="hoodie-negro-espalda" home="back" alt="Hoodie negro de espaldas" label="Hoodie negro" sizes="(max-width: 899px) 92vw, 46vw" wall="404" />
+      <Escenario front="hoodie-negro-frente" back="hoodie-negro-espalda" home="back" alt="Hoodie negro de espaldas" label="Hoodie negro" sizes="(max-width: 899px) 96vw, 50vw" wall="404" className={styles.stage} />
     </div>
   );
 }

@@ -1,36 +1,39 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    ALVENTO · sistema visual
 
-   Un solo lugar: el jardín de la campaña. Atardecer (hero) → estudio arena, donde
-   flotan las prendas → papel hueso para leer y comprar → noche (Drop 002).
-   Todo gira: la prenda, el botón y los modelos. Es el gesto de la marca.
+   Un solo lugar: una noche cálida con una estrella. Todas las secciones comparten el mismo
+   fondo; lo que cambia es dónde pega la luz (ámbar del sol, arena del estudio, hueso de la
+   estrella). Nada de bloques de otro color: las luces siempre se apagan hacia la noche.
+   Todo gira: la prenda, el botón, los modelos y la estrella. Es el gesto de la marca.
+
+   El sitio es oscuro de origen (color-scheme: dark). Así el "modo oscuro forzado" de Samsung
+   Internet y Chrome en Android no le voltea los colores.
    ───────────────────────────────────────────────────────────────────────────── */
 
 :root {
-  /* Color: sacado de las fotos y de los bordados */
-  --black: #060709; /* noche del jardín */
-  --ink: #111114; /* felpa negra */
+  /* Fondos, de más lejos a más cerca */
+  --noche: #0b0908;
+  --noche-2: #14100d;
+  --cafe: #1e1813;
+  --cafe-2: #2b221b;
+  /* Luz */
+  --hueso: #efe8da; /* texto y botones: la estrella bordada */
+  --ambar: #f0b667; /* el sol del hero: acentos y brillos */
+  --arena: #cbb7a7; /* pared del estudio: solo como luz que se apaga hacia la noche */
   --white: #ffffff;
-  --hueso: #efe8da; /* la estrella bordada */
-  --papel: #f7f3ec; /* fondo para leer y comprar */
-  --noche: #090b11;
-  --noche-2: #12151d;
-  --arena: #cbb7a7; /* pared del estudio */
-  --arena-luz: #dfd0c4;
-  --arena-sombra: #a8917f;
-  --ambar: #f0b667; /* el sol del hero: solo en luces */
-  --muted: #5b554e; /* secundario sobre papel: 6.7:1 */
-  --muted-arena: #45392f; /* secundario sobre arena: 6:1 */
-  --muted-dark: #a9a59d; /* secundario sobre noche: 8:1 */
-  --line: #e2dacd;
-  --line-control: #8d8479; /* bordes de controles: 3.4:1 */
-  --line-dark: rgba(239, 232, 218, 0.18);
-  --surface: #eee7dc;
-  --sand: #eee6da;
-  --sand-deep: #e2d6c7;
-  --smoke: #14161c;
-  --scrim: rgba(6, 7, 9, 0.62);
+  /* Texto */
+  --texto: var(--hueso);
+  --muted: #b8ad9d; /* secundario: 8.9:1 sobre la noche */
+  --tinta: #14100d; /* texto sobre hueso */
+  /* Orillas y superficies transparentes */
+  --line: rgba(239, 232, 218, 0.14);
+  --line-control: rgba(239, 232, 218, 0.46); /* bordes de controles: 4:1 */
+  --vidrio: rgba(239, 232, 218, 0.06);
+  --vidrio-2: rgba(239, 232, 218, 0.12);
+  --surface: var(--cafe);
+  --scrim: rgba(6, 5, 4, 0.72);
   --whats: #25d366;
+  --error: #ffb4a2;
 
   /* Tipografía: Archivo variable. La versión ancha es la de los bordados de la Piloto. */
   --font-sans: var(--font-archivo), "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -41,30 +44,29 @@
   --text-sm: 0.9375rem; /* 15 */
   --text-md: 1.0625rem; /* 17 */
   --text-lg: 1.25rem; /* 20 */
-  --text-xl: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem);
-  --text-2xl: clamp(2.2rem, 1.3rem + 3.9vw, 4.6rem);
-  --text-serif: clamp(2.6rem, 1.5rem + 5vw, 6.25rem);
+  --text-xl: clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem);
+  --text-2xl: clamp(2.45rem, 1.35rem + 4.3vw, 6.5rem);
+  --text-serif: clamp(2.6rem, 1.5rem + 5vw, 7.5rem);
 
-  /* Espacio y retícula */
-  --gutter: clamp(16px, 3.4vw, 48px);
-  --gap: clamp(12px, 1.6vw, 24px);
-  --section: clamp(76px, 9vw, 148px);
-  --header-h: 72px;
+  /* Espacio y retícula: de orilla a orilla, sin ancho máximo */
+  --gutter: clamp(18px, 4.2vw, 112px);
+  --gap: clamp(12px, 1.6vw, 32px);
+  --section: clamp(84px, 9vw, 190px);
+  --header-h: 76px;
   --preview-h: 0px;
   --announce-h: 36px;
   --chrome-top: calc(var(--preview-h) + var(--announce-h));
   --header-offset: calc(var(--header-h) + var(--chrome-top));
-  --max: 1680px;
 
   /* Forma */
   --radius-sm: 10px;
   --radius: 14px;
   --radius-lg: 22px;
   --radius-pill: 999px;
-  --radius-card: clamp(14px, 1.3vw, 20px);
-  --radius-xl: clamp(20px, 2vw, 32px);
+  --radius-card: clamp(14px, 1.3vw, 24px);
+  --radius-xl: clamp(20px, 2vw, 36px);
   --touch: 48px;
-  --shadow-panel: 0 30px 80px rgba(30, 20, 12, 0.3), 0 2px 6px rgba(30, 20, 12, 0.1);
+  --shadow-panel: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--line);
 
   /* Movimiento */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -74,12 +76,12 @@
   --base: 240ms;
   --slow: 560ms;
 
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 @media (max-width: 767px) {
   :root {
-    --header-h: 62px;
+    --header-h: 64px;
     --announce-h: 34px;
   }
 }
@@ -99,16 +101,20 @@
 }
 
 html {
+  /* En monitores grandes todo crece junto (1440 → 16 px, 2560 → 21 px); respeta el tamaño que elija cada quien. */
+  font-size: clamp(100%, 0.42vw + 62.5%, 137.5%);
+  background: var(--noche);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--header-offset) + 16px);
+  /* Al llegar a un ancla la barra de avisos ya se recogió: solo estorba el encabezado. */
+  scroll-padding-top: calc(var(--header-h) + 8px);
   scrollbar-gutter: stable;
 }
 
 body {
   margin: 0;
-  background: var(--papel);
-  color: var(--ink);
+  background: var(--noche);
+  color: var(--texto);
   font-family: var(--font-sans);
   font-size: var(--text-md);
   line-height: 1.5;
@@ -189,9 +195,9 @@ html[data-scroll-lock] {
 
 /* ── Foco visible: doble anillo legible sobre negro y sobre blanco ───────── */
 :where(html:not([data-dedo])) :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--hueso);
   outline-offset: 3px;
-  box-shadow: 0 0 0 5px var(--white);
+  box-shadow: 0 0 0 5px var(--noche);
   border-radius: 4px;
 }
 
@@ -201,9 +207,10 @@ html[data-dedo] :focus-visible {
   outline: none;
 }
 
-:where(html:not([data-dedo])) :is(.on-dark, [data-tone="dark"]) :focus-visible {
-  outline-color: var(--white);
-  box-shadow: 0 0 0 5px var(--black);
+/* Sobre papel (el ticket y la etiqueta) el anillo va en tinta. */
+:where(html:not([data-dedo])) .en-papel :focus-visible {
+  outline-color: var(--tinta);
+  box-shadow: 0 0 0 5px var(--hueso);
 }
 
 /* ── Utilidades ───────────────────────────────────────────────────────────── */
@@ -226,8 +233,8 @@ html[data-dedo] :focus-visible {
   z-index: 200;
   padding: 12px 18px;
   border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--white);
+  background: var(--hueso);
+  color: var(--tinta);
   font-weight: 600;
   transform: translateY(-160%);
   transition: transform var(--fast) var(--ease-out);
@@ -239,9 +246,7 @@ html[data-dedo] :focus-visible {
 
 .container {
   width: 100%;
-  max-width: var(--max);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
 }
 
 .mono {
@@ -268,10 +273,10 @@ html[data-dedo] :focus-visible {
    Variables: --btn-bg/fg/border y --btn-arco (color de la órbita).
    ─────────────────────────────────────────────────────────────────────────── */
 .btn {
-  --btn-bg: var(--ink);
-  --btn-fg: var(--hueso);
-  --btn-border: var(--ink);
-  --btn-arco: var(--ink);
+  --btn-bg: var(--hueso);
+  --btn-fg: var(--tinta);
+  --btn-border: var(--hueso);
+  --btn-arco: var(--ambar);
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -337,9 +342,9 @@ html[data-dedo] :focus-visible {
 
 .btn[disabled],
 .btn[aria-disabled="true"] {
-  --btn-bg: #ddd4c8;
-  --btn-fg: #6a6259;
-  --btn-border: #ddd4c8;
+  --btn-bg: var(--cafe-2);
+  --btn-fg: #a89c8c;
+  --btn-border: var(--cafe-2);
   cursor: not-allowed;
   transform: none;
 }
@@ -409,15 +414,15 @@ html[data-dedo] :focus-visible {
 
 .btn--ghost {
   --btn-bg: transparent;
-  --btn-fg: var(--ink);
+  --btn-fg: var(--hueso);
   --btn-border: var(--line-control);
 }
 
 .btn--light {
   --btn-bg: var(--hueso);
-  --btn-fg: var(--ink);
+  --btn-fg: var(--tinta);
   --btn-border: var(--hueso);
-  --btn-arco: var(--hueso);
+  --btn-arco: var(--ambar);
 }
 
 .btn--glass {
@@ -444,7 +449,7 @@ html[data-dedo] :focus-visible {
 }
 
 .icon-btn:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--vidrio-2);
 }
 
 .link {

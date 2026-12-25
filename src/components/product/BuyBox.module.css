@@ -1,24 +1,33 @@
 .box {
   display: grid;
+  container-type: inline-size;
 }
 
 .name {
-  font-size: clamp(2.125rem, 1.4rem + 2.3vw, 3.5rem);
+  /* Mide lo que su columna: "Estructura 01" siempre cabe en un renglón. */
+  font-size: clamp(2.25rem, 12.2cqi, 6rem);
   font-weight: 800;
-  font-stretch: 118%;
-  letter-spacing: -0.045em;
-  line-height: 0.96;
+  font-stretch: 120%;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
 }
 
 .price {
-  margin-top: 14px;
-  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  margin-top: 16px;
+  font-size: clamp(1.5rem, 1.2rem + 0.8vw, 2rem);
   font-weight: 700;
   letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.price[data-reserve] {
+  color: var(--ambar);
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
 }
 
 .summary {
-  max-width: 42ch;
+  max-width: 40ch;
   margin-top: 10px;
   font-size: 1.125rem;
   line-height: 1.45;
@@ -28,13 +37,13 @@
 .group {
   position: relative;
   min-width: 0;
-  margin: 24px 0 0;
+  margin: 26px 0 0;
   padding: 0;
   border: 0;
 }
 
 .group legend {
-  margin-bottom: 9px;
+  margin-bottom: 10px;
   padding: 0;
   font-weight: 650;
 }
@@ -51,8 +60,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
-  padding: 0 18px 0 13px;
+  min-height: 50px;
+  padding: 0 20px 0 14px;
   border-radius: var(--radius-pill);
   box-shadow: inset 0 0 0 1px var(--line-control);
   font-weight: 600;
@@ -72,12 +81,12 @@
 }
 
 .color:has(input:checked) {
-  box-shadow: inset 0 0 0 2.5px var(--ink);
+  box-shadow: inset 0 0 0 2px var(--hueso);
 }
 
 .color:has(input:focus-visible),
 .size:has(input:focus-visible) {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--hueso);
   outline-offset: 3px;
 }
 
@@ -85,7 +94,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px rgba(20, 14, 9, 0.2);
+  box-shadow: 0 0 0 1px rgba(239, 232, 218, 0.4);
 }
 
 /* ── Talla ───────────────────────────────────────────────────────────────── */
@@ -94,7 +103,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 44px;
+  min-height: 48px;
   margin-top: -10px;
 }
 
@@ -103,12 +112,16 @@
 }
 
 .guide {
-  min-height: 44px;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  min-height: 48px;
+  color: var(--muted);
+  font-weight: 550;
   text-decoration: underline;
   text-decoration-color: var(--line-control);
   text-underline-offset: 0.25em;
+}
+
+.guide:hover {
+  color: var(--hueso);
 }
 
 .sizes {
@@ -121,46 +134,53 @@
   position: relative;
   display: grid;
   place-items: center;
-  height: 58px;
+  height: max(60px, 3.6rem);
   overflow: hidden;
+  border: 1px solid var(--line-control);
   border-radius: 14px;
-  background: #fffdf9;
-  box-shadow: inset 0 0 0 1px var(--line-control);
-  font-size: 1.125rem;
-  font-weight: 700;
+  font-size: 1.1875rem;
+  font-weight: 650;
   font-stretch: 108%;
   cursor: pointer;
   transition:
     background-color 0.22s var(--ease-out),
     color 0.22s var(--ease-out),
-    box-shadow 0.22s var(--ease-out);
+    border-color 0.22s var(--ease-out),
+    transform 0.16s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (hover: hover) {
   .size:not([data-off]):hover {
-    box-shadow: inset 0 0 0 2px var(--ink);
+    border-color: var(--hueso);
+    background: var(--vidrio-2);
   }
 }
 
-.size:has(input:checked) {
-  background: var(--ink);
-  color: var(--hueso);
+.size:not([data-off]):active {
+  transform: scale(0.96);
+}
+
+.size:has(input:checked),
+.size:has(input:checked):hover {
+  border-color: var(--hueso);
+  background: var(--hueso);
+  color: var(--tinta);
 }
 
 .size[data-off] {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px rgba(40, 28, 18, 0.2);
-  color: rgba(40, 28, 18, 0.62);
+  border-color: var(--line);
+  color: rgba(239, 232, 218, 0.42);
   cursor: not-allowed;
 }
 
 .size[data-off]::after {
   content: "";
   position: absolute;
-  left: 14%;
-  right: 14%;
+  left: 18%;
+  right: 18%;
   top: 50%;
-  height: 1.5px;
+  height: 1px;
   background: currentColor;
   transform: rotate(-24deg);
 }
@@ -171,21 +191,8 @@
   font-weight: 600;
 }
 
-.star {
-  width: 20px;
-  height: auto;
-  transition: transform 0.8s var(--ease-wind);
-}
-
-@media (hover: hover) {
-  .want:hover .star {
-    transform: rotate(180deg) scale(1.15);
-  }
-}
-
 .note {
-  margin-top: 14px;
-  font-size: 0.9375rem;
+  margin-top: 16px;
   line-height: 1.45;
   color: var(--muted);
 }

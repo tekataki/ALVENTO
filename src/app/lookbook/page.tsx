@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import fundido from "@/components/catalog/Fundido.module.css";
 import { Photo } from "@/components/Photo";
 import { ScrollScene } from "@/components/story/ScrollScene";
 import { ArrowIcon } from "@/components/ui/icons";
@@ -32,14 +33,14 @@ export default async function LookbookPage() {
     <ScrollScene className={styles.page} aria-labelledby="looks-title">
       <div className="container">
         <h1 id="looks-title" className={styles.title}>
-          Así se ven puestos.
+          Así se ven puestos
         </h1>
         <ul className={styles.grid}>
           {looks.map((look, i) => {
             const { items } = look;
             return (
               <li key={look.id} className={styles.look} data-reveal={i > 2 ? "" : undefined}>
-                <Photo id={look.image} sizes="(max-width: 767px) 92vw, 32vw" priority={i < 2} className={styles.picture} imgClassName={styles.img} />
+                <Photo id={look.image} sizes="(max-width: 599px) 100vw, (max-width: 1099px) 48vw, 32vw" priority={i < 2} className={`${styles.picture} ${fundido.fundido}`} imgClassName={styles.img} />
                 {items.length ? (
                   <p className={styles.items}>
                     {items.map(({ product, color }) => (

@@ -41,12 +41,12 @@ export function useCheckout() {
   const resetTimer = useRef<number | null>(null);
 
   // La referencia cambia cuando cambia el contenido del carrito.
-  const signature = cart.ready.map((l) => `${l.variant.id}:${l.line.quantity}`).join("|");
+  const signature = [...cart.ready, ...cart.reserves].map((l) => `${l.reserve ? "a:" : ""}${l.variant.id}:${l.line.quantity}`).join("|");
   const reference = useMemo(() => (signature ? createReference(seededRandom(signature)) : ""), [signature]);
 
   const order = useMemo(
     () =>
-      cart.ready.length
+      cart.ready.length || cart.reserves.length
         ? buildOrderRequest({
             cart,
             reference,
@@ -57,9 +57,10 @@ export function useCheckout() {
             promoCode,
             invoiceRequested,
             customer,
+            drops: catalog.drops,
           })
         : null,
-    [cart, catalog.source, reference, promoCode, invoiceRequested, customer],
+    [cart, catalog.source, catalog.drops, reference, promoCode, invoiceRequested, customer],
   );
 
   // El cupón viaja aunque todo sea por cotizar (buildOrderMessage lo anota).

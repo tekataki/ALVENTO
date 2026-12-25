@@ -10,20 +10,20 @@
 .toggle {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   height: 100%;
   padding: 0 14px 0 max(var(--gutter), env(safe-area-inset-left));
-  background: var(--ink);
-  color: var(--hueso);
+  background: var(--noche);
+  color: var(--muted);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 550;
   line-height: 1;
 }
 
 .toggle::before {
   content: "";
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--ambar);
 }
@@ -45,8 +45,7 @@
 
 @media (hover: hover) {
   .toggle:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
+    color: var(--hueso);
   }
 }
 
@@ -54,19 +53,19 @@
   position: absolute;
   left: max(10px, calc(var(--gutter) - 16px));
   top: calc(100% + 8px);
-  width: min(320px, calc(100vw - 20px));
+  width: min(21rem, calc(100vw - 20px));
   padding: 18px;
   border-radius: 18px;
-  background: var(--ink);
+  background: var(--cafe);
   color: var(--hueso);
   font-size: 0.9375rem;
-  line-height: 1.42;
+  line-height: 1.45;
   box-shadow: var(--shadow-panel);
 }
 
 .replay {
-  min-height: 44px;
-  margin-top: 8px;
+  min-height: 48px;
+  margin-top: 6px;
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 0.25em;

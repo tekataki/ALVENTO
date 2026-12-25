@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Estrella } from "@/components/brand/Emblema";
 import { useStore } from "@/components/store/StoreProvider";
 import { ArrowIcon, CheckIcon, WhatsAppIcon } from "@/components/ui/icons";
-import { availabilityOf, checkPurchasable, colorOf, dropOf, priceOf, soldOutLabel, variantsOfColor } from "@/lib/catalog/queries";
+import { checkPurchasable, colorOf, dropOf, priceOf, variantsOfColor } from "@/lib/catalog/queries";
 import type { Product, SizeCode } from "@/lib/catalog/types";
-import { wantMessage, whatsappLink } from "@/lib/checkout/whatsapp";
+import { whatsappLink } from "@/lib/checkout/whatsapp";
 import { gsap, prefersReducedMotion } from "@/lib/motion";
 import { Price } from "./Price";
 import styles from "./BuyBox.module.css";
@@ -23,7 +22,7 @@ interface Props {
 
 /**
  * Lo necesario para pedir una prenda: qué es, cuánto cuesta, color, talla y un botón.
- * Si es de un drop que no ha abierto, el botón cambia a "Avísame cuando salga", por WhatsApp.
+ * Si es de un drop que viene, el mismo camino la aparta: sin precio y sin pagar nada.
  */
 export function BuyBox({ product, colorId, onColorChange, onAdded, headingLevel = "h1", titleId }: Props) {
   const { catalog, allowReference, addToCart, openPanel, openSizeGuide } = useStore();
@@ -33,20 +32,18 @@ export function BuyBox({ product, colorId, onColorChange, onAdded, headingLevel 
   const [message, setMessage] = useState("");
   const [done, setDone] = useState(false);
 
+  const checksOf = (id: string) => variantsOfColor(product, id).map((variant) => ({ variant, check: checkPurchasable(catalog, product, variant, allowReference) }));
   const color = colorOf(product, colorId);
-  const variants = variantsOfColor(product, color.id);
-  const selected = variants.find((v) => v.size === size) ?? null;
+  const sizes = checksOf(color.id);
+  const selected = sizes.find((s) => s.variant.size === size)?.variant ?? null;
   const drop = dropOf(catalog, product);
-  const sample = variants[0];
-  const first = sample ? checkPurchasable(catalog, product, sample, allowReference) : null;
-  const upcoming = Boolean(first && !first.ok && first.reason === "drop_not_live");
-  const closed = !first || (!first.ok && first.reason === "not_published");
-  const soldOut = variants.length > 0 && variants.every((v) => ["sold_out", "unavailable"].includes(availabilityOf(v)));
-  const quote = !upcoming && priceOf(product, selected, allowReference).cents === null;
+  const reserve = sizes.some(({ check }) => check.ok && check.reserve);
+  const closed = !sizes.length || sizes.every(({ check }) => !check.ok && (check.reason === "not_published" || check.reason === "drop_not_live"));
+  const soldOut = !closed && sizes.every(({ check }) => !check.ok);
+  const quote = !reserve && !closed && priceOf(product, selected, allowReference).cents === null;
 
   const phone = catalog.settings.whatsapp.status === "confirmed" ? catalog.settings.whatsapp.phone : null;
   const askUrl = whatsappLink(phone, `Hola, ALVENTO 👋 Tengo una duda de ${product.name} (${color.name.toLowerCase()}${size ? `, talla ${size}` : ""}): `);
-  const wantUrl = whatsappLink(phone, wantMessage(product.name, color.name, drop?.code, size));
 
   // "Listo" dura lo que alguien tarda en verlo; luego se puede agregar otra.
   useEffect(() => {
@@ -57,8 +54,7 @@ export function BuyBox({ product, colorId, onColorChange, onAdded, headingLevel 
 
   const pickColor = (next: string) => {
     if (size) {
-      const v = variantsOfColor(product, next).find((x) => x.size === size);
-      if (!v || ["sold_out", "unavailable"].includes(availabilityOf(v))) {
+      if (!checksOf(next).some((s) => s.variant.size === size && s.check.ok)) {
         setMessage(`En ${colorOf(product, next).name.toLowerCase()} no queda talla ${size}. Elige otra.`);
         setSize(null);
       } else {
@@ -90,16 +86,15 @@ export function BuyBox({ product, colorId, onColorChange, onAdded, headingLevel 
   };
 
   const Heading = headingLevel;
-  const stock = selected?.stock ?? null;
-  const gone = upcoming ? "" : soldOutLabel(variants);
+  const stock = reserve ? null : (selected?.stock ?? null);
 
   return (
     <div className={styles.box}>
       <Heading id={titleId} className={styles.name}>
         {product.name}
       </Heading>
-      <p className={styles.price} data-testid="product-price">
-        {upcoming ? `Próximamente, en el ${drop?.code ?? "siguiente drop"}` : <Price product={product} variant={selected} allowReference={allowReference} />}
+      <p className={styles.price} data-reserve={reserve ? "" : undefined} data-testid="product-price">
+        {reserve ? `Próximamente, en el ${drop?.code ?? "siguiente drop"}` : closed ? "No disponible por ahora" : <Price product={product} variant={selected} allowReference={allowReference} />}
       </p>
       <p className={styles.summary}>
         {product.summary}
@@ -124,7 +119,7 @@ export function BuyBox({ product, colorId, onColorChange, onAdded, headingLevel 
       {closed ? null : (
         <div className={styles.group}>
           <div className={styles.sizeHead}>
-            <p id={`${uid}-size`}>{upcoming ? "¿Qué talla eres?" : "Talla"}</p>
+            <p id={`${uid}-size`}>Talla</p>
             {product.sizeGuide ? (
               <button type="button" className={styles.guide} onClick={(e) => openSizeGuide(product.id, e.currentTarget)}>
                 Guía de tallas
@@ -132,58 +127,50 @@ export function BuyBox({ product, colorId, onColorChange, onAdded, headingLevel 
             ) : null}
           </div>
           <div ref={sizesRef} className={styles.sizes} role="radiogroup" aria-labelledby={`${uid}-size`} aria-describedby={`${uid}-msg`}>
-            {variants.map((v) => {
-              const off = !upcoming && ["sold_out", "unavailable"].includes(availabilityOf(v));
-              return (
-                <label key={v.id} className={styles.size} data-off={off ? "" : undefined} data-talla="">
-                  <input
-                    type="radio"
-                    name={`${uid}-size`}
-                    value={v.size}
-                    checked={size === v.size}
-                    disabled={off}
-                    onChange={() => {
-                      setSize(v.size);
-                      setMessage("");
-                      setDone(false);
-                    }}
-                    aria-label={off ? `${v.size}, agotada` : v.size}
-                    data-testid={`size-${v.size}`}
-                  />
-                  <span>{v.size}</span>
-                </label>
-              );
-            })}
+            {sizes.map(({ variant: v, check }) => (
+              <label key={v.id} className={styles.size} data-off={check.ok ? undefined : ""} data-talla="">
+                <input
+                  type="radio"
+                  name={`${uid}-size`}
+                  value={v.size}
+                  checked={size === v.size}
+                  disabled={!check.ok}
+                  onChange={() => {
+                    setSize(v.size);
+                    setMessage("");
+                    setDone(false);
+                  }}
+                  aria-label={check.ok ? v.size : `${v.size}, agotada`}
+                  data-testid={`size-${v.size}`}
+                />
+                <span>{v.size}</span>
+              </label>
+            ))}
           </div>
         </div>
       )}
 
       <p id={`${uid}-msg`} className={styles.message} role="status">
-        {message || (stock !== null && stock > 0 && stock <= 2 ? (stock === 1 ? "Queda 1 pieza." : `Quedan ${stock} piezas.`) : gone && !soldOut ? `${gone}.` : "")}
+        {message || (stock !== null && stock > 0 && stock <= 2 ? (stock === 1 ? "Queda 1 pieza." : `Quedan ${stock} piezas.`) : "")}
       </p>
 
-      {upcoming ? (
-        wantUrl ? (
-          <a href={wantUrl} target="_blank" rel="noopener noreferrer" className={`btn btn--lg btn--block ${styles.want}`} data-testid="want-btn">
-            <Estrella className={styles.star} />
-            Avísame cuando salga
-            <span className="sr-only">, abre WhatsApp en otra pestaña</span>
-          </a>
-        ) : null
-      ) : closed ? null : done ? (
+      {closed ? null : done ? (
         <button type="button" className="btn btn--lg btn--block" onClick={(e) => openPanel("cart", e.currentTarget)} data-testid="view-cart">
-          <CheckIcon size={20} /> Listo, ver mi carrito
+          <CheckIcon size={20} /> {reserve ? "Apartada, ver mi carrito" : "Listo, ver mi carrito"}
           <ArrowIcon className="btn__arrow" />
         </button>
       ) : (
         <button type="button" className="btn btn--lg btn--block" onClick={add} disabled={soldOut} data-testid="add-to-cart">
-          {soldOut ? "Agotado en este color" : "Agregar al carrito"}
+          {soldOut ? "Agotado en este color" : reserve ? "Apártala" : "Agregar al carrito"}
         </button>
       )}
 
-      {upcoming ? (
-        <p className={styles.note}>Mándanos el mensaje y te escribimos en cuanto se pueda pedir. Sigue en diseño y las fotos están hechas con IA: la prenda final puede cambiar.</p>
-      ) : askUrl ? (
+      {reserve ? (
+        <p className={styles.note}>
+          No pagas nada: te escribimos cuando salga, con su precio. Sigue en diseño y las fotos están hechas con IA, así que la prenda final puede cambiar.
+        </p>
+      ) : null}
+      {askUrl ? (
         <a href={askUrl} target="_blank" rel="noopener noreferrer" className={styles.ask} data-testid="ask-whatsapp">
           <WhatsAppIcon size={20} /> ¿Dudas? Pregúntanos
           <span className="sr-only"> por WhatsApp, se abre en otra pestaña</span>

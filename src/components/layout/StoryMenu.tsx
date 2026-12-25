@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { Wordmark } from "@/components/brand/Wordmark";
+import { Emblema } from "@/components/brand/Emblema";
 import { confirmedWhatsApp, formatWhatsAppDisplay } from "@/components/community/channels";
 import { SocialLinks } from "@/components/community/SocialLinks";
 import { Photo } from "@/components/Photo";
@@ -20,9 +20,9 @@ const trimSlash = (path: string) => (path.length > 1 ? path.replace(/\/+$/, "") 
 const isPlainClick = (e: MouseEvent) => !(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 
 /**
- * Menú (panel "menu"): los lugares de la tienda en letra grande. Pantalla completa en celular;
- * en compu, un panel con la foto del enlace que estás viendo. <dialog> nativo: Escape, foco
- * atrapado y regreso del foco a la hamburguesa (closePanel).
+ * Menú (panel "menu"): los lugares de la tienda en letra grande, a pantalla completa. La foto
+ * del enlace que estás viendo es la única luz. <dialog> nativo: Escape, foco atrapado y regreso
+ * del foco a la hamburguesa (closePanel).
  */
 export function StoryMenu() {
   const { panel, closePanel, openPanel, cart, hydrated, catalog } = useStore();
@@ -38,7 +38,14 @@ export function StoryMenu() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const openRef = useRef(open);
-  const [shot, setShot] = useState<{ active: string | null; prev: string | null }>({ active: menuLinks[0]!.id, prev: null });
+  // Empieza en la página donde estás; en la portada, en la tienda.
+  const here = menuLinks.find((l) => !l.href.includes("#") && (pathname === trimSlash(l.href) || pathname.startsWith(`${trimSlash(l.href)}/`)))?.id ?? menuLinks[0]!.id;
+  const [shot, setShot] = useState<{ active: string | null; prev: string | null }>({ active: here, prev: null });
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setShot({ active: here, prev: null });
+  }
 
   useEffect(() => {
     openRef.current = open;
@@ -53,10 +60,9 @@ export function StoryMenu() {
 
     tlRef.current?.kill();
     const reduced = prefersReducedMotion();
-    const wide = window.matchMedia("(min-width: 1024px)").matches;
-    // Móvil: cortina que baja. Escritorio: el panel se abre desde la hamburguesa (izquierda).
-    const hidden = wide ? "inset(0% 100% 0% 0% round 24px)" : "inset(0% 0% 100% 0% round 0px)";
-    const shown = wide ? "inset(0% 0% 0% 0% round 24px)" : "inset(0% 0% 0% 0% round 0px)";
+    // La noche baja como cortina, en celular y en compu.
+    const hidden = "inset(0% 0% 100% 0%)";
+    const shown = "inset(0% 0% 0% 0%)";
     const body = box.querySelector<HTMLElement>("[data-body]");
     const lines = Array.from(box.querySelectorAll<HTMLElement>("[data-line]"));
     const reveal = Array.from(box.querySelectorAll<HTMLElement>("[data-reveal]"));
@@ -78,7 +84,8 @@ export function StoryMenu() {
         tl.fromTo([scrim, box], { opacity: 0 }, { opacity: 1, duration: 0.18, ease: "power1.out" });
       } else {
         tl.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0)
-          .fromTo(box, { clipPath: hidden }, { clipPath: shown, duration: wide ? 0.78 : 0.7, ease: "alvento-in-out" }, 0)
+          .fromTo(box, { clipPath: hidden }, { clipPath: shown, duration: 0.72, ease: "alvento-in-out" }, 0)
+          .fromTo(box.querySelector("[data-star]"), { rotationY: -360 }, { rotationY: 0, duration: 1.4, ease: "alvento", clearProps: "transform" }, 0.1)
           .fromTo(lines, { yPercent: 118 }, { yPercent: 0, duration: 0.95, stagger: 0.055, ease: "alvento" }, 0.24)
           .fromTo(reveal, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.035, ease: "alvento" }, 0.34);
       }
@@ -183,7 +190,17 @@ export function StoryMenu() {
     >
       <div ref={scrimRef} className={styles.scrim} onClick={() => closePanel()} aria-hidden="true" />
 
-      <div ref={panelRef} className={`${styles.panel} on-dark`} data-tone="dark">
+      <div ref={panelRef} className={styles.panel}>
+        <div className={styles.visual} aria-hidden="true">
+          {menuLinks.map((link) =>
+            link.image ? (
+              <div key={link.id} className={styles.shot} data-state={link.id === shot.active ? "active" : link.id === shot.prev ? "prev" : undefined}>
+                {open || link.id === shot.active ? <Photo id={link.image} sizes="(min-width: 1024px) 62vw, 100vw" alt="" className={styles.shotPicture} imgClassName={styles.shotImg} /> : null}
+              </div>
+            ) : null,
+          )}
+        </div>
+
         <div className={styles.bar}>
           <button
             ref={closeRef}
@@ -197,7 +214,7 @@ export function StoryMenu() {
           </button>
 
           <Link href="/" className={styles.logo} aria-label="ALVENTO, inicio" onClick={navigate}>
-            <Wordmark decorative className={styles.wordmark} />
+            <Emblema className={styles.star} data-star="" />
           </Link>
 
           <button
@@ -235,6 +252,7 @@ export function StoryMenu() {
                         data-testid={`menu-link-${link.id}`}
                         onClick={navigate}
                         onPointerEnter={() => show(link.id)}
+                        onPointerDown={() => show(link.id)}
                         onFocus={() => show(link.id)}
                       >
                         <span data-line>{link.label}</span>
@@ -258,17 +276,6 @@ export function StoryMenu() {
               ) : null}
               <SocialLinks social={catalog.settings.social} variant="icons" tone="dark" />
             </div>
-          </div>
-
-          <div className={styles.visual} aria-hidden="true">
-            {menuLinks.map((link) =>
-              link.image ? (
-                <div key={link.id} className={styles.shot} data-state={link.id === shot.active ? "active" : link.id === shot.prev ? "prev" : undefined}>
-                  {/* Solo se ve (y se descarga) desde 1024 px: en pantallas menores es display: none. */}
-                  <Photo id={link.image} sizes="(min-width: 1024px) 40vw, 1px" alt="" className={styles.shotPicture} imgClassName={styles.shotImg} />
-                </div>
-              ) : null,
-            )}
           </div>
         </div>
       </div>

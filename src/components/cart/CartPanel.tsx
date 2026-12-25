@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { Estrella } from "@/components/brand/Emblema";
 import { useStore } from "@/components/store/StoreProvider";
 import { Sheet } from "@/components/ui/Sheet";
 import { CloseIcon, CopyIcon, InfoIcon, WhatsAppIcon } from "@/components/ui/icons";
 import type { ResolvedLine } from "@/lib/cart/cart";
+import type { Catalog } from "@/lib/catalog/types";
 import { canPayByCard } from "@/lib/checkout/card";
 import { formatMXN } from "@/lib/money";
 import { gsap, MOTION_OK, prefersReducedMotion, useGSAP } from "@/lib/motion";
@@ -25,13 +27,27 @@ const pieces = (n: number) => (n === 1 ? "pieza" : "piezas");
 const keyOf = (item: ResolvedLine) => `${item.product.id}:${item.color.id}:${item.line.addedAt || item.variant.id}`;
 const lineSelector = (key: string) => `[data-line="${CSS.escape(key)}"]`;
 
+/** Lo apartado, por drop: "Apartados del Drop 002". */
+function reserveGroups(reserves: ResolvedLine[], drops: Catalog["drops"]) {
+  const groups = new Map<string, { id: string; title: string; lines: ResolvedLine[] }>();
+  for (const item of reserves) {
+    const id = item.product.dropId ?? "";
+    const code = drops.find((d) => d.id === id)?.code;
+    const group = groups.get(id) ?? { id, title: code ? `Apartados del ${code}` : "Apartados", lines: [] };
+    group.lines.push(item);
+    groups.set(id, group);
+  }
+  return [...groups.values()];
+}
+
 /**
  * Carrito (lateral en compu, hoja en celular). Un solo paso: revisar y enviar por WhatsApp.
  * Lo que se decide aquí queda a la mano (talla, cantidad, código) y lo opcional se ve como
- * opcional. Al enviarlo, el panel enseña qué falta: darle enviar en el chat.
+ * opcional. Lo que se aparta del próximo drop va en su propio grupo y no mueve el total.
+ * Al enviarlo, el panel enseña qué falta: darle enviar en el chat.
  */
 export function CartPanel() {
-  const { panel, closePanel, cart, notices, dismissNotice, lastRemoved, undoRemove, setQuantity, removeLine, catalog, hydrated } = useStore();
+  const { panel, closePanel, cart, notices, dismissNotice, lastRemoved, undoRemove, setQuantity, removeLine, catalog, hydrated, promoCode } = useStore();
   const open = panel === "cart";
   const checkout = useCheckout();
   const { order, message, whatsappUrl, copy, copyState } = checkout;
@@ -49,7 +65,8 @@ export function CartPanel() {
   }
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
+  /** Todos los renglones: los del pedido y los apartados. */
+  const listRef = useRef<HTMLDivElement>(null);
   const undoButtonRef = useRef<HTMLButtonElement>(null);
   const focusUndo = useRef(false);
   const focusLine = useRef<string | null>(null);
@@ -187,12 +204,27 @@ export function CartPanel() {
 
   // ── Resumen ───────────────────────────────────────────────────────────────
   const units = cart.units;
-  const blockedCount = cart.lines.length - cart.ready.length;
+  const orderLines = cart.lines.filter((l) => !l.reserve);
+  const groups = reserveGroups(cart.reserves, catalog.drops);
+  const blockedCount = orderLines.length - cart.ready.length;
+  /** Solo se aparta: no hay total, envío ni factura de qué hablar. */
+  const reserveOnly = cart.reserves.length > 0 && cart.ready.length === 0;
   const discount = order?.discount ?? null;
   const total = order?.estimatedTotalCents ?? null;
   const quoteUnits = order?.quoteUnits ?? 0;
   const priced = cart.subtotalCents - (discount?.amountCents ?? 0);
   const undoVisible = Boolean(!sent && lastRemoved && undoId !== null && lastRemoved.line.variantId === undoId);
+
+  const renderLine = (item: ResolvedLine) => (
+    <CartLineItem
+      key={keyOf(item)}
+      lineKey={keyOf(item)}
+      item={item}
+      onQuantity={(qty) => setQuantity(item.variant.id, qty)}
+      onRemove={() => remove(item)}
+      onNavigate={navigateAway}
+    />
+  );
 
   return (
     <Sheet open={open} onClose={close} labelledBy="cart-title" placement="side" testId="cart-panel" className={styles.panel}>
@@ -214,7 +246,7 @@ export function CartPanel() {
         </header>
 
         {sent ? (
-          <CartSent checkout={checkout} onBack={() => setSentFor(null)} onNavigate={navigateAway} />
+          <CartSent checkout={checkout} reserveOnly={reserveOnly} onBack={() => setSentFor(null)} onNavigate={navigateAway} />
         ) : (
           <>
             <div className={styles.body} data-cart-scroll data-undo={undoVisible ? "" : undefined}>
@@ -242,63 +274,82 @@ export function CartPanel() {
 
               {hasLines ? (
                 <>
-                  <ul ref={listRef} className={styles.lines} aria-label="Prendas en tu carrito">
-                    {cart.lines.map((item) => (
-                      <CartLineItem
-                        key={keyOf(item)}
-                        lineKey={keyOf(item)}
-                        item={item}
-                        onQuantity={(qty) => setQuantity(item.variant.id, qty)}
-                        onRemove={() => remove(item)}
-                        onNavigate={navigateAway}
-                      />
-                    ))}
-                  </ul>
+                  <div ref={listRef}>
+                    {orderLines.length ? (
+                      <ul className={styles.lines} aria-label="Prendas en tu carrito">
+                        {orderLines.map(renderLine)}
+                      </ul>
+                    ) : null}
 
-                  {blockedCount > 0 ? (
-                    <p className={styles.blocked}>
-                      <InfoIcon size={17} />
-                      {blockedCount === 1 ? "Una prenda no se puede pedir y no va en tu pedido." : `${blockedCount} prendas no se pueden pedir y no van en tu pedido.`}
-                    </p>
-                  ) : null}
+                    {blockedCount > 0 ? (
+                      <p className={styles.blocked}>
+                        <InfoIcon size={17} />
+                        {blockedCount === 1 ? "Una prenda no se puede pedir y no va en tu pedido." : `${blockedCount} prendas no se pueden pedir y no van en tu pedido.`}
+                      </p>
+                    ) : null}
+
+                    {groups.map((group) => (
+                      <section key={group.id} className={styles.reserves} aria-labelledby={`apartados-${group.id}`} data-solo={orderLines.length ? undefined : ""} data-testid="cart-reserves">
+                        <div className={styles.reservesHead} data-cart-enter>
+                          <Estrella className={styles.star} />
+                          <h3 id={`apartados-${group.id}`}>{group.title}</h3>
+                          <p>Sin pagar nada. Te avisamos cuando salgan.</p>
+                        </div>
+                        <ul className={styles.lines}>{group.lines.map(renderLine)}</ul>
+                      </section>
+                    ))}
+                  </div>
 
                   <FitSuggestion />
 
-                  <div className={styles.block} data-cart-enter>
-                    <PromoField onNavigate={navigateAway} />
-                  </div>
+                  {/* Sin precio no hay qué descontar: el código solo se ve si ya venía puesto. */}
+                  {reserveOnly && !promoCode ? null : (
+                    <div className={styles.block} data-cart-enter>
+                      <PromoField onNavigate={navigateAway} />
+                    </div>
+                  )}
 
                   <div className={styles.block} data-cart-enter>
-                    <Entrega />
+                    <Entrega reserveOnly={reserveOnly} />
                   </div>
-
-                  <dl className={styles.sums} data-cart-enter>
-                    <div>
-                      <dt>Subtotal</dt>
-                      <dd>{cart.subtotalCents === 0 && quoteUnits > 0 ? "Por cotizar" : <RollNumber value={formatMXN(cart.subtotalCents)} compare={cart.subtotalCents} testId="cart-subtotal" />}</dd>
-                    </div>
-                    {discount ? (
-                      <div data-testid="cart-discount">
-                        <dt>Código {discount.code}</dt>
-                        <dd>
-                          −<RollNumber value={formatMXN(discount.amountCents)} compare={discount.amountCents} />
-                        </dd>
-                      </div>
-                    ) : null}
-                    {quoteUnits > 0 ? (
-                      <div data-testid="cart-quote-units">
-                        <dt>Por cotizar</dt>
-                        <dd>
-                          {quoteUnits} {pieces(quoteUnits)}
-                        </dd>
-                      </div>
-                    ) : null}
-                    <div>
-                      <dt>Envío</dt>
-                      <dd>Te lo decimos por WhatsApp</dd>
-                    </div>
-                  </dl>
                 </>
+              ) : null}
+
+              {hasLines && !reserveOnly ? (
+                <dl className={styles.sums} data-cart-enter>
+                  <div>
+                    <dt>Subtotal</dt>
+                    <dd>{cart.subtotalCents === 0 && quoteUnits > 0 ? "Por cotizar" : <RollNumber value={formatMXN(cart.subtotalCents)} compare={cart.subtotalCents} testId="cart-subtotal" />}</dd>
+                  </div>
+                  {discount ? (
+                    <div data-testid="cart-discount">
+                      <dt>Código {discount.code}</dt>
+                      <dd>
+                        −<RollNumber value={formatMXN(discount.amountCents)} compare={discount.amountCents} />
+                      </dd>
+                    </div>
+                  ) : null}
+                  {quoteUnits > 0 ? (
+                    <div data-testid="cart-quote-units">
+                      <dt>Por cotizar</dt>
+                      <dd>
+                        {quoteUnits} {pieces(quoteUnits)}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {cart.reserveUnits > 0 ? (
+                    <div data-testid="cart-reserve-units">
+                      <dt>Apartados</dt>
+                      <dd>
+                        {cart.reserveUnits} {pieces(cart.reserveUnits)}, sin pagar hoy
+                      </dd>
+                    </div>
+                  ) : null}
+                  <div>
+                    <dt>Envío</dt>
+                    <dd>Te lo decimos por WhatsApp</dd>
+                  </div>
+                </dl>
               ) : null}
             </div>
 
@@ -320,27 +371,34 @@ export function CartPanel() {
 
             {hasLines ? (
               <footer className={styles.foot} data-cart-enter>
-                <div className={styles.total}>
-                  <p className={styles.totalLabel}>
-                    {quoteUnits > 0 && priced > 0 ? "Total por ahora" : "Total"}
-                    <span>{quoteUnits > 0 ? `+ envío y ${quoteUnits} por cotizar` : "+ envío"}</span>
+                {reserveOnly ? (
+                  <p className={styles.reserveTotal} data-testid="cart-reserve-total">
+                    Apartas {cart.reserveUnits} {pieces(cart.reserveUnits)}
+                    <span>Hoy no pagas nada</span>
                   </p>
-                  <p className={styles.totalValue}>
-                    {discount ? (
-                      <s>
-                        <span className="sr-only">Antes </span>
-                        {formatMXN(cart.subtotalCents)}
-                      </s>
-                    ) : null}
-                    {order && (total !== null || priced > 0) ? (
-                      <RollNumber value={formatMXN(total ?? priced)} compare={total ?? priced} testId="cart-total" />
-                    ) : (
-                      <span className={styles.pending} data-testid="cart-total">
-                        {order ? "Por cotizar" : "—"}
-                      </span>
-                    )}
-                  </p>
-                </div>
+                ) : (
+                  <div className={styles.total}>
+                    <p className={styles.totalLabel}>
+                      {quoteUnits > 0 && priced > 0 ? "Total por ahora" : "Total"}
+                      <span>{quoteUnits > 0 ? `+ envío y ${quoteUnits} por cotizar` : "+ envío"}</span>
+                    </p>
+                    <p className={styles.totalValue}>
+                      {discount ? (
+                        <s>
+                          <span className="sr-only">Antes </span>
+                          {formatMXN(cart.subtotalCents)}
+                        </s>
+                      ) : null}
+                      {order && (total !== null || priced > 0) ? (
+                        <RollNumber value={formatMXN(total ?? priced)} compare={total ?? priced} testId="cart-total" />
+                      ) : (
+                        <span className={styles.pending} data-testid="cart-total">
+                          {order ? "Por cotizar" : "—"}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                )}
 
                 <CardPay order={order} />
 
@@ -354,7 +412,7 @@ export function CartPanel() {
                     data-testid="whatsapp-checkout"
                   >
                     <WhatsAppIcon size={23} />
-                    Enviar pedido por WhatsApp
+                    {reserveOnly ? "Apartar por WhatsApp" : "Enviar pedido por WhatsApp"}
                     <span className="sr-only"> (se abre en una pestaña nueva)</span>
                   </a>
                 ) : (
@@ -367,11 +425,13 @@ export function CartPanel() {
                 <p className={styles.fine}>
                   {!order
                     ? "Ninguna prenda de tu carrito se puede pedir por ahora."
-                    : whatsappUrl
-                      ? canPayByCard(order)
-                        ? "Con tarjeta pagas en la página segura de Stripe. Por WhatsApp te confirmamos y ahí quedamos en el pago."
-                        : "Todavía no pagas nada: te confirmamos existencias, envío y pago por el chat."
-                      : "WhatsApp se activa cuando ALVENTO confirme su número. Mientras, copia tu pedido."}
+                    : !whatsappUrl
+                      ? "WhatsApp se activa cuando ALVENTO confirme su número. Mientras, copia tu pedido."
+                      : reserveOnly
+                        ? "Cuando salgan te escribimos con su precio y tú decides."
+                        : canPayByCard(order)
+                          ? "Con tarjeta pagas en la página segura de Stripe. Por WhatsApp te confirmamos y ahí quedamos en el pago."
+                          : "Todavía no pagas nada: te confirmamos todo por el chat. Pago con tarjeta, muy pronto."}
                 </p>
               </footer>
             ) : null}

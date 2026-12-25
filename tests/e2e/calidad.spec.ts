@@ -12,7 +12,7 @@ const PAGES = [
   "tienda/chaqueta-piloto/",
   "lookbook/",
 ];
-const WIDTHS = [320, 390, 768, 1440];
+const WIDTHS = [320, 390, 768, 1440, 2560];
 
 test.describe("Responsive sin desborde horizontal", () => {
   for (const width of WIDTHS) {

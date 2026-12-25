@@ -12,9 +12,8 @@
 }
 
 .root legend span {
-  display: block;
+  margin-left: 6px;
   color: var(--muted);
-  font-size: 0.9375rem;
   font-weight: 450;
 }
 
@@ -22,6 +21,10 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.pair[data-solo] {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .root label {
@@ -34,14 +37,15 @@
 .root input,
 .root textarea {
   width: 100%;
-  border: 1.5px solid var(--line-control);
+  border: 1px solid var(--line-control);
   border-radius: 14px;
-  background: #fffdf9;
+  background: var(--vidrio);
+  /* 16 px o más: así el iPhone no acerca la pantalla al escribir. */
   font-size: 1.0625rem;
 }
 
 .root input {
-  height: 50px;
+  height: 52px;
   padding: 0 14px;
 }
 
@@ -54,8 +58,8 @@
 }
 
 .root :is(input, textarea):focus {
-  border-color: var(--ink);
-  outline: 2px solid var(--ink);
+  border-color: var(--hueso);
+  outline: 1px solid var(--hueso);
   outline-offset: 0;
   border-radius: 14px;
   box-shadow: none;
@@ -99,19 +103,19 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--line-control);
+  background: var(--muted);
   transition:
     transform 0.5s var(--ease-wind),
     background-color 0.3s var(--ease-out);
 }
 
 .switch[aria-checked="true"] .track {
-  background: var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--ink);
+  background: var(--hueso);
+  box-shadow: inset 0 0 0 1.5px var(--hueso);
 }
 
 .switch[aria-checked="true"] .track::after {
-  background: var(--hueso);
+  background: var(--tinta);
   transform: translateX(18px);
 }
 
