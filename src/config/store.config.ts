@@ -29,8 +29,8 @@ const handle = (value: string | null, fallback: string) => (value ?? fallback).r
 // Revisadas el 25 dic 2026: Instagram cambió de usuario (antes @7_wndal1, ya no existe).
 const instagram = handle(env("NEXT_PUBLIC_INSTAGRAM_HANDLE"), "alejandrodali_");
 const youtube = handle(env("NEXT_PUBLIC_YOUTUBE_HANDLE"), "7_wndal1");
-// @alvento.com no existe en TikTok: no se muestra hasta tener una cuenta que abra.
-const tiktok = handle(env("NEXT_PUBLIC_TIKTOK_HANDLE"), "");
+// La cuenta @alvento.com no existe en TikTok: va la personal de Dalí (lo aprobó el 25 dic 2026).
+const tiktok = handle(env("NEXT_PUBLIC_TIKTOK_HANDLE"), "7_wndal1");
 /** Mientras la marca use las cuentas personales de Dalí, la tienda dice de quién son. */
 const PERSONAL = ["alejandrodali_", "7_wndal1"];
 const owner = (name: string) => (PERSONAL.includes(name) ? { owner: "Dalí" } : {});
