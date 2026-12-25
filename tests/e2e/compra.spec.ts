@@ -300,8 +300,9 @@ test.describe("Menú, registro y contacto", () => {
     await expect(section.getByTestId("contact-whatsapp")).toContainText("341 218 7008");
     await section.getByText("¿Cómo pago?").click();
     await expect(section.getByText(/En esta página no pagas nada/)).toBeVisible();
-    await expect(section.locator('a[href="https://www.instagram.com/7_wndal1/"]')).toBeVisible();
-    await expect(section.locator('a[href="https://www.tiktok.com/@alvento.com"]')).toBeVisible();
+    await expect(section.locator('a[href="https://www.instagram.com/alejandrodali_/"]')).toBeVisible();
+    // Sin una cuenta que abra, TikTok no se muestra.
+    await expect(page.locator('a[href*="tiktok.com"]')).toHaveCount(0);
     await expect(section.locator('a[href="https://www.youtube.com/@7_wndal1"]')).toBeVisible();
     await expect(page.getByTestId("footer-signature")).toHaveText("Hecho por Alejandro Dalí");
   });

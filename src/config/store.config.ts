@@ -26,11 +26,14 @@ export const WHATSAPP_DEFAULT = "523412187008";
 const whatsappPhone = normalizeWhatsAppPhone(env("NEXT_PUBLIC_WHATSAPP_PHONE") ?? WHATSAPP_DEFAULT);
 
 const handle = (value: string | null, fallback: string) => (value ?? fallback).replace(/^@/, "");
-const instagram = handle(env("NEXT_PUBLIC_INSTAGRAM_HANDLE"), "7_wndal1");
-const tiktok = handle(env("NEXT_PUBLIC_TIKTOK_HANDLE"), "alvento.com");
+// Revisadas el 25 dic 2026: Instagram cambió de usuario (antes @7_wndal1, ya no existe).
+const instagram = handle(env("NEXT_PUBLIC_INSTAGRAM_HANDLE"), "alejandrodali_");
 const youtube = handle(env("NEXT_PUBLIC_YOUTUBE_HANDLE"), "7_wndal1");
-/** Mientras la marca use la cuenta personal de Dalí, la tienda dice de quién es. */
-const owner = (name: string) => (name === "7_wndal1" ? { owner: "Dalí" } : {});
+// @alvento.com no existe en TikTok: no se muestra hasta tener una cuenta que abra.
+const tiktok = handle(env("NEXT_PUBLIC_TIKTOK_HANDLE"), "");
+/** Mientras la marca use las cuentas personales de Dalí, la tienda dice de quién son. */
+const PERSONAL = ["alejandrodali_", "7_wndal1"];
+const owner = (name: string) => (PERSONAL.includes(name) ? { owner: "Dalí" } : {});
 
 export const storeConfig: SiteSettings = {
   whatsapp: {
@@ -39,9 +42,8 @@ export const storeConfig: SiteSettings = {
     status: whatsappPhone && env("NEXT_PUBLIC_WHATSAPP_CONFIRMED") !== "false" ? "confirmed" : "unconfirmed",
   },
   social: {
-    // Redes oficiales confirmadas por ALVENTO.
     instagram: { handle: `@${instagram}`, url: `https://www.instagram.com/${instagram}/`, ...owner(instagram) },
-    tiktok: { handle: `@${tiktok}`, url: `https://www.tiktok.com/@${tiktok}` },
+    tiktok: tiktok ? { handle: `@${tiktok}`, url: `https://www.tiktok.com/@${tiktok}`, ...owner(tiktok) } : null,
     youtube: { handle: `@${youtube}`, url: `https://www.youtube.com/@${youtube}`, ...owner(youtube) },
   },
   contactEmail: env("NEXT_PUBLIC_CONTACT_EMAIL"),

@@ -11,7 +11,7 @@
 | **Textos de marca e historia** | `src/data/story.ts` (eslogan, hero, barra de arriba, registro, `/historia`). Navegación: `src/data/navigation.ts`. Dudas: `src/components/home/Dudas.tsx`. |
 | **Fotos** | Pon el original en `assets/photos/originales/` (o reemplaza `assets/photos/masters/<id>.jpg`), regístralo en `assets/photos/media.config.mjs` (alt y punto focal) y corre `npm run images:import && npm run images`. Si la prenda gira, su recorte va en `assets/photos/recortes/<id>-frente.webp` y `-espalda.webp` (1200×1200, transparente, misma escala) y corre `npm run recortes`. |
 | **WhatsApp de ventas** | Confirmado: 341 218 7008 (`WHATSAPP_DEFAULT` en `src/config/store.config.ts`). Se puede cambiar con `NEXT_PUBLIC_WHATSAPP_PHONE`; `NEXT_PUBLIC_WHATSAPP_CONFIRMED=false` lo apaga. |
-| **Redes** | Confirmadas: Instagram y YouTube `@7_wndal1`, TikTok `@alvento.com`. Variables `NEXT_PUBLIC_INSTAGRAM_HANDLE`, `NEXT_PUBLIC_TIKTOK_HANDLE`, `NEXT_PUBLIC_YOUTUBE_HANDLE` (sin @). |
+| **Redes** | Instagram `@alejandrodali_` y YouTube `@7_wndal1`. TikTok está apagado: `@alvento.com` no existe. Variables `NEXT_PUBLIC_INSTAGRAM_HANDLE`, `NEXT_PUBLIC_TIKTOK_HANDLE`, `NEXT_PUBLIC_YOUTUBE_HANDLE` (sin @). |
 | **Cupón de registro (15 %)** | `src/lib/checkout/promo.ts` (`PROMOS`, hoy `VIENTO15`). El cupón viaja en el ticket; ALVENTO lo valida antes de cobrar. |
 | **Registro de correos** | Con Supabase configurado se guardan en `newsletter_subscribers` (migración `0003`, solo inserción pública). Sin Supabase, la persona confirma su registro por WhatsApp. |
 | **Contacto, envíos y cambios** | `src/config/store.config.ts` (`contactEmail`, `shipping`, `returns` con `status: "confirmed"`). |
@@ -22,7 +22,7 @@
 
 ## Ya confirmado
 
-- WhatsApp 341 218 7008, Instagram/YouTube `@7_wndal1`, TikTok `@alvento.com`.
+- WhatsApp 341 218 7008, Instagram `@alejandrodali_`, YouTube `@7_wndal1`.
 - Composición: **80 % algodón** (respira y se adapta al calor o al frío) y **20 % poliéster**
   (conserva la forma de la prenda).
 - Catálogo del DROP 001: 2 hoodies y 2 pants (negro y gris jaspe).
@@ -55,7 +55,8 @@ tela y gramaje, medidas, precio, existencias y fotos reales.
 10. **Cuidados y acabados** tomados de la ficha técnica (400 g/m², puff print, bordado, flatlock):
     confirmar que coinciden con la producción final.
 11. **Aviso de privacidad** con tus datos de contacto, antes de guardar correos en una base.
-12. **Instagram de la marca**: hoy sale tu cuenta personal como «Instagram de Dalí».
+12. **Redes de la marca**: hoy salen tus cuentas personales («Instagram de Dalí»). Decide si va tu TikTok
+    o uno de ALVENTO; abre el enlace antes de ponerlo.
 
 ## Publicar (requiere tu aprobación)
 
