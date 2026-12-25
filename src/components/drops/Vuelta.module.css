@@ -14,7 +14,6 @@
   position: relative;
   height: 100vh;
   height: 100svh;
-  min-height: 540px;
   overflow: hidden;
   container-type: size;
 }

@@ -26,22 +26,10 @@ function ramp(stops, y) {
   return stops.at(-1)[1];
 }
 
-/** Ruido repetible y siempre igual (no cambia entre corridas). */
-function noise(seed) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 // ── Pared: en sombra arriba, la luz del estudio al centro y el piso claro ──────
 async function wall(name, stops, light, { at = 0.44, width = 0.72, height = 0.4, strength = 0.8 } = {}) {
-  const w = 96;
-  const h = 192;
-  const rand = noise(7);
+  const w = 240;
+  const h = 480;
   const data = Buffer.alloc(w * h * 3);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -49,11 +37,10 @@ async function wall(name, stops, light, { at = 0.44, width = 0.72, height = 0.4,
       const d = Math.hypot((x / (w - 1) - 0.5) / width, (y / (h - 1) - at) / height);
       const glow = smooth(Math.max(0, 1 - d)) * strength;
       const c = mix(base, light, glow);
-      // Medio nivel de ruido: evita que se noten escalones al estirarla.
-      for (let i = 0; i < 3; i++) data[(y * w + x) * 3 + i] = Math.max(0, Math.min(255, Math.round(c[i] + rand() - 0.5)));
+      for (let i = 0; i < 3; i++) data[(y * w + x) * 3 + i] = Math.round(c[i]);
     }
   }
-  await sharp(data, { raw: { width: w, height: h, channels: 3 } }).webp({ quality: 96, smartSubsample: true }).toFile(path.join(out, `${name}.webp`));
+  await sharp(data, { raw: { width: w, height: h, channels: 3 } }).webp({ quality: 100, smartSubsample: true }).toFile(path.join(out, `${name}.webp`));
 }
 
 // ── Sombra de la prenda en el piso ────────────────────────────────────────────

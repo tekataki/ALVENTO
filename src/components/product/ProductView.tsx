@@ -10,6 +10,7 @@ import { useStore } from "@/components/store/StoreProvider";
 import { ArrowIcon } from "@/components/ui/icons";
 import { checkPurchasable, colorOf, dropOf, publishedProducts, variantsOfColor } from "@/lib/catalog/queries";
 import type { Product, ProductColor } from "@/lib/catalog/types";
+import { HOW_TO_PAY } from "@/lib/checkout/card";
 import { flyToCart } from "@/lib/fly-to-cart";
 import { getMedia } from "@/lib/media";
 import { productHref } from "@/lib/routes";
@@ -184,7 +185,7 @@ export function ProductView({ product, initialColorId }: { product: Product; ini
                 </summary>
                 <div>
                   <p>{shipping.summary}</p>
-                  <p>En esta página no pagas nada: nos llega tu pedido por WhatsApp y ahí quedamos en la forma de pago.</p>
+                  <p>{HOW_TO_PAY}</p>
                   <p>{returns.summary}</p>
                 </div>
               </details>

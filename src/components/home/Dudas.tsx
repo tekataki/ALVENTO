@@ -4,6 +4,7 @@ import { useStore } from "@/components/store/StoreProvider";
 import { SocialLinks } from "@/components/community/SocialLinks";
 import { formatWhatsAppDisplay } from "@/components/community/channels";
 import { ArrowUpRightIcon, RulerIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { HOW_TO_PAY } from "@/lib/checkout/card";
 import { whatsappLink } from "@/lib/checkout/whatsapp";
 import styles from "./Dudas.module.css";
 
@@ -24,7 +25,7 @@ export function Dudas() {
       a: "Extiende un hoodie o pants que te quede bien y compáralo con las medidas de la guía. Por ahora están las de la talla M; si dudas entre dos, escríbenos y te ayudamos.",
       guide: Boolean(guide),
     },
-    { q: "¿Cómo pago?", a: "En esta página no pagas nada. Nos llega tu pedido por WhatsApp, te confirmamos que sí hay y ahí mismo quedamos en la forma de pago." },
+    { q: "¿Cómo pago?", a: HOW_TO_PAY },
     { q: "¿Cuánto cuesta el envío?", a: "Depende de a dónde va. Escribe tu ciudad en el carrito y te lo cotizamos antes de que pagues." },
     { q: "¿Puedo cambiar mi prenda?", a: settings.returns.summary },
     { q: "¿De qué está hecha?", a: "El Drop 001 es de felpa de 400 g/m², con 80 % algodón y 20 % poliéster. Se siente pesada, respira y no pierde la forma." },

@@ -4,19 +4,21 @@
 
 | Quiero cambiar… | Archivo o variable |
 | --- | --- |
+| **Atletas y sus códigos** | `src/data/atletas.ts`: un renglón por persona (código, nombre, disciplina, descuento, estado). `"activo"` sirve en la tienda pública, `"prueba"` solo en la vista previa y `"pausado"` lo apaga. Su enlace para compartir es `…/ALVENTO/?atleta=SUCODIGO`: aplica el código solo. El pedido llega con el nombre del atleta. |
 | **Precios, existencias, publicar prendas** | `src/data/commercial.ts` → `publicLayer` (o Supabase: `products`, `variants`). Precio en centavos y `priceStatus: "confirmed"`. Sin precio confirmado, la prenda se pide **por cotizar** (el ticket lo dice y ALVENTO responde con el precio). |
 | **Fecha y estado del drop** | `src/data/commercial.ts` → `publicLayer.drops` (`status: "scheduled"`, `launchAt: "2026-12-12T19:00:00-06:00"`; luego `"live"`). En Supabase: `drops.status`, `drops.launch_at`. |
-| **Nombre, textos y fotos de una prenda** | `src/data/products.ts` (identidad, detalles, guía de tallas, fotos por color y edits "para ella / para él"). |
-| **Textos de marca e historia** | `src/data/story.ts` (eslogan, manifiesto, 80/20, drops, registro, contacto, menú, `/historia`). Navegación: `src/data/navigation.ts`. |
-| **Fotos** | Pon el original en `assets/photos/originales/` (o reemplaza `assets/photos/masters/<id>.jpg`), regístralo en `assets/photos/media.config.mjs` (alt y punto focal) y corre `npm run images:import && npm run images`. |
+| **Nombre, textos y fotos de una prenda** | `src/data/products.ts` (identidad, detalles, guía de tallas, fotos por color, "En ella / En él" y `cutout`: el recorte de frente y espalda con el que gira). |
+| **Textos de marca e historia** | `src/data/story.ts` (eslogan, hero, barra de arriba, registro, `/historia`). Navegación: `src/data/navigation.ts`. Dudas: `src/components/home/Dudas.tsx`. |
+| **Fotos** | Pon el original en `assets/photos/originales/` (o reemplaza `assets/photos/masters/<id>.jpg`), regístralo en `assets/photos/media.config.mjs` (alt y punto focal) y corre `npm run images:import && npm run images`. Si la prenda gira, su recorte va en `assets/photos/recortes/<id>-frente.webp` y `-espalda.webp` (1200×1200, transparente, misma escala) y corre `npm run recortes`. |
 | **WhatsApp de ventas** | Confirmado: 341 218 7008 (`WHATSAPP_DEFAULT` en `src/config/store.config.ts`). Se puede cambiar con `NEXT_PUBLIC_WHATSAPP_PHONE`; `NEXT_PUBLIC_WHATSAPP_CONFIRMED=false` lo apaga. |
 | **Redes** | Confirmadas: Instagram y YouTube `@7_wndal1`, TikTok `@alvento.com`. Variables `NEXT_PUBLIC_INSTAGRAM_HANDLE`, `NEXT_PUBLIC_TIKTOK_HANDLE`, `NEXT_PUBLIC_YOUTUBE_HANDLE` (sin @). |
 | **Cupón de registro (15 %)** | `src/lib/checkout/promo.ts` (`PROMOS`, hoy `VIENTO15`). El cupón viaja en el ticket; ALVENTO lo valida antes de cobrar. |
 | **Registro de correos** | Con Supabase configurado se guardan en `newsletter_subscribers` (migración `0003`, solo inserción pública). Sin Supabase, la persona confirma su registro por WhatsApp. |
 | **Contacto, envíos y cambios** | `src/config/store.config.ts` (`contactEmail`, `shipping`, `returns` con `status: "confirmed"`). |
 | **Dominio y metadatos de producción** | `NEXT_PUBLIC_SITE_URL` y `NEXT_PUBLIC_BASE_PATH` (centralizados en `src/lib/site.ts`). |
-| **Composición del hero** | `NEXT_PUBLIC_HERO_VARIANT` (`jardin` o `blanco`), `src/config/home.config.ts`. |
-| **Shop the look** | `src/data/lookbook.ts` (fotos, prendas y posición de los puntos). |
+| **Prendas que se tocan en el hero** | `src/components/hero/spots.ts` (posición en % de la foto). |
+| **Fotos de `/lookbook/`** | `src/data/lookbook.ts` (foto y prendas que trae). |
+| **Pago con tarjeta** | `pagos/README.md`. |
 
 ## Ya confirmado
 
@@ -25,6 +27,13 @@
   (conserva la forma de la prenda).
 - Catálogo del DROP 001: 2 hoodies y 2 pants (negro y gris jaspe).
 - Promoción: 15 % al registrar el correo (código `VIENTO15`).
+
+## Drop 002 (en la vista previa, todavía no se vende)
+
+Sudadera Órbita, Chaqueta Piloto, Playera Hierro y Hoodie Norte. Se enseñan sin precio y con el
+botón «La quiero», que abre WhatsApp: así se sabe cuál producir primero. **Las fotos están hechas
+con IA a partir de los diseños** y la tienda lo dice. Antes de venderlas faltan: muestra física,
+tela y gramaje, medidas, precio, existencias y fotos reales.
 
 ## Datos que debes confirmar antes de lanzar
 
@@ -36,10 +45,11 @@
 3. **Existencias por color y talla** (la muestra usa 2+2 hoodies en M/L, como el plan inicial).
 4. **Tallas S, L y XL**: la guía solo tiene medidas de la talla M (ficha técnica).
 5. **Fecha y hora del DROP 001** (y si abre como `live` o con contador).
-6. **Condiciones del cupón** `VIENTO15` (¿una vez por persona?, ¿vigencia?, ¿aplica a todo?).
+6. **Condiciones de los códigos**: `VIENTO15` (¿una vez por persona?, ¿vigencia?) y los de atleta
+   (cuánto descuento y cuánto gana cada quien). Hoy solo se aplica un código por pedido.
 7. **Envíos, cambios y correo de contacto.**
 8. **Dominio** (si no será `tekataki.github.io/ALVENTO`).
-9. **Fotos que faltan**: el pants gris solo tiene foto con modelo (no hay foto de producto sola).
+9. **Fotos reales** de los pants (frente, espalda y modelo) y del Drop 002: las de ahora son de IA.
 10. **Cuidados y acabados** tomados de la ficha técnica (400 g/m², puff print, bordado, flatlock):
     confirmar que coinciden con la producción final.
 

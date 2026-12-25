@@ -368,6 +368,23 @@
   }
 }
 
+/* Celular acostado: cabe el título y los dos botones. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hero {
+    --rest-size: clamp(2.4rem, 13vh, 4rem);
+    min-height: 340px;
+  }
+
+  .content {
+    row-gap: 14px;
+    padding-bottom: 20px;
+  }
+
+  .tagline {
+    display: none;
+  }
+}
+
 /* Celular bajito: la estrella de la izquierda quedaría debajo del título. */
 @media (max-width: 767px) and (max-height: 740px) {
   .spot[data-side="der"] {

@@ -368,7 +368,9 @@ export function CartPanel() {
                   {!order
                     ? "Ninguna prenda de tu carrito se puede pedir por ahora."
                     : whatsappUrl
-                      ? "Todavía no pagas nada: te confirmamos existencias, envío y pago por el chat."
+                      ? canPayByCard(order)
+                        ? "Con tarjeta pagas en la página segura de Stripe. Por WhatsApp te confirmamos y ahí quedamos en el pago."
+                        : "Todavía no pagas nada: te confirmamos existencias, envío y pago por el chat."
                       : "WhatsApp se activa cuando ALVENTO confirme su número. Mientras, copia tu pedido."}
                 </p>
               </footer>

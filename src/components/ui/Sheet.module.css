@@ -52,16 +52,6 @@
   border-radius: var(--radius-lg);
 }
 
-/* Menú móvil: hoja superior */
-.panel[data-placement="menu"] {
-  top: 0;
-  left: 0;
-  right: 0;
-  max-height: 100svh;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  padding-top: env(safe-area-inset-top);
-}
-
 @media (max-width: 767px) {
   .panel[data-placement="side"],
   .panel[data-placement="center"] {
@@ -88,7 +78,8 @@
     height: 4px;
     margin-left: -20px;
     border-radius: 4px;
-    background: #d4d4d4;
+    background: var(--line-control);
+    opacity: 0.55;
     z-index: 2;
   }
 }

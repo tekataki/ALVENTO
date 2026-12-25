@@ -1,82 +1,58 @@
 # Dirección de arte y movimiento
 
-## Dirección visual
+## La idea
 
-Negro para abrir y cerrar; blanco para comprar; la foto manda. La v2 suma una superficie cálida
-(arena, la luz del atardecer de la campaña) y más movimiento, sin cambiar la paleta.
+**Es una tienda donde la ropa se da la vuelta.** Los diseños de ALVENTO van en la espalda: de frente
+la prenda está tranquila y cuando te vas es cuando dice quién eres. Entonces aquí todo gira.
 
-| Registro | Fuente (OFL, con acentos) | Uso |
-| --- | --- | --- |
-| Titulares, wordmark e interfaz | **Archivo** (variable) | Wordmark en trazos (ExtraBold, espaciado óptico por par en `scripts/build-wordmark.mjs`), titulares grandes en mayúsculas, tallas, botones. |
-| Línea de campaña | **Instrument Serif Italic** | «El viento» del eslogan, palabras de acento («movimiento», «gritar.») y la firma. |
-| Datos | **IBM Plex Mono** | Contador, códigos de drop, SKU y el ticket. |
+| Lo fijo | Qué es |
+| --- | --- |
+| **Mundo** | El jardín de la campaña. Atardecer (hero) → estudio arena, donde flotan las prendas → papel hueso para leer y comprar → noche (Drop 002). |
+| **Gesto** | Dar la vuelta. La órbita del emblema rodea a los modelos en el hero, al piso de cada prenda y al botón cuando pasas el cursor. |
+| **Momento fuerte** | «En el Drop 001 te dimos la espalda. En el 002 nos volteamos.» Mismo jardín, mismas cuatro personas, ahora de noche y de frente. |
+| **Lo que se cuenta** | «Mira esta página, los modelos se voltean cuando bajas.» |
+| **Cierre** | Tocar tu talla → carrito → WhatsApp. O «La quiero», si todavía no sale. |
 
-Color: `#050505` (apertura, manifiesto, contacto y cierre), `#FFFFFF` (compra), `#111111` (texto),
-`#5F5F5F` (secundario, 6.4:1), `#A3A3A3` (secundario sobre negro, 8:1), arena `#F2EDE7`
-(construcción, registro, carrito del pie; `#5F5F5F` sobre arena: 5.4:1), `#E7E7E7` (divisiones) y
-`#8A8A8A` para bordes de controles. Las fotos conservan el color real de las prendas.
+## Letras
 
-Forma: tarjetas y fotos con esquinas redondeadas (`--radius-card`, 16–24 px), bloques grandes con
-`--radius-xl`, botones en píldora de 44–56 px, chips sobre foto (`.chip`). Iconos de trazo 1.6
-(`src/components/ui/icons.tsx`): bolsa, WhatsApp, ticket, cupón, sol/frío (algodón), cubo
-(poliéster), viento.
+| Fuente (OFL, con acentos) | Uso |
+| --- | --- |
+| **Archivo** variable, en su versión ancha | Todo. Es la letra de los bordados de la chaqueta Piloto. «Drop 001», «002» y «15 %» van pintados en la pared. |
+| **Instrument Serif Italic** | Solo «El viento», en el hero. |
+| **IBM Plex Mono** | Solo el ticket. |
 
-## Lo que se tomó de la tienda anterior de ALVENTO
+El logo, el emblema y «Let the wind Carry you.» son los trazos originales de Illustrator
+(`assets/marca/marca.json`, `npm run marca`). No se escriben con una fuente parecida.
 
-Inspiración, no rediseño: el texto sobre la foto del hero («El viento / MARCA EL CAMINO.») que se
-reduce al bajar, la cinta en movimiento («ALVENTO · PRESENCIA EN MOVIMIENTO · DROP 001…»), el
-manifiesto («El viento no pide permiso.»), «Hecho con intención» con cuatro pilares, «Nada que
-gritar.», las fotos redondeadas con chips y el contacto por WhatsApp con redes.
+## Color
 
-## Recorrido de la portada
+Sale de las fotos y los bordados: noche `#060709`, felpa `#111114`, hueso `#EFE8DA` (la estrella
+bordada), papel `#F7F3EC`, arena `#CBB7A7` (la pared del estudio) y ámbar `#F0B667` solo como luz. El
+verde es únicamente de WhatsApp. Contraste de texto secundario: 6:1 o más.
 
-Intro → hero con texto sobre la foto → cinta → prendas (filtros, para ella / para él) → manifiesto →
-construcción 80/20 → historia del drop (DROP 001 y adelanto del siguiente) → shop the look (puntos
-sobre la foto) → detalle → registro con 15 % → contacto → carrito → pie. Cada bloque responde una
-pregunta de quien compra: qué es, cómo se siente, de qué está hecho, cómo se lleva y cómo lo pido.
+## Las piezas
+
+- **La prenda que gira** (`components/garment/Garment.tsx`): frente y espalda recortados, en el mismo
+  lienzo. Solo existe la cara que se ve; se relevan cuando la prenda está de canto. Así funciona
+  igual en Chrome y en Safari.
+- **La órbita del piso** (`Escenario.tsx`): rodea la prenda, termina en flecha y se vuelve a dibujar en
+  cada giro. Es el botón de «Espalda».
+- **La pared** (`src/assets/estudio`): imagen, no degradado de CSS.
+- **La etiqueta** del registro: cuelga, se balancea y se voltea para enseñar el código.
 
 ## Movimiento
 
-Todo con GSAP (`src/lib/motion.ts`: ScrollTrigger, Flip, SplitText, CustomEase; DrawSVG en el hero;
-MorphSVG y MotionPath solo en la intro) y siempre dentro de `gsap.matchMedia` con
-`prefers-reduced-motion: no-preference`. Sin JavaScript o con movimiento reducido, todo el contenido
-se ve completo.
+GSAP en `src/lib/motion.ts`, siempre dentro de `prefers-reduced-motion: no-preference`. Sin JavaScript
+o con movimiento reducido, todo se ve completo y se puede comprar.
 
-### 1. La apertura (`src/components/intro/`), ~4.15 s
-
-| Tiempo | Qué pasa |
+| Escena | Qué pasa |
 | --- | --- |
-| 0.00–0.90 s | Negro y wordmark blanco centrado (trazo SVG, legible desde el primer cuadro); se asienta despacio (escala 1.06 → 1 y enfoque). |
-| 0.70–2.00 s | Ráfaga: una máscara SVG orgánica nace del centro y revela la capa blanca con el wordmark negro alineado; dos trazos viajan en el frente. |
-| 1.20–2.75 s | La hoja sale del frente de la onda, planea con un segundo aleteo (MorphSVG) y frena cerca del rincón. |
-| 1.95–3.05 s | **El eslogan** «El viento marca el camino.» llega letra por letra bajo el wordmark negro. |
-| 3.40–4.15 s | La capa se retira hacia arriba con wordmark y eslogan; entra la campaña. |
+| **Apertura** (≈ 2.4 s, una vez por visita) | El emblema 3D da una vuelta, se escribe la frase y la estrella se vuelve ventana: adentro está el jardín. Se salta con «Saltar» o Escape. Si algo falla, se retira sola. |
+| **Hero** | Las letras suben, la órbita pasa por detrás de los cuatro y sale por enfrente. |
+| **Prendas** | Llegan de espaldas y se voltean una tras otra. El letrero de la pared baja más lento. |
+| **Agregar** | La prenda vuela al carrito y el contador cambia cuando aterriza. |
+| **Drop 002** | Se va el sol; en lo oscuro se prende una estrella; entra la luz por la derecha y resulta que la estrella está bordada en su pecho. |
+| **Código de atleta** | El emblema da la vuelta y el total rueda. |
 
-Seguridad: script de arranque en `<head>`, salto con botón y Escape incluso antes de hidratar,
-guarda interna de 6.5 s, salida automática del arranque a los 7 s si el JS no toma el control,
-sesión marcada (volver atrás no la repite). Con movimiento reducido: fundido de ~1.25 s con el
-eslogan fijo.
-
-### 2. Hero y viento al bajar
-
-El texto vive en el HTML del servidor. Tras la intro: la foto hace zoom-out, «El viento» llega con
-desenfoque y «MARCA EL CAMINO.» sube por palabras. Al bajar (scrub): el eslogan se reduce a 0.6 y se
-desvanece, la foto hace parallax y cuatro trazos de viento (DrawSVG) cruzan la pantalla.
-
-### 3. Comprar
-
-- **Botones**: barrido de viento en hover (relleno con borde curvo que sube y se aplana), texto que
-  rueda (`RollLabel`), flecha que avanza y CTAs magnéticos (`data-magnetic`, `MagneticLayer`).
-- **Tarjetas**: segunda foto con zoom suave, tallas rápidas en hover (escritorio) y «+» en táctil.
-- **Agregar**: la foto vuela en arco hasta la bolsa (`src/lib/fly-to-cart.ts`), la bolsa rebota y el
-  contador rueda.
-- **Carrito**: entrada en cascada, líneas que colapsan al quitar, números que ruedan, ticket que se
-  «imprime» y botón «Enviar pedido por WhatsApp» con ráfaga.
-
-### 4. Historia
-
-Manifiesto que se ilumina palabra por palabra con el scroll, contadores 0 → 80/20 con anillos que se
-llenan, fotos con parallax y aperturas con clip-path, cinta con velocidad que reacciona al scroll y
-wordmark gigante que emerge en el pie.
-
-Microinteracciones de 150–250 ms (selección de talla, foco) se resuelven en CSS.
+Lo que se mueve con el scroll es solo `transform` y `opacity`. Nada de desenfoques ni filtros sobre
+cosas en movimiento.

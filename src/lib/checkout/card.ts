@@ -9,6 +9,11 @@ import type { OrderRequest } from "./order";
 
 export const CARD_ENDPOINT = (process.env.NEXT_PUBLIC_PAGOS_URL ?? "").trim().replace(/\/+$/, "");
 
+/** Cómo se paga hoy: cambia solo el día que se conecte el cobro. */
+export const HOW_TO_PAY = CARD_ENDPOINT
+  ? "Con tarjeta desde tu carrito, en la página segura de Stripe. O mándanos tu pedido por WhatsApp y ahí quedamos en la forma de pago."
+  : "En esta página no pagas nada. Nos llega tu pedido por WhatsApp, te confirmamos que sí hay y ahí mismo quedamos en la forma de pago.";
+
 /** Lo que recibe el servicio. Sin importes a propósito: los pone él, desde el catálogo. */
 export interface CardRequest {
   reference: string;
