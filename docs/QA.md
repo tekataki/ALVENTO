@@ -57,14 +57,15 @@ Edge sin ventana, primera visita sin nada guardado y **procesador frenado 4 vece
 | Saltos de contenido (CLS) | 0.0003 | 0.001 |
 | Bajado en los primeros 3 s, con el video del hero | 5.9 MB | 3.4 MB |
 | Cuadro típico al bajar | 12 ms | 12 ms |
-| Peor cuadro del primer scroll | ~270 ms | ~240 ms |
+| Peor cuadro del primer scroll | ~145 ms | ~220 ms |
 
-Los cuadros lentos son 4 o 5 y solo pasan la primera vez que se baja: la tarjeta gráfica prepara las
-secciones nuevas. La segunda pasada va pareja.
+Los cuadros lentos son pocos y solo pasan la primera vez que se baja: la tarjeta gráfica prepara las
+secciones nuevas. Bajaron de ~270 ms al pasar a imagen los degradados de la etiqueta, la luz que tiene
+atrás, el 15 % y la escena del 002 (`npm run estudio`).
 
-La luz del estudio, las sombras, el clavo y el ojillo van como imagen porque los degradados chicos trababan
-el primer scroll. Cada vuelta de 360° pesa entre 250 y 640 KB y se baja hasta que la prenda está cerca; en
-celular, solo la que está al frente. Si agregas un degradado grande o un desenfoque nuevo, vuelve a medir.
+Si agregas un degradado de tres colores o más en algo que se ve al bajar, hazlo imagen y vuelve a medir.
+Cada vuelta de 360° pesa entre 250 y 640 KB y se baja hasta que la prenda está cerca; en
+celular, solo la que está al frente.
 
 ## No verificado
 

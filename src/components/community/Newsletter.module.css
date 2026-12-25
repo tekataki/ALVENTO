@@ -49,7 +49,7 @@
   display: block;
   padding-block: 0.06em;
   color: var(--hueso);
-  background: linear-gradient(98deg, #cfc4b2 0%, var(--hueso) 34%, #fff6e6 66%, var(--ambar) 118%);
+  background: var(--hueso) url("../../assets/estudio/cifra.webp") 0 0 / 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -80,9 +80,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(rgba(240, 182, 103, 0.2) 0deg, rgba(240, 182, 103, 0.2) 170deg, rgba(240, 182, 103, 0.7) 300deg, #fff6e2 354deg, rgba(240, 182, 103, 0.2) 360deg);
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 5px), #000 calc(100% - 1px), transparent);
-  mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 5px), #000 calc(100% - 1px), transparent);
+  background: url("../../assets/estudio/anillo.webp") 0 0 / 100% 100% no-repeat;
   animation: gira 8s linear infinite;
   animation-play-state: paused;
 }
@@ -121,7 +119,7 @@
   width: 150%;
   height: 116%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgba(244, 204, 150, 0.7) 0%, rgba(230, 180, 120, 0.5) 26%, rgba(190, 134, 78, 0.24) 54%, rgba(146, 96, 52, 0.075) 79%, rgba(146, 96, 52, 0) 100%);
+  background: url("../../assets/estudio/halo.webp") 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
 
@@ -186,7 +184,7 @@
   gap: 1.15em;
   padding: 4.6em 2.1em 1.9em;
   border-radius: 1.75em;
-  background: linear-gradient(166deg, #fbf5ea 0%, var(--hueso) 46%, #dfd2be 100%);
+  background: var(--hueso) url("../../assets/estudio/papel.webp") 0 0 / 100% 100%;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.8),
     0 2.6em 4.4em -1.8em rgba(0, 0, 0, 0.8),
@@ -516,10 +514,6 @@
     transform: translate(-50%, -50%) rotate(-11deg) rotateX(70deg);
   }
 
-  .orbita i {
-    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px), #000 calc(100% - 1px), transparent);
-    mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px), #000 calc(100% - 1px), transparent);
-  }
 
   .rest {
     margin-top: 0.9em;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Estrella } from "@/components/brand/Emblema";
 import { ArrowIcon } from "@/components/ui/icons";
 import { getMedia, srcSet } from "@/lib/media";
@@ -99,6 +99,17 @@ const FOTOS = {
  */
 export function Vuelta() {
   const rootRef = useRef<HTMLElement>(null);
+
+  // La escena crece al arrancar. Si se llegó con un enlace directo a algo de más abajo (#dudas,
+  // #registro), se vuelve a acomodar: Safari no lo hace solo.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    const destino = id && performance.now() < 10_000 ? document.getElementById(decodeURIComponent(id)) : null;
+    const root = rootRef.current;
+    if (!destino || !root || !(root.compareDocumentPosition(destino) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+    const cuadro = window.requestAnimationFrame(() => destino.scrollIntoView());
+    return () => window.cancelAnimationFrame(cuadro);
+  }, []);
 
   useGSAP(
     () => {

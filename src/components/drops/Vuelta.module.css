@@ -117,7 +117,7 @@
   top: -46cqh;
   width: 96cqw;
   height: 100cqh;
-  background: radial-gradient(closest-side, rgba(255, 196, 108, 0.5), rgba(250, 158, 66, 0.2) 45%, rgba(240, 130, 50, 0));
+  background: url("../../assets/estudio/sol.webp") 0 0 / 100% 100% no-repeat;
   will-change: transform, opacity;
 }
 
@@ -256,7 +256,7 @@
 .despega {
   position: absolute;
   inset: 14% 0 29% 23%;
-  background: radial-gradient(closest-side, rgba(11, 9, 8, 0.66), rgba(11, 9, 8, 0.4) 52%, rgba(11, 9, 8, 0));
+  background: url("../../assets/estudio/penumbra.webp") 0 0 / 100% 100% no-repeat;
 }
 
 .digito {
@@ -327,7 +327,7 @@
   content: "";
   position: absolute;
   inset: -90%;
-  background: radial-gradient(closest-side, rgba(255, 232, 196, 0.34), rgba(255, 214, 150, 0.1) 42%, rgba(255, 214, 150, 0));
+  background: url("../../assets/estudio/brillo.webp") 0 0 / 100% 100% no-repeat;
 }
 
 .bordado svg {
@@ -504,7 +504,7 @@
   content: "";
   position: absolute;
   inset: -34px -56px -30px;
-  background: radial-gradient(closest-side, rgba(11, 9, 8, 0.66), rgba(11, 9, 8, 0.36) 52%, rgba(11, 9, 8, 0));
+  background: url("../../assets/estudio/penumbra.webp") 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
 
