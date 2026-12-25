@@ -1,271 +1,116 @@
-.root {
-  display: grid;
-}
-
-/* Icono redondo compartido por cupón y factura. */
-.icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--sand);
-  transition:
-    background-color var(--base) var(--ease-out),
-    color var(--base) var(--ease-out);
-}
-
-.iconOn {
-  background: var(--ink);
-  color: var(--white);
-}
-
-/* ── "¿Tienes cupón?" ─────────────────────────────────────────────────────── */
-.toggle {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 8px 14px;
-  border-radius: 17px 17px 0 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-align: left;
-  transition: background-color var(--fast) var(--ease-out);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.toggle:focus-visible {
-  border-radius: 17px 17px 0 0;
-  outline-offset: -3px;
-  box-shadow: none;
-}
-
-@media (hover: hover) {
-  .toggle:hover {
-    background: var(--surface);
-  }
-
-  .toggle:hover .icon {
-    background: var(--sand-deep);
-  }
-}
-
-.toggleText {
-  flex: 1;
-  min-width: 0;
-}
-
-.chev {
-  flex: none;
-  color: var(--muted);
-  transition: transform 0.5s var(--ease-wind);
-}
-
-.toggle[aria-expanded="true"] .chev {
-  transform: rotate(180deg);
-}
-
-/* ── Campo ─────────────────────────────────────────────────────────────────── */
-.form {
-  padding: 0 14px 4px 62px;
+.form label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 650;
 }
 
 .field {
   display: flex;
-  align-items: center;
   gap: 6px;
-  padding: 4px;
-  border: 1px solid var(--line-control);
+  padding: 5px;
   border-radius: var(--radius-pill);
-  background: var(--white);
-  transition:
-    border-color var(--fast) var(--ease-out),
-    box-shadow var(--fast) var(--ease-out);
+  background: #fffdf9;
+  box-shadow: inset 0 0 0 1.5px var(--line-control);
+  transition: box-shadow var(--fast);
 }
 
 .field:focus-within {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.1);
+  box-shadow: inset 0 0 0 2px var(--ink);
 }
 
 .field[data-invalid] {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.14);
+  box-shadow: inset 0 0 0 2px #a8330d;
 }
 
-.input {
+.field input {
   flex: 1;
   min-width: 0;
   height: 44px;
-  padding: 0 6px 0 14px;
+  padding: 0 14px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 16px; /* evita el zoom de iOS al enfocar */
-  letter-spacing: 0.06em;
+  background: none;
+  font-size: 1.0625rem;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
-.input::placeholder {
-  font-family: var(--font-sans);
-  font-size: 15px;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--muted);
-  opacity: 1;
-}
-
-/* El anillo de foco lo dibuja el contenedor (.field:focus-within). */
-.input:focus,
-.input:focus-visible {
+.field input:focus {
   outline: none;
   box-shadow: none;
 }
 
-/* .btn--sm mide 40 px: aquí sube a 44 para el objetivo táctil. Dos clases porque
-   globals.css se carga después de este módulo. */
-.field .apply {
-  flex: none;
-  min-height: 44px;
-  padding-inline: 18px;
-}
-
-.error {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.message {
+  min-height: 1.5em;
   margin-top: 8px;
-  padding-left: 14px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.error:empty {
-  margin: 0;
-}
-
-/* ── Invitación al registro ────────────────────────────────────────────────── */
-.invite {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px 4px 24px;
-  font-size: 13px;
   color: var(--muted);
+  font-size: 0.9375rem;
 }
 
-.invite svg {
-  flex: none;
-  color: var(--ink);
-}
-
-.inviteLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+.message[data-error] {
+  color: #a8330d;
   font-weight: 600;
+}
+
+.message a {
   color: var(--ink);
+  font-weight: 600;
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.24em;
+  text-underline-offset: 0.22em;
 }
 
-@media (hover: hover) {
-  .inviteLink:hover {
-    text-decoration-thickness: 2px;
-  }
-}
-
-/* ── Cupón aplicado ────────────────────────────────────────────────────────── */
+/* Aplicado: la etiqueta de noche, con el emblema. */
 .applied {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  gap: 12px;
-  padding: 14px;
-  border-radius: 17px 17px 0 0;
+  grid-template-columns: 58px minmax(0, 1fr) 44px;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 8px 14px 16px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: var(--hueso);
+  perspective: 500px;
 }
 
-.applied:focus-visible {
-  border-radius: 17px 17px 0 0;
-  outline-offset: -3px;
+.applied:focus {
+  outline: none;
   box-shadow: none;
 }
 
-.appliedText {
-  display: grid;
-  justify-items: start;
-  gap: 2px;
+.emblem {
+  width: 58px;
+  height: auto;
+}
+
+.text {
   min-width: 0;
-}
-
-.title {
   font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
+  color: rgba(239, 232, 218, 0.86);
 }
 
-.hint {
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--muted);
+.code {
+  color: var(--hueso);
+  font-size: 1.1875rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  margin-top: 8px;
-  padding-left: 14px;
-  border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--white);
-}
-
-.chipCode {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-
-/* 44 px de área táctil aunque el chip mida 34. */
-.chipRemove {
+.remove {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin: -5px -5px -5px -4px;
   border-radius: 50%;
-  color: rgba(255, 255, 255, 0.78);
-  transition: color var(--fast) var(--ease-out);
+  transition: background-color var(--fast);
 }
 
-@media (hover: hover) {
-  .chipRemove:hover {
-    color: var(--white);
-  }
+.remove:hover {
+  background: rgba(239, 232, 218, 0.14);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .chev,
-  .icon,
-  .field {
-    transition: none;
-  }
-}
-
-@media (max-width: 380px) {
-  .form {
-    padding-left: 14px;
-  }
-
-  .invite {
-    padding-left: 14px;
-  }
+.remove:focus-visible {
+  outline-color: var(--hueso);
+  box-shadow: 0 0 0 5px var(--ink);
 }

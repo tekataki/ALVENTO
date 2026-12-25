@@ -27,12 +27,20 @@ export interface CommercialLayer {
   drops: Record<string, { status: DropStatus; launchAt: string | null }>;
 }
 
+const borrador: ProductCommercial = { status: "draft", priceCents: null, priceStatus: "pending" };
+/** Se ve en la tienda, pero sin precio: Drop 002 se anuncia, todavía no se vende. */
+const anunciada: ProductCommercial = { status: "published", priceCents: null, priceStatus: "pending" };
+
 /** Tienda pública: hoy no hay precios, existencias ni fechas confirmadas. */
 export const publicLayer: CommercialLayer = {
   label: "Datos confirmados",
   products: {
-    prd_hoodie_estructura_01: { status: "draft", priceCents: null, priceStatus: "pending" },
-    prd_pants_estructura_01: { status: "draft", priceCents: null, priceStatus: "pending" },
+    prd_hoodie_estructura_01: borrador,
+    prd_pants_estructura_01: borrador,
+    prd_sudadera_orbita: borrador,
+    prd_chaqueta_piloto: borrador,
+    prd_playera_hierro: borrador,
+    prd_hoodie_norte: borrador,
   },
   drops: {
     drp_001: { status: "announced", launchAt: null },
@@ -41,11 +49,12 @@ export const publicLayer: CommercialLayer = {
 };
 
 /**
- * Vista previa: MUESTRA DE DESARROLLO claramente señalada en la interfaz.
+ * Vista previa: MUESTRA claramente señalada en la interfaz.
  * - $1,290 es el precio de referencia del plan de DROP 001 (no confirmado).
  * - Existencias de prueba en M/L según el plan inicial; S y XL quedan agotadas
  *   para probar el caso de talla sin existencias.
- * - El pants no tiene precio de referencia: prueba el estado "Precio por confirmar".
+ * - El pants no tiene precio de referencia: prueba el estado "Por cotizar".
+ * - Las cuatro piezas del Drop 002 se anuncian sin precio ni existencias.
  */
 export const previewLayer: CommercialLayer = {
   label: "Muestra de desarrollo",
@@ -65,7 +74,11 @@ export const previewLayer: CommercialLayer = {
         "gris-jaspe/XL": 0,
       },
     },
-    prd_pants_estructura_01: { status: "published", priceCents: null, priceStatus: "pending" },
+    prd_pants_estructura_01: anunciada,
+    prd_sudadera_orbita: anunciada,
+    prd_chaqueta_piloto: anunciada,
+    prd_playera_hierro: anunciada,
+    prd_hoodie_norte: anunciada,
   },
   drops: {
     drp_001: { status: "live", launchAt: null },

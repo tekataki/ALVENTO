@@ -1,0 +1,482 @@
+{
+  "hierro-espalda": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/hierro-espalda-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/hierro-espalda-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/hierro-espalda-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/hierro-espalda-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/hierro-espalda-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/hierro-espalda-1000.webp"
+      ]
+    ]
+  },
+  "hierro-frente": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/hierro-frente-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/hierro-frente-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/hierro-frente-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/hierro-frente-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/hierro-frente-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/hierro-frente-1000.webp"
+      ]
+    ]
+  },
+  "hoodie-gris-espalda": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/hoodie-gris-espalda-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/hoodie-gris-espalda-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/hoodie-gris-espalda-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/hoodie-gris-espalda-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/hoodie-gris-espalda-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/hoodie-gris-espalda-1000.webp"
+      ]
+    ]
+  },
+  "hoodie-gris-frente": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/hoodie-gris-frente-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/hoodie-gris-frente-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/hoodie-gris-frente-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/hoodie-gris-frente-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/hoodie-gris-frente-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/hoodie-gris-frente-1000.webp"
+      ]
+    ]
+  },
+  "hoodie-negro-espalda": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/hoodie-negro-espalda-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/hoodie-negro-espalda-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/hoodie-negro-espalda-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/hoodie-negro-espalda-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/hoodie-negro-espalda-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/hoodie-negro-espalda-1000.webp"
+      ]
+    ]
+  },
+  "hoodie-negro-frente": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/hoodie-negro-frente-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/hoodie-negro-frente-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/hoodie-negro-frente-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/hoodie-negro-frente-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/hoodie-negro-frente-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/hoodie-negro-frente-1000.webp"
+      ]
+    ]
+  },
+  "norte-espalda": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/norte-espalda-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/norte-espalda-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/norte-espalda-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/norte-espalda-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/norte-espalda-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/norte-espalda-1000.webp"
+      ]
+    ]
+  },
+  "norte-frente": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/norte-frente-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/norte-frente-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/norte-frente-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/norte-frente-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/norte-frente-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/norte-frente-1000.webp"
+      ]
+    ]
+  },
+  "orbita-espalda": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/orbita-espalda-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/orbita-espalda-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/orbita-espalda-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/orbita-espalda-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/orbita-espalda-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/orbita-espalda-1000.webp"
+      ]
+    ]
+  },
+  "orbita-frente": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/orbita-frente-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/orbita-frente-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/orbita-frente-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/orbita-frente-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/orbita-frente-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/orbita-frente-1000.webp"
+      ]
+    ]
+  },
+  "pants-gris-espalda": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/pants-gris-espalda-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/pants-gris-espalda-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/pants-gris-espalda-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/pants-gris-espalda-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/pants-gris-espalda-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/pants-gris-espalda-1000.webp"
+      ]
+    ]
+  },
+  "pants-gris-frente": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/pants-gris-frente-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/pants-gris-frente-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/pants-gris-frente-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/pants-gris-frente-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/pants-gris-frente-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/pants-gris-frente-1000.webp"
+      ]
+    ]
+  },
+  "pants-negro-espalda": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/pants-negro-espalda-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/pants-negro-espalda-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/pants-negro-espalda-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/pants-negro-espalda-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/pants-negro-espalda-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/pants-negro-espalda-1000.webp"
+      ]
+    ]
+  },
+  "pants-negro-frente": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/pants-negro-frente-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/pants-negro-frente-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/pants-negro-frente-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/pants-negro-frente-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/pants-negro-frente-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/pants-negro-frente-1000.webp"
+      ]
+    ]
+  },
+  "piloto-espalda": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/piloto-espalda-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/piloto-espalda-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/piloto-espalda-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/piloto-espalda-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/piloto-espalda-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/piloto-espalda-1000.webp"
+      ]
+    ]
+  },
+  "piloto-frente": {
+    "avif": [
+      [
+        360,
+        "/media/recortes/piloto-frente-360.avif"
+      ],
+      [
+        640,
+        "/media/recortes/piloto-frente-640.avif"
+      ],
+      [
+        1000,
+        "/media/recortes/piloto-frente-1000.avif"
+      ]
+    ],
+    "webp": [
+      [
+        360,
+        "/media/recortes/piloto-frente-360.webp"
+      ],
+      [
+        640,
+        "/media/recortes/piloto-frente-640.webp"
+      ],
+      [
+        1000,
+        "/media/recortes/piloto-frente-1000.webp"
+      ]
+    ]
+  }
+}

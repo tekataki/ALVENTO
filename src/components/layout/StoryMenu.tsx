@@ -2,67 +2,34 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
-import { Photo } from "@/components/Photo";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
+import { confirmedWhatsApp, formatWhatsAppDisplay } from "@/components/community/channels";
+import { SocialLinks } from "@/components/community/SocialLinks";
+import { Photo } from "@/components/Photo";
 import { useStore } from "@/components/store/StoreProvider";
-import { RollLabel } from "@/components/ui/RollLabel";
-import { ArrowUpRightIcon, BagIcon, InstagramIcon, TikTokIcon, WhatsAppIcon, YouTubeIcon } from "@/components/ui/icons";
-import { shopLinks, storyLinks, type NavLink } from "@/data/navigation";
-import { menuStory } from "@/data/story";
+import { BagIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { menuLinks } from "@/data/navigation";
 import { gsap, prefersReducedMotion } from "@/lib/motion";
-import { MENU_ID, MenuGlyph, displayPhone, headerCartButton, menuToggleButton, useWhatsAppHref } from "./Header";
+import { MENU_ID, MenuGlyph, headerCartButton, menuToggleButton, useWhatsAppHref } from "./Header";
 import styles from "./StoryMenu.module.css";
 
-type PhotoLink = NavLink & { image: string; n: string | null };
-
-/** Enlaces con foto (la columna visual de escritorio): numerados los de tienda. */
-const SHOTS: PhotoLink[] = [
-  ...shopLinks.map((l, i) => ({ ...l, n: String(i + 1).padStart(2, "0") })),
-  ...storyLinks.map((l) => ({ ...l, n: null })),
-].filter((l): l is PhotoLink => Boolean(l.image));
-const FIRST_SHOT = SHOTS[0]?.id ?? null;
-
-// location.search sin useSearchParams (en el layout estático exigiría Suspense). Se vuelve
-// a leer en cada render (abrir el menú lo provoca) y con atrás/adelante.
-const subscribeHistory = (onChange: () => void) => {
-  window.addEventListener("popstate", onChange);
-  return () => window.removeEventListener("popstate", onChange);
-};
-const readSearch = () => window.location.search;
-const serverSearch = () => "";
-
 const trimSlash = (path: string) => (path.length > 1 ? path.replace(/\/+$/, "") : path);
-
-/** ¿El enlace apunta a la página actual? `nested` también marca sus subpáginas (/drops/drop-001/). */
-function isCurrent(href: string, pathname: string, search: string, nested: boolean): boolean {
-  if (href.includes("#")) return false;
-  const url = new URL(href, "https://alvento.local");
-  const path = trimSlash(url.pathname);
-  const here = trimSlash(pathname);
-  if (nested ? here !== path && !here.startsWith(`${path}/`) : here !== path) return false;
-  const params = new URLSearchParams(search);
-  const wanted = Array.from(url.searchParams.entries());
-  if (!wanted.length) return nested || (!params.has("categoria") && !params.has("para"));
-  return wanted.every(([key, value]) => params.get(key) === value);
-}
 
 /** Clics normales navegan y cierran; Ctrl/Cmd + clic (pestaña nueva) deja el menú abierto. */
 const isPlainClick = (e: MouseEvent) => !(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 
 /**
- * Menú de historia (panel "menu"): pantalla completa en móvil y panel grande en escritorio.
- * Tienda numerada (01…05), historia, bloque de marca, WhatsApp y redes. En escritorio, la
- * foto del enlace en hover entra con un barrido. <dialog> nativo: Escape, foco atrapado y
- * regreso del foco a la hamburguesa (closePanel).
+ * Menú (panel "menu"): los lugares de la tienda en letra grande. Pantalla completa en celular;
+ * en compu, un panel con la foto del enlace que estás viendo. <dialog> nativo: Escape, foco
+ * atrapado y regreso del foco a la hamburguesa (closePanel).
  */
 export function StoryMenu() {
   const { panel, closePanel, openPanel, cart, hydrated, catalog } = useStore();
   const open = panel === "menu";
-  const pathname = usePathname() ?? "/";
-  const search = useSyncExternalStore(subscribeHistory, readSearch, serverSearch);
+  const pathname = trimSlash(usePathname() ?? "/");
   const waHref = useWhatsAppHref();
-  const phone = displayPhone(catalog.settings.whatsapp.phone);
+  const phone = confirmedWhatsApp(catalog.settings);
   const units = hydrated ? cart.units : 0;
 
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -71,14 +38,7 @@ export function StoryMenu() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const openRef = useRef(open);
-  const [shot, setShot] = useState<{ active: string | null; prev: string | null }>({ active: FIRST_SHOT, prev: null });
-
-  const { social } = catalog.settings;
-  const socials = [
-    social.instagram ? { ...social.instagram, label: "Instagram", Icon: InstagramIcon } : null,
-    social.tiktok ? { ...social.tiktok, label: "TikTok", Icon: TikTokIcon } : null,
-    social.youtube ? { ...social.youtube, label: "YouTube", Icon: YouTubeIcon } : null,
-  ].filter((s): s is NonNullable<typeof s> => s !== null);
+  const [shot, setShot] = useState<{ active: string | null; prev: string | null }>({ active: menuLinks[0]!.id, prev: null });
 
   useEffect(() => {
     openRef.current = open;
@@ -203,7 +163,6 @@ export function StoryMenu() {
   };
 
   const show = (id: string) => setShot((s) => (s.active === id ? s : { active: id, prev: s.active }));
-  const activeShot = SHOTS.find((l) => l.id === shot.active) ?? null;
 
   return (
     <dialog
@@ -229,15 +188,12 @@ export function StoryMenu() {
           <button
             ref={closeRef}
             type="button"
-            className={`${styles.close} roll-host`}
+            className={styles.close}
             aria-label="Cerrar menú"
             data-testid="menu-close"
             onClick={() => closePanel()}
           >
             <MenuGlyph />
-            <span className={styles.closeLabel} aria-hidden="true">
-              <RollLabel>Cerrar</RollLabel>
-            </span>
           </button>
 
           <Link href="/" className={styles.logo} aria-label="ALVENTO, inicio" onClick={navigate}>
@@ -248,7 +204,7 @@ export function StoryMenu() {
             type="button"
             className={styles.cart}
             aria-haspopup="dialog"
-            aria-label={`Carrito, ${units} ${units === 1 ? "pieza" : "piezas"}`}
+            aria-label={`Carrito ${units} ${units === 1 ? "pieza" : "piezas"}`}
             data-testid="menu-cart"
             onClick={openCart}
           >
@@ -265,131 +221,55 @@ export function StoryMenu() {
           </h2>
 
           <div className={styles.main}>
-            <nav aria-labelledby="menu-shop" className={styles.shop}>
-              <p id="menu-shop" className={`eyebrow ${styles.kicker}`} data-reveal>
-                Tienda
-              </p>
-              <ol className={styles.shopList}>
-                {shopLinks.map((link, i) => (
-                  <li key={link.id} className={styles.shopItem}>
-                    <Link
-                      href={link.href}
-                      className={`${styles.shopLink} roll-host`}
-                      aria-current={isCurrent(link.href, pathname, search, false) ? "page" : undefined}
-                      data-testid={`menu-link-${link.id}`}
-                      onClick={navigate}
-                      onPointerEnter={() => show(link.id)}
-                      onFocus={() => show(link.id)}
-                    >
-                      <span className={styles.line} data-line>
-                        <span className={`${styles.num} mono`} aria-hidden="true">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <span className={styles.text}>
-                          <span className={styles.label}>
-                            <RollLabel>{link.label}</RollLabel>
-                          </span>
-                          {link.hint ? <span className={styles.hint}>{link.hint}</span> : null}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-
-            <div className={styles.side}>
-              <nav aria-labelledby="menu-story" className={styles.story}>
-                <p id="menu-story" className={`eyebrow ${styles.kicker}`} data-reveal>
-                  Historia
-                </p>
-                <ul className={styles.storyList}>
-                  {storyLinks.map((link) => (
-                    <li key={link.id} data-reveal>
+            <nav aria-label="Menú">
+              <ul className={styles.links}>
+                {menuLinks.map((link) => {
+                  const path = trimSlash(link.href);
+                  const current = !link.href.includes("#") && (pathname === path || pathname.startsWith(`${path}/`));
+                  return (
+                    <li key={link.id}>
                       <Link
                         href={link.href}
-                        className={`${styles.storyLink} roll-host`}
-                        aria-current={isCurrent(link.href, pathname, search, true) ? "page" : undefined}
+                        aria-current={current ? "page" : undefined}
+                        data-active={shot.active === link.id ? "" : undefined}
                         data-testid={`menu-link-${link.id}`}
                         onClick={navigate}
                         onPointerEnter={() => show(link.id)}
                         onFocus={() => show(link.id)}
                       >
-                        <span className={styles.storyLabel}>
-                          <RollLabel>{link.label}</RollLabel>
-                          <ArrowUpRightIcon size={16} className={styles.storyArrow} />
-                        </span>
-                        {link.hint ? <span className={styles.storyHint}>{link.hint}</span> : null}
+                        <span data-line>{link.label}</span>
                       </Link>
                     </li>
-                  ))}
-                </ul>
-              </nav>
+                  );
+                })}
+              </ul>
+            </nav>
 
-              <div className={styles.note} data-reveal>
-                <p className={`eyebrow ${styles.kicker}`}>{menuStory.kicker}</p>
-                <p className={`serif ${styles.noteTitle}`}>{menuStory.title}</p>
-                <p className={styles.noteText}>{menuStory.text}</p>
-              </div>
-
-              {waHref || socials.length ? (
-                <div className={styles.contact} data-reveal>
-                  {waHref ? (
-                    <a className={styles.whatsapp} href={waHref} target="_blank" rel="noopener noreferrer" data-testid="menu-whatsapp">
-                      <span className={styles.waIcon}>
-                        <WhatsAppIcon size={22} />
-                      </span>
-                      <span className={styles.waText}>
-                        <span className={styles.waLabel}>Pedidos y dudas por WhatsApp</span>
-                        {phone ? <span className={`${styles.waPhone} mono`}>{phone}</span> : null}
-                      </span>
-                      <ArrowUpRightIcon className={styles.waArrow} />
-                      <span className="sr-only"> (se abre en otra pestaña)</span>
-                    </a>
-                  ) : null}
-                  {socials.length ? (
-                    <ul className={styles.socials} aria-label="Redes de ALVENTO">
-                      {socials.map(({ label, handle, url, Icon }) => (
-                        <li key={label}>
-                          <a
-                            className={styles.social}
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`${label} de ALVENTO: ${handle} (se abre en otra pestaña)`}
-                          >
-                            <Icon size={18} />
-                            <span>{handle}</span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </div>
+            <div className={styles.contact} data-reveal>
+              {waHref && phone ? (
+                <a className={styles.whatsapp} href={waHref} target="_blank" rel="noopener noreferrer" data-testid="menu-whatsapp">
+                  <WhatsAppIcon size={26} />
+                  <span>
+                    Escríbenos
+                    <strong>{formatWhatsAppDisplay(phone)}</strong>
+                  </span>
+                  <span className="sr-only"> (abre WhatsApp en otra pestaña)</span>
+                </a>
               ) : null}
+              <SocialLinks social={catalog.settings.social} variant="icons" tone="dark" />
             </div>
           </div>
 
-          {SHOTS.length ? (
-            <div className={styles.visual} aria-hidden="true" data-reveal>
-              {SHOTS.map((link) => (
-                <div
-                  key={link.id}
-                  className={styles.shot}
-                  data-state={link.id === shot.active ? "active" : link.id === shot.prev ? "prev" : undefined}
-                >
-                  {/* Solo se ve (y se descarga) desde 1280 px: en pantallas menores la columna es display: none. */}
-                  <Photo id={link.image} sizes="(min-width: 1280px) 30vw, 1px" alt="" className={styles.shotPicture} imgClassName={styles.shotImg} />
+          <div className={styles.visual} aria-hidden="true">
+            {menuLinks.map((link) =>
+              link.image ? (
+                <div key={link.id} className={styles.shot} data-state={link.id === shot.active ? "active" : link.id === shot.prev ? "prev" : undefined}>
+                  {/* Solo se ve (y se descarga) desde 1024 px: en pantallas menores es display: none. */}
+                  <Photo id={link.image} sizes="(min-width: 1024px) 40vw, 1px" alt="" className={styles.shotPicture} imgClassName={styles.shotImg} />
                 </div>
-              ))}
-              {activeShot ? (
-                <p key={activeShot.id} className={styles.caption}>
-                  {activeShot.n ? <span className="mono">{activeShot.n}</span> : null}
-                  <span>{activeShot.label}</span>
-                </p>
-              ) : null}
-            </div>
-          ) : null}
+              ) : null,
+            )}
+          </div>
         </div>
       </div>
     </dialog>

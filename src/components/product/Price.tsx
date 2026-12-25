@@ -20,7 +20,7 @@ export function Price({
   variant?: Variant | null;
   allowReference: boolean;
   className?: string;
-  /** Etiqueta "Referencia" junto a un precio de vista previa. */
+  /** Etiqueta "Precio de muestra" junto a un precio de vista previa. */
   showReference?: boolean;
 }) {
   const price = priceOf(product, variant, allowReference);
@@ -36,8 +36,8 @@ export function Price({
       <span>{formatMXN(price.cents)}</span>
       <span className="sr-only"> pesos mexicanos</span>
       {price.status === "reference" && showReference ? (
-        <span className="tag" title="Precio de referencia del plan; no es definitivo" style={{ marginLeft: 8, verticalAlign: "middle" }}>
-          Referencia
+        <span className="tag" style={{ marginLeft: 9, verticalAlign: "middle" }}>
+          Precio de muestra
         </span>
       ) : null}
     </span>

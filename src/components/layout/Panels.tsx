@@ -1,46 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Emblema } from "@/components/brand/Emblema";
 import { CartPanel } from "@/components/cart/CartPanel";
+import { Recorte } from "@/components/garment/Recorte";
 import { Photo } from "@/components/Photo";
 import { QuickView } from "@/components/product/QuickView";
 import { SizeGuideDialog } from "@/components/product/SizeGuideDialog";
 import { useStore } from "@/components/store/StoreProvider";
-import { RollLabel } from "@/components/ui/RollLabel";
-import { ArrowIcon, BagIcon, CheckIcon, CloseIcon } from "@/components/ui/icons";
-import { lineLabel } from "@/lib/cart/cart";
-import { colorOf, findVariant, priceOf } from "@/lib/catalog/queries";
-import type { Catalog } from "@/lib/catalog/types";
+import { CheckIcon, CloseIcon, InfoIcon } from "@/components/ui/icons";
+import { findVariant } from "@/lib/catalog/queries";
 import { getMedia } from "@/lib/media";
-import { formatMXN } from "@/lib/money";
 import { headerCartButton } from "./Header";
 import { StoryMenu } from "./StoryMenu";
 import styles from "./Panels.module.css";
 
 type ToastData = NonNullable<ReturnType<typeof useStore>["toast"]>;
 
-/**
- * Prenda del aviso: por su variantId (lo pone addToCart); si falta, por la etiqueta de la
- * línea que trae el aviso ("Hoodie · Negro · M").
- */
-function findAdded(catalog: Catalog, toast: ToastData) {
-  if (toast.variantId) {
-    const ref = findVariant(catalog, toast.variantId);
-    if (ref) return ref;
-  }
-  const detail = toast.detail;
-  for (const product of catalog.products) {
-    for (const variant of product.variants) {
-      const color = colorOf(product, variant.colorId);
-      if (lineLabel(product, color, variant) === detail) return { product, color, variant };
-    }
-  }
-  return null;
-}
-
-/** Paneles modales (uno a la vez) y la confirmación visual de "Añadido". */
+/** Paneles modales (uno a la vez) y el aviso de lo que acaba de entrar al carrito. */
 export function Panels() {
-  const { toast, dismissToast, openPanel, panel, catalog, allowReference } = useStore();
+  const { toast, dismissToast, openPanel, panel, catalog } = useStore();
 
   // El aviso visible y su salida: se conserva el último mientras se desvanece
   // (estado ajustado durante el render, sin efectos).
@@ -65,13 +44,7 @@ export function Panels() {
   }, [leaving]);
 
   const current = shown?.toast ?? null;
-  const added = current ? findAdded(catalog, current) : null;
-  // Primera foto que exista en el manifiesto de medios; si no hay, la bolsa.
-  const image = added?.color.images.find((id) => getMedia(id) !== null) ?? null;
-  const price = added ? priceOf(added.product, added.variant, allowReference) : null;
-  const meta = added
-    ? [added.color.name, `Talla ${added.variant.size}`, price && price.cents !== null ? formatMXN(price.cents) : "Por cotizar"].join(" · ")
-    : null;
+  const added = current?.variantId ? findVariant(catalog, current.variantId) : null;
 
   // El aviso desaparece al abrir el carrito: el foco pasa antes al botón del encabezado para
   // que el <dialog> del carrito lo devuelva ahí al cerrarse (si no, cae en <body>).
@@ -93,43 +66,43 @@ export function Panels() {
             className={styles.toast}
             key={current.id}
             data-testid="toast"
+            data-kind={current.kind}
             data-leaving={shown.leaving ? "" : undefined}
             onAnimationEnd={(e) => {
               if (e.target === e.currentTarget && shown.leaving) setShown(null);
             }}
           >
             <div className={styles.thumb} aria-hidden="true">
-              {image ? (
-                <Photo id={image} sizes="64px" alt="" className={styles.thumbPicture} imgClassName={styles.thumbImg} />
+              {current.kind === "note" ? (
+                <InfoIcon size={26} />
+              ) : added?.color.cutout ? (
+                <Recorte id={added.color.cutout.front} sizes="72px" className={styles.piece} />
+              ) : added && getMedia(added.color.images[0]) ? (
+                <Photo id={added.color.images[0]!} sizes="72px" alt="" className={styles.photo} />
               ) : (
-                <BagIcon size={24} className={styles.thumbIcon} />
+                <Emblema className={styles.emblem} />
               )}
-              <span className={styles.check}>
-                <CheckIcon size={12} />
-              </span>
+              {current.kind === "added" ? (
+                <span className={styles.check}>
+                  <CheckIcon size={13} />
+                </span>
+              ) : null}
             </div>
 
             <div className={styles.text}>
               <p className={styles.title}>{current.title}</p>
-              <p className={styles.name}>{added ? added.product.name : current.detail}</p>
-              {meta ? <p className={styles.meta}>{meta}</p> : null}
+              <p className={styles.meta}>{added ? `${added.product.name}, ${added.color.name.toLowerCase()}, talla ${added.variant.size}` : current.detail}</p>
             </div>
 
-            <button
-              type="button"
-              className={`${styles.action} roll-host`}
-              data-testid="toast-view-cart"
-              onClick={viewCart}
-            >
-              <RollLabel>Ver carrito</RollLabel>
-              <ArrowIcon size={14} className={styles.actionArrow} />
-            </button>
+            {current.kind === "note" ? null : (
+              <button type="button" className={styles.action} data-testid="toast-view-cart" onClick={viewCart}>
+                Ver carrito
+              </button>
+            )}
 
             <button type="button" className={styles.close} onClick={dismissToast} aria-label="Cerrar aviso" data-testid="toast-close">
               <CloseIcon size={18} />
             </button>
-
-            <span className={styles.timer} aria-hidden="true" />
           </div>
         </div>
       ) : null}

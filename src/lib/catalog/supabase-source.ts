@@ -10,6 +10,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { categories } from "@/data/products";
 import { lookbook } from "@/data/lookbook";
 import { storeConfig, normalizeWhatsAppPhone } from "@/config/store.config";
+import { cutoutFor } from "@/lib/recortes";
 import type {
   Catalog,
   CategoryId,
@@ -146,7 +147,7 @@ export function mapSupabaseRows(input: {
       const colorSlugById = new Map(p.product_colors.map((c) => [c.id, c.slug]));
       const colors: ProductColor[] = [...p.product_colors]
         .sort((a, b) => a.sort_order - b.sort_order)
-        .map((c) => ({ id: c.slug, name: c.name, swatch: c.swatch, images: c.images ?? [] }));
+        .map((c) => ({ id: c.slug, name: c.name, swatch: c.swatch, images: c.images ?? [], cutout: cutoutFor(c.images ?? []) }));
       const variants: Variant[] = p.variants
         .filter((v) => colorSlugById.has(v.color_id))
         .map((v) => ({

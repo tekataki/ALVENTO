@@ -1,0 +1,451 @@
+.section {
+  background: var(--papel);
+  padding-block: clamp(72px, 8vw, 132px);
+  overflow: hidden;
+  overflow: clip;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(32px, 6vw, 110px);
+  align-items: center;
+}
+
+.steps {
+  display: grid;
+  margin-top: clamp(24px, 3vw, 44px);
+  max-width: 620px;
+}
+
+.step {
+  position: relative;
+}
+
+/* La órbita marca el paso en curso: un arco que engorda, no una viñeta. */
+.step::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 22px;
+  border-left: 5px solid var(--ink);
+  border-radius: 100% 0 0 100% / 50% 0 0 50%;
+  opacity: 0;
+  transform: scaleY(0.3);
+  transition:
+    opacity 0.35s var(--ease-out),
+    transform 0.6s var(--ease-wind);
+}
+
+.step[data-active]::before {
+  opacity: 1;
+  transform: none;
+}
+
+.stepBtn {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 18px 0 18px 32px;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stepTitle {
+  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
+  font-weight: 750;
+  font-stretch: 108%;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: var(--muted);
+  transition: color 0.35s var(--ease-out);
+}
+
+.step[data-active] .stepTitle,
+.stepBtn:hover .stepTitle {
+  color: var(--ink);
+}
+
+.stepText {
+  max-width: 40ch;
+  font-size: var(--text-md);
+  color: var(--muted);
+}
+
+/* ── Teléfono ────────────────────────────────────────────────────────────── */
+.stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+/* El arco del emblema detrás del teléfono. */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 12% -4%;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-left: 34px solid var(--sand-deep);
+  border-bottom: 12px solid var(--sand-deep);
+  transform: rotate(-18deg);
+}
+
+.phone {
+  position: relative;
+  width: min(100%, 304px);
+  aspect-ratio: 9 / 18.6;
+  padding: 10px;
+  border-radius: 46px;
+  background: linear-gradient(150deg, #2b2c33, #0d0e12 40%, #1c1d23);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 44px 70px -26px rgba(45, 30, 18, 0.55);
+}
+
+.screenBox {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 37px;
+  background: var(--papel);
+  /* Safari: que las pantallas que se deslizan respeten las esquinas. */
+  transform: translateZ(0);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px 18px;
+  font-size: 0.9375rem;
+}
+
+.shop {
+  background: linear-gradient(180deg, #a8937f, #cfbdae 46%, #dccdc1);
+}
+
+/* El segundo y el tercer paso esperan su turno; GSAP los trae. */
+.cart {
+  background: var(--papel);
+  visibility: hidden;
+}
+
+.chat {
+  background: #e9dfd3;
+  padding: 0 0 18px;
+  visibility: hidden;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.shop .bar {
+  color: #fdf8f0;
+}
+
+.cart .bar span:last-child {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.bag {
+  position: relative;
+  display: grid;
+}
+
+.bag i {
+  position: absolute;
+  right: -7px;
+  top: -6px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: scale(0);
+  transition: transform 0.4s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.bag[data-lleno="true"] i {
+  transform: scale(1);
+}
+
+.piece {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.piece > picture,
+.flyBox {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+
+.flyBox {
+  visibility: hidden;
+}
+
+.piece img {
+  width: 100%;
+  height: auto;
+}
+
+.pieceName {
+  font-size: 1.125rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.pieceName span {
+  font-weight: 500;
+}
+
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.sizes span {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 11px;
+  background: var(--papel);
+  font-weight: 750;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.sizes span[data-on="true"] {
+  background: var(--ink);
+  color: var(--hueso);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 12px;
+  align-items: center;
+  margin-top: 22px;
+}
+
+.line b,
+.chatBar b {
+  display: block;
+  font-weight: 750;
+}
+
+.line em,
+.chatBar em {
+  font-style: normal;
+  color: var(--muted);
+}
+
+.thumb {
+  aspect-ratio: 1;
+  padding: 6px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #bda897, #d9cabd);
+}
+
+.code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: var(--sand);
+}
+
+.sum {
+  margin-top: auto;
+  overflow: hidden;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.sum span {
+  display: block;
+}
+
+.send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 52px;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--hueso);
+  font-weight: 700;
+}
+
+.send svg {
+  color: var(--whats);
+}
+
+.chatBar {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 22px 16px 14px;
+  background: #14362f;
+  color: #f4efe6;
+}
+
+.chatBar em {
+  color: rgba(244, 239, 230, 0.75);
+  font-size: 0.8125rem;
+}
+
+.chatBar i {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--hueso);
+}
+
+.bubble,
+.reply {
+  position: relative;
+  max-width: 84%;
+  margin: 16px 14px 0;
+  padding: 11px 13px;
+  border-radius: 15px;
+  line-height: 1.38;
+}
+
+.bubble {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: #d5f2c6;
+}
+
+.reply {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+  background: #fffdf9;
+}
+
+.ticks {
+  float: right;
+  margin-left: 10px;
+  color: #2f7fb5;
+  font-size: 0.8125rem;
+}
+
+.finger {
+  position: absolute;
+  left: 38%;
+  top: 84.5%;
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: rgba(17, 17, 20, 0.32);
+  box-shadow: 0 0 0 2px rgba(247, 243, 236, 0.85);
+  opacity: 0;
+}
+
+/* Celular: título, teléfono y, justo debajo, el paso que está pasando en la pantalla. */
+@media (max-width: 899px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .copy {
+    display: contents;
+  }
+
+  .stage {
+    order: 1;
+  }
+
+  .steps {
+    order: 2;
+    margin-top: 0;
+  }
+
+  .section[data-vivo] .steps {
+    min-height: 262px;
+    align-content: start;
+  }
+
+  .stepBtn {
+    gap: 0;
+    padding: 11px 0 11px 28px;
+  }
+
+  .stepText {
+    padding-top: 5px;
+    transition:
+      max-height 0.55s var(--ease-wind),
+      opacity 0.35s var(--ease-out);
+  }
+
+  .section[data-vivo] .stepText {
+    max-height: 0;
+    padding-top: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  .section[data-vivo] .step[data-active] .stepText {
+    max-height: 6.2em;
+    padding-top: 5px;
+    opacity: 1;
+  }
+
+  .phone {
+    width: min(62vw, 240px);
+  }
+
+  .screen {
+    padding: 20px 14px 14px;
+    font-size: 0.875rem;
+  }
+
+  .chat {
+    padding: 0 0 14px;
+  }
+
+  .sizes span,
+  .send {
+    height: 42px;
+  }
+
+  .phone {
+    border-radius: 40px;
+  }
+
+  .screenBox {
+    border-radius: 31px;
+  }
+}
+
+/* Sin movimiento: el teléfono se queda en el primer paso, ya elegido. */
+@media (prefers-reduced-motion: reduce) {
+  .step .stepTitle {
+    color: var(--ink);
+  }
+}

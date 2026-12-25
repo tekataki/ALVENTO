@@ -746,22 +746,30 @@
   "pants-negro-frente": {
     "id": "pants-negro-frente",
     "kind": "product",
-    "alt": "Pants Estructura 01 en negro sobre maniquí, vista frontal: cintura con cordón, vivos laterales y firma ALVENTO bordada.",
-    "width": 692,
-    "height": 976,
+    "alt": "Pants Estructura 01 en negro, vista frontal: pierna amplia, cordón gris y firma Alvento bordada en el muslo.",
+    "width": 1440,
+    "height": 1920,
     "focal": [
       50,
       50
     ],
-    "color": "#787878",
+    "color": "#c8b8a8",
     "avif": [
       [
         480,
         "/media/pants-negro-frente-480.avif"
       ],
       [
-        692,
-        "/media/pants-negro-frente-692.avif"
+        768,
+        "/media/pants-negro-frente-768.avif"
+      ],
+      [
+        1080,
+        "/media/pants-negro-frente-1080.avif"
+      ],
+      [
+        1440,
+        "/media/pants-negro-frente-1440.avif"
       ]
     ],
     "webp": [
@@ -770,24 +778,82 @@
         "/media/pants-negro-frente-480.webp"
       ],
       [
-        692,
-        "/media/pants-negro-frente-692.webp"
+        768,
+        "/media/pants-negro-frente-768.webp"
+      ],
+      [
+        1080,
+        "/media/pants-negro-frente-1080.webp"
+      ],
+      [
+        1440,
+        "/media/pants-negro-frente-1440.webp"
       ]
     ],
     "jpg": "/media/pants-negro-frente.jpg",
     "og": "/og/pants-negro-frente.jpg"
   },
+  "pants-negro-espalda": {
+    "id": "pants-negro-espalda",
+    "kind": "product",
+    "alt": "Pants Estructura 01 en negro, vista de espalda: lisa, con vivo al costado de cada pierna.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      50
+    ],
+    "color": "#c8b8a8",
+    "avif": [
+      [
+        480,
+        "/media/pants-negro-espalda-480.avif"
+      ],
+      [
+        768,
+        "/media/pants-negro-espalda-768.avif"
+      ],
+      [
+        1080,
+        "/media/pants-negro-espalda-1080.avif"
+      ],
+      [
+        1440,
+        "/media/pants-negro-espalda-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/pants-negro-espalda-480.webp"
+      ],
+      [
+        768,
+        "/media/pants-negro-espalda-768.webp"
+      ],
+      [
+        1080,
+        "/media/pants-negro-espalda-1080.webp"
+      ],
+      [
+        1440,
+        "/media/pants-negro-espalda-1440.webp"
+      ]
+    ],
+    "jpg": "/media/pants-negro-espalda.jpg",
+    "og": null
+  },
   "pants-negro-modelo": {
     "id": "pants-negro-modelo",
     "kind": "product",
-    "alt": "Modelo de espaldas con Pants Estructura 01 negro de pierna amplia y vivos laterales, en una escalera.",
-    "width": 1024,
-    "height": 1536,
+    "alt": "Modelo de frente con Pants Estructura 01 negro; la pierna amplia cae recta sobre el tenis.",
+    "width": 1440,
+    "height": 1920,
     "focal": [
       50,
-      55
+      60
     ],
-    "color": "#181818",
+    "color": "#c8b8a8",
     "avif": [
       [
         480,
@@ -798,8 +864,12 @@
         "/media/pants-negro-modelo-768.avif"
       ],
       [
-        1024,
-        "/media/pants-negro-modelo-1024.avif"
+        1080,
+        "/media/pants-negro-modelo-1080.avif"
+      ],
+      [
+        1440,
+        "/media/pants-negro-modelo-1440.avif"
       ]
     ],
     "webp": [
@@ -812,24 +882,128 @@
         "/media/pants-negro-modelo-768.webp"
       ],
       [
-        1024,
-        "/media/pants-negro-modelo-1024.webp"
+        1080,
+        "/media/pants-negro-modelo-1080.webp"
+      ],
+      [
+        1440,
+        "/media/pants-negro-modelo-1440.webp"
       ]
     ],
     "jpg": "/media/pants-negro-modelo.jpg",
     "og": null
   },
+  "pants-gris-frente": {
+    "id": "pants-gris-frente",
+    "kind": "product",
+    "alt": "Pants Estructura 01 en gris jaspe, vista frontal: vivos y cordón blancos, firma Alvento bordada.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      50
+    ],
+    "color": "#c8b8a8",
+    "avif": [
+      [
+        480,
+        "/media/pants-gris-frente-480.avif"
+      ],
+      [
+        768,
+        "/media/pants-gris-frente-768.avif"
+      ],
+      [
+        1080,
+        "/media/pants-gris-frente-1080.avif"
+      ],
+      [
+        1440,
+        "/media/pants-gris-frente-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/pants-gris-frente-480.webp"
+      ],
+      [
+        768,
+        "/media/pants-gris-frente-768.webp"
+      ],
+      [
+        1080,
+        "/media/pants-gris-frente-1080.webp"
+      ],
+      [
+        1440,
+        "/media/pants-gris-frente-1440.webp"
+      ]
+    ],
+    "jpg": "/media/pants-gris-frente.jpg",
+    "og": "/og/pants-gris-frente.jpg"
+  },
+  "pants-gris-espalda": {
+    "id": "pants-gris-espalda",
+    "kind": "product",
+    "alt": "Pants Estructura 01 en gris jaspe, vista de espalda: lisa, con vivo blanco al costado.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      50
+    ],
+    "color": "#c8b8a8",
+    "avif": [
+      [
+        480,
+        "/media/pants-gris-espalda-480.avif"
+      ],
+      [
+        768,
+        "/media/pants-gris-espalda-768.avif"
+      ],
+      [
+        1080,
+        "/media/pants-gris-espalda-1080.avif"
+      ],
+      [
+        1440,
+        "/media/pants-gris-espalda-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/pants-gris-espalda-480.webp"
+      ],
+      [
+        768,
+        "/media/pants-gris-espalda-768.webp"
+      ],
+      [
+        1080,
+        "/media/pants-gris-espalda-1080.webp"
+      ],
+      [
+        1440,
+        "/media/pants-gris-espalda-1440.webp"
+      ]
+    ],
+    "jpg": "/media/pants-gris-espalda.jpg",
+    "og": null
+  },
   "pants-gris-modelo": {
     "id": "pants-gris-modelo",
     "kind": "product",
-    "alt": "Modelo de espaldas con Pants Estructura 01 gris jaspe de pierna amplia y vivos blancos, en una escalera.",
-    "width": 1024,
-    "height": 1536,
+    "alt": "Modelo de frente con Pants Estructura 01 gris jaspe de pierna amplia y vivos blancos.",
+    "width": 1440,
+    "height": 1920,
     "focal": [
       50,
-      55
+      60
     ],
-    "color": "#483828",
+    "color": "#c8b8a8",
     "avif": [
       [
         480,
@@ -840,8 +1014,12 @@
         "/media/pants-gris-modelo-768.avif"
       ],
       [
-        1024,
-        "/media/pants-gris-modelo-1024.avif"
+        1080,
+        "/media/pants-gris-modelo-1080.avif"
+      ],
+      [
+        1440,
+        "/media/pants-gris-modelo-1440.avif"
       ]
     ],
     "webp": [
@@ -854,12 +1032,798 @@
         "/media/pants-gris-modelo-768.webp"
       ],
       [
-        1024,
-        "/media/pants-gris-modelo-1024.webp"
+        1080,
+        "/media/pants-gris-modelo-1080.webp"
+      ],
+      [
+        1440,
+        "/media/pants-gris-modelo-1440.webp"
       ]
     ],
     "jpg": "/media/pants-gris-modelo.jpg",
-    "og": "/og/pants-gris-modelo.jpg"
+    "og": null
+  },
+  "campana-noche-h": {
+    "id": "campana-noche-h",
+    "kind": "campaign",
+    "alt": "Cuatro modelos de frente en el mismo jardín, ahora de noche, con las piezas del Drop 002: Playera Hierro, Sudadera Órbita, Chaqueta Piloto y Hoodie Norte.",
+    "width": 2400,
+    "height": 1350,
+    "focal": [
+      62,
+      50
+    ],
+    "color": "#080808",
+    "avif": [
+      [
+        480,
+        "/media/campana-noche-h-480.avif"
+      ],
+      [
+        768,
+        "/media/campana-noche-h-768.avif"
+      ],
+      [
+        1080,
+        "/media/campana-noche-h-1080.avif"
+      ],
+      [
+        1440,
+        "/media/campana-noche-h-1440.avif"
+      ],
+      [
+        1920,
+        "/media/campana-noche-h-1920.avif"
+      ],
+      [
+        2400,
+        "/media/campana-noche-h-2400.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/campana-noche-h-480.webp"
+      ],
+      [
+        768,
+        "/media/campana-noche-h-768.webp"
+      ],
+      [
+        1080,
+        "/media/campana-noche-h-1080.webp"
+      ],
+      [
+        1440,
+        "/media/campana-noche-h-1440.webp"
+      ],
+      [
+        1920,
+        "/media/campana-noche-h-1920.webp"
+      ],
+      [
+        2400,
+        "/media/campana-noche-h-2400.webp"
+      ]
+    ],
+    "jpg": "/media/campana-noche-h.jpg",
+    "og": "/og/campana-noche-h.jpg"
+  },
+  "campana-noche-v": {
+    "id": "campana-noche-v",
+    "kind": "campaign",
+    "alt": "Cuatro modelos de frente en el jardín de noche con las piezas del Drop 002.",
+    "width": 1440,
+    "height": 2560,
+    "focal": [
+      50,
+      60
+    ],
+    "color": "#080808",
+    "avif": [
+      [
+        480,
+        "/media/campana-noche-v-480.avif"
+      ],
+      [
+        768,
+        "/media/campana-noche-v-768.avif"
+      ],
+      [
+        1080,
+        "/media/campana-noche-v-1080.avif"
+      ],
+      [
+        1440,
+        "/media/campana-noche-v-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/campana-noche-v-480.webp"
+      ],
+      [
+        768,
+        "/media/campana-noche-v-768.webp"
+      ],
+      [
+        1080,
+        "/media/campana-noche-v-1080.webp"
+      ],
+      [
+        1440,
+        "/media/campana-noche-v-1440.webp"
+      ]
+    ],
+    "jpg": "/media/campana-noche-v.jpg",
+    "og": null
+  },
+  "equipo-gym": {
+    "id": "equipo-gym",
+    "kind": "campaign",
+    "alt": "Atleta de espaldas frente a una barra en un gimnasio viejo, con la Playera Hierro; en la espalda se lee Alvento en letra gótica.",
+    "width": 2200,
+    "height": 1238,
+    "focal": [
+      72,
+      45
+    ],
+    "color": "#080808",
+    "avif": [
+      [
+        480,
+        "/media/equipo-gym-480.avif"
+      ],
+      [
+        768,
+        "/media/equipo-gym-768.avif"
+      ],
+      [
+        1080,
+        "/media/equipo-gym-1080.avif"
+      ],
+      [
+        1440,
+        "/media/equipo-gym-1440.avif"
+      ],
+      [
+        1920,
+        "/media/equipo-gym-1920.avif"
+      ],
+      [
+        2200,
+        "/media/equipo-gym-2200.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/equipo-gym-480.webp"
+      ],
+      [
+        768,
+        "/media/equipo-gym-768.webp"
+      ],
+      [
+        1080,
+        "/media/equipo-gym-1080.webp"
+      ],
+      [
+        1440,
+        "/media/equipo-gym-1440.webp"
+      ],
+      [
+        1920,
+        "/media/equipo-gym-1920.webp"
+      ],
+      [
+        2200,
+        "/media/equipo-gym-2200.webp"
+      ]
+    ],
+    "jpg": "/media/equipo-gym.jpg",
+    "og": "/og/equipo-gym.jpg"
+  },
+  "orbita-frente": {
+    "id": "orbita-frente",
+    "kind": "product",
+    "alt": "Sudadera Órbita negra, vista frontal: estrella grande en hueso y órbita de terciopelo negro que sigue por las mangas.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      50
+    ],
+    "color": "#c8b8a8",
+    "avif": [
+      [
+        480,
+        "/media/orbita-frente-480.avif"
+      ],
+      [
+        768,
+        "/media/orbita-frente-768.avif"
+      ],
+      [
+        1080,
+        "/media/orbita-frente-1080.avif"
+      ],
+      [
+        1440,
+        "/media/orbita-frente-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/orbita-frente-480.webp"
+      ],
+      [
+        768,
+        "/media/orbita-frente-768.webp"
+      ],
+      [
+        1080,
+        "/media/orbita-frente-1080.webp"
+      ],
+      [
+        1440,
+        "/media/orbita-frente-1440.webp"
+      ]
+    ],
+    "jpg": "/media/orbita-frente.jpg",
+    "og": "/og/orbita-frente.jpg"
+  },
+  "orbita-espalda": {
+    "id": "orbita-espalda",
+    "kind": "product",
+    "alt": "Sudadera Órbita negra, vista de espalda: ALVENTO en la nuca y Let the wind carry you siguiendo la órbita.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      50
+    ],
+    "color": "#181818",
+    "avif": [
+      [
+        480,
+        "/media/orbita-espalda-480.avif"
+      ],
+      [
+        768,
+        "/media/orbita-espalda-768.avif"
+      ],
+      [
+        1080,
+        "/media/orbita-espalda-1080.avif"
+      ],
+      [
+        1440,
+        "/media/orbita-espalda-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/orbita-espalda-480.webp"
+      ],
+      [
+        768,
+        "/media/orbita-espalda-768.webp"
+      ],
+      [
+        1080,
+        "/media/orbita-espalda-1080.webp"
+      ],
+      [
+        1440,
+        "/media/orbita-espalda-1440.webp"
+      ]
+    ],
+    "jpg": "/media/orbita-espalda.jpg",
+    "og": null
+  },
+  "orbita-modelo": {
+    "id": "orbita-modelo",
+    "kind": "look",
+    "alt": "Modelo de frente con la Sudadera Órbita: la estrella en hueso al pecho y la órbita de terciopelo cruzando el torso.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      38
+    ],
+    "color": "#c8b8a8",
+    "avif": [
+      [
+        480,
+        "/media/orbita-modelo-480.avif"
+      ],
+      [
+        768,
+        "/media/orbita-modelo-768.avif"
+      ],
+      [
+        1080,
+        "/media/orbita-modelo-1080.avif"
+      ],
+      [
+        1440,
+        "/media/orbita-modelo-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/orbita-modelo-480.webp"
+      ],
+      [
+        768,
+        "/media/orbita-modelo-768.webp"
+      ],
+      [
+        1080,
+        "/media/orbita-modelo-1080.webp"
+      ],
+      [
+        1440,
+        "/media/orbita-modelo-1440.webp"
+      ]
+    ],
+    "jpg": "/media/orbita-modelo.jpg",
+    "og": null
+  },
+  "piloto-frente": {
+    "id": "piloto-frente",
+    "kind": "product",
+    "alt": "Chaqueta Piloto azul y negra, vista frontal: líneas en V, codos acolchados y cierre metálico.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      48
+    ],
+    "color": "#c8b8a8",
+    "avif": [
+      [
+        480,
+        "/media/piloto-frente-480.avif"
+      ],
+      [
+        768,
+        "/media/piloto-frente-768.avif"
+      ],
+      [
+        1080,
+        "/media/piloto-frente-1080.avif"
+      ],
+      [
+        1440,
+        "/media/piloto-frente-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/piloto-frente-480.webp"
+      ],
+      [
+        768,
+        "/media/piloto-frente-768.webp"
+      ],
+      [
+        1080,
+        "/media/piloto-frente-1080.webp"
+      ],
+      [
+        1440,
+        "/media/piloto-frente-1440.webp"
+      ]
+    ],
+    "jpg": "/media/piloto-frente.jpg",
+    "og": "/og/piloto-frente.jpg"
+  },
+  "piloto-espalda": {
+    "id": "piloto-espalda",
+    "kind": "product",
+    "alt": "Chaqueta Piloto azul y negra, vista de espalda: ALVENTO arriba y la estrella con órbita bordada al centro.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      48
+    ],
+    "color": "#c8b8a8",
+    "avif": [
+      [
+        480,
+        "/media/piloto-espalda-480.avif"
+      ],
+      [
+        768,
+        "/media/piloto-espalda-768.avif"
+      ],
+      [
+        1080,
+        "/media/piloto-espalda-1080.avif"
+      ],
+      [
+        1440,
+        "/media/piloto-espalda-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/piloto-espalda-480.webp"
+      ],
+      [
+        768,
+        "/media/piloto-espalda-768.webp"
+      ],
+      [
+        1080,
+        "/media/piloto-espalda-1080.webp"
+      ],
+      [
+        1440,
+        "/media/piloto-espalda-1440.webp"
+      ]
+    ],
+    "jpg": "/media/piloto-espalda.jpg",
+    "og": null
+  },
+  "piloto-modelo": {
+    "id": "piloto-modelo",
+    "kind": "look",
+    "alt": "Modelo de espaldas con la Chaqueta Piloto junto a una moto negra, en una carretera entre cerros al anochecer.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      42
+    ],
+    "color": "#080808",
+    "avif": [
+      [
+        480,
+        "/media/piloto-modelo-480.avif"
+      ],
+      [
+        768,
+        "/media/piloto-modelo-768.avif"
+      ],
+      [
+        1080,
+        "/media/piloto-modelo-1080.avif"
+      ],
+      [
+        1440,
+        "/media/piloto-modelo-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/piloto-modelo-480.webp"
+      ],
+      [
+        768,
+        "/media/piloto-modelo-768.webp"
+      ],
+      [
+        1080,
+        "/media/piloto-modelo-1080.webp"
+      ],
+      [
+        1440,
+        "/media/piloto-modelo-1440.webp"
+      ]
+    ],
+    "jpg": "/media/piloto-modelo.jpg",
+    "og": null
+  },
+  "hierro-frente": {
+    "id": "hierro-frente",
+    "kind": "product",
+    "alt": "Playera Hierro gris deslavado, vista frontal: estrella en hueso con trazo de grabado y órbita negra que cruza hombros y costados.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      48
+    ],
+    "color": "#c8b8a8",
+    "avif": [
+      [
+        480,
+        "/media/hierro-frente-480.avif"
+      ],
+      [
+        768,
+        "/media/hierro-frente-768.avif"
+      ],
+      [
+        1080,
+        "/media/hierro-frente-1080.avif"
+      ],
+      [
+        1440,
+        "/media/hierro-frente-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/hierro-frente-480.webp"
+      ],
+      [
+        768,
+        "/media/hierro-frente-768.webp"
+      ],
+      [
+        1080,
+        "/media/hierro-frente-1080.webp"
+      ],
+      [
+        1440,
+        "/media/hierro-frente-1440.webp"
+      ]
+    ],
+    "jpg": "/media/hierro-frente.jpg",
+    "og": "/og/hierro-frente.jpg"
+  },
+  "hierro-espalda": {
+    "id": "hierro-espalda",
+    "kind": "product",
+    "alt": "Playera Hierro gris deslavado, vista de espalda: Alvento y Let the wind carry you en letra gótica.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      48
+    ],
+    "color": "#c8b8a8",
+    "avif": [
+      [
+        480,
+        "/media/hierro-espalda-480.avif"
+      ],
+      [
+        768,
+        "/media/hierro-espalda-768.avif"
+      ],
+      [
+        1080,
+        "/media/hierro-espalda-1080.avif"
+      ],
+      [
+        1440,
+        "/media/hierro-espalda-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/hierro-espalda-480.webp"
+      ],
+      [
+        768,
+        "/media/hierro-espalda-768.webp"
+      ],
+      [
+        1080,
+        "/media/hierro-espalda-1080.webp"
+      ],
+      [
+        1440,
+        "/media/hierro-espalda-1440.webp"
+      ]
+    ],
+    "jpg": "/media/hierro-espalda.jpg",
+    "og": null
+  },
+  "hierro-modelo": {
+    "id": "hierro-modelo",
+    "kind": "look",
+    "alt": "Modelo con la Playera Hierro dentro de un gimnasio viejo, con luz de ventana al atardecer.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      40
+    ],
+    "color": "#080808",
+    "avif": [
+      [
+        480,
+        "/media/hierro-modelo-480.avif"
+      ],
+      [
+        768,
+        "/media/hierro-modelo-768.avif"
+      ],
+      [
+        1080,
+        "/media/hierro-modelo-1080.avif"
+      ],
+      [
+        1440,
+        "/media/hierro-modelo-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/hierro-modelo-480.webp"
+      ],
+      [
+        768,
+        "/media/hierro-modelo-768.webp"
+      ],
+      [
+        1080,
+        "/media/hierro-modelo-1080.webp"
+      ],
+      [
+        1440,
+        "/media/hierro-modelo-1440.webp"
+      ]
+    ],
+    "jpg": "/media/hierro-modelo.jpg",
+    "og": null
+  },
+  "norte-frente": {
+    "id": "norte-frente",
+    "kind": "product",
+    "alt": "Hoodie Norte negra, vista frontal: emblema chico en hueso al pecho y gorro amplio.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      45
+    ],
+    "color": "#181818",
+    "avif": [
+      [
+        480,
+        "/media/norte-frente-480.avif"
+      ],
+      [
+        768,
+        "/media/norte-frente-768.avif"
+      ],
+      [
+        1080,
+        "/media/norte-frente-1080.avif"
+      ],
+      [
+        1440,
+        "/media/norte-frente-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/norte-frente-480.webp"
+      ],
+      [
+        768,
+        "/media/norte-frente-768.webp"
+      ],
+      [
+        1080,
+        "/media/norte-frente-1080.webp"
+      ],
+      [
+        1440,
+        "/media/norte-frente-1440.webp"
+      ]
+    ],
+    "jpg": "/media/norte-frente.jpg",
+    "og": null
+  },
+  "norte-espalda": {
+    "id": "norte-espalda",
+    "kind": "product",
+    "alt": "Hoodie Norte negra, vista de espalda: estrella gigante en contorno hueso, negro sobre negro.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      45
+    ],
+    "color": "#181818",
+    "avif": [
+      [
+        480,
+        "/media/norte-espalda-480.avif"
+      ],
+      [
+        768,
+        "/media/norte-espalda-768.avif"
+      ],
+      [
+        1080,
+        "/media/norte-espalda-1080.avif"
+      ],
+      [
+        1440,
+        "/media/norte-espalda-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/norte-espalda-480.webp"
+      ],
+      [
+        768,
+        "/media/norte-espalda-768.webp"
+      ],
+      [
+        1080,
+        "/media/norte-espalda-1080.webp"
+      ],
+      [
+        1440,
+        "/media/norte-espalda-1440.webp"
+      ]
+    ],
+    "jpg": "/media/norte-espalda.jpg",
+    "og": "/og/norte-espalda.jpg"
+  },
+  "norte-modelo": {
+    "id": "norte-modelo",
+    "kind": "look",
+    "alt": "Modelo de espaldas con la Hoodie Norte; la estrella en contorno hueso ocupa toda la espalda.",
+    "width": 1440,
+    "height": 1920,
+    "focal": [
+      50,
+      42
+    ],
+    "color": "#c8b8a8",
+    "avif": [
+      [
+        480,
+        "/media/norte-modelo-480.avif"
+      ],
+      [
+        768,
+        "/media/norte-modelo-768.avif"
+      ],
+      [
+        1080,
+        "/media/norte-modelo-1080.avif"
+      ],
+      [
+        1440,
+        "/media/norte-modelo-1440.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/norte-modelo-480.webp"
+      ],
+      [
+        768,
+        "/media/norte-modelo-768.webp"
+      ],
+      [
+        1080,
+        "/media/norte-modelo-1080.webp"
+      ],
+      [
+        1440,
+        "/media/norte-modelo-1440.webp"
+      ]
+    ],
+    "jpg": "/media/norte-modelo.jpg",
+    "og": null
   },
   "detalle-puff-gris": {
     "id": "detalle-puff-gris",

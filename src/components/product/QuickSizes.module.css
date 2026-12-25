@@ -1,0 +1,119 @@
+/* Tallas que compran de un toque: tarjetas y barra fija de la ficha. */
+.hint {
+  display: grid;
+  height: 1.5em;
+  margin-bottom: 7px;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.hint span {
+  animation: hint-in 0.45s var(--ease-wind) both;
+}
+
+@keyframes hint-in {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(5px, 0.6vw, 8px);
+}
+
+.size {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 50px;
+  border-radius: 12px;
+  background: var(--papel);
+  box-shadow: inset 0 0 0 1px rgba(40, 28, 18, 0.18);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-stretch: 108%;
+  overflow: hidden;
+  transition:
+    background-color 0.22s var(--ease-out),
+    color 0.22s var(--ease-out),
+    transform 0.16s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+@media (hover: hover) {
+  .size:not(:disabled):hover {
+    background: var(--ink);
+    color: var(--hueso);
+  }
+}
+
+.size:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+.size[data-flash="added"] {
+  background: var(--ink);
+  color: var(--hueso);
+}
+
+.size[data-flash="added"] svg {
+  animation: check-in 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+
+@keyframes check-in {
+  from {
+    transform: scale(0.2) rotate(-40deg);
+  }
+}
+
+.size[data-flash="limit"],
+.size[data-flash="blocked"] {
+  animation: size-no 0.4s var(--ease-out);
+}
+
+@keyframes size-no {
+  25% {
+    transform: translateX(-4px);
+  }
+  60% {
+    transform: translateX(3px);
+  }
+}
+
+/* Agotada: se lee, pero tachada. */
+.size:disabled {
+  background: transparent;
+  color: rgba(40, 28, 18, 0.62);
+  cursor: not-allowed;
+}
+
+.size:disabled::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 50%;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(-24deg);
+}
+
+@media (max-width: 599px) {
+  .size {
+    height: 46px;
+    border-radius: 10px;
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint span,
+  .size svg {
+    animation: none !important;
+  }
+}

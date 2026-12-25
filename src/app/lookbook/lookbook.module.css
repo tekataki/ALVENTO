@@ -1,0 +1,71 @@
+.page {
+  padding-top: calc(var(--header-offset) + clamp(28px, 4vw, 60px));
+  padding-bottom: clamp(72px, 9vw, 150px);
+}
+
+.title {
+  max-width: 8em;
+  font-size: clamp(3rem, 1.4rem + 6.6vw, 7.4rem);
+  font-weight: 850;
+  font-stretch: 120%;
+  letter-spacing: -0.055em;
+  line-height: 0.86;
+}
+
+/* Columnas: cada foto conserva su proporción. */
+.grid {
+  columns: 3;
+  column-gap: clamp(12px, 1.6vw, 26px);
+  margin-top: clamp(28px, 4vw, 60px);
+}
+
+.look {
+  break-inside: avoid;
+  margin-bottom: clamp(26px, 3vw, 46px);
+}
+
+.picture {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+
+.img {
+  width: 100%;
+  height: auto;
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 6px;
+}
+
+.items a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--fast);
+}
+
+.items a:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 1023px) {
+  .grid {
+    columns: 2;
+  }
+}
+
+@media (max-width: 599px) {
+  .grid {
+    columns: 1;
+  }
+}

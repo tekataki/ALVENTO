@@ -25,9 +25,16 @@
   background: rgba(255, 255, 255, 0.05);
 }
 
+.tba {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
 .value {
   font-size: clamp(1.9rem, 1.1rem + 3vw, 4rem);
-  font-weight: 500;
+  font-weight: 800;
+  font-stretch: 112%;
   line-height: 1;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
@@ -35,16 +42,14 @@
 
 .unitLabel {
   color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
 }
 
 .countdown[data-tone="dark"] .unitLabel {
   color: var(--muted-dark);
 }
 
-/* 320–380 px: cuatro casillas dentro de una tarjeta con relleno; que "HORAS" y "00" quepan. */
+/* 320–380 px: cuatro casillas dentro de una tarjeta con relleno; que "horas" y "00" quepan. */
 @media (max-width: 380px) {
   .unit {
     padding-inline: 8px;
@@ -52,10 +57,6 @@
 
   .value {
     font-size: 1.75rem;
-  }
-
-  .unitLabel {
-    letter-spacing: 0.04em;
   }
 }
 

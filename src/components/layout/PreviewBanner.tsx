@@ -1,25 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import { useStore } from "@/components/store/StoreProvider";
+import { useEffect, useRef, useState } from "react";
 import { BASE_PATH } from "@/lib/site";
 import styles from "./PreviewBanner.module.css";
 
-const DROP_STATES = [
-  ["tba", "Sin fecha"],
-  ["scheduled", "Programado"],
-  ["zero", "Llega a cero"],
-  ["live-at-zero", "Cero → publicado"],
-  ["live", "Activo"],
-] as const;
-
 /**
- * Barra de vista previa: señala los datos de muestra y reúne herramientas de
- * revisión (estados del contador, repetir la intro). No existe en producción.
+ * Aviso de vista previa: dice qué datos son de muestra y deja repetir la entrada.
+ * No existe en la tienda pública.
  */
 export function PreviewBanner() {
-  const { catalog } = useStore();
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Se cierra al tocar fuera, con Escape o al bajar (la barra se recoge).
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    const onDown = (e: PointerEvent) => {
+      if (e.target instanceof Node && !ref.current?.contains(e.target)) close();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", close, { passive: true });
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", close);
+    };
+  }, [open]);
 
   const replayIntro = () => {
     try {
@@ -33,38 +44,18 @@ export function PreviewBanner() {
   };
 
   return (
-    <aside className={styles.bar} aria-label="Vista previa" data-testid="preview-banner">
-      <p className={styles.text}>
-        <strong>Vista previa</strong>
-        <span className={styles.detail}>
-          {catalog.isSample ? " · Datos de muestra: precios de referencia y existencias de prueba" : ` · Fuente: ${catalog.source}`}
-        </span>
-        <span className={styles.short}>{catalog.isSample ? " · Datos de muestra" : ` · ${catalog.source}`}</span>
-      </p>
+    <div ref={ref} className={styles.note} data-testid="preview-banner">
       <button type="button" className={styles.toggle} aria-expanded={open} aria-controls="preview-tools" onClick={() => setOpen((v) => !v)}>
-        Herramientas
+        Vista previa
       </button>
       {open ? (
         <div id="preview-tools" className={styles.panel}>
-          <p className={styles.group}>Contador del próximo drop</p>
-          <ul className={styles.links}>
-            {DROP_STATES.map(([id, label]) => (
-              <li key={id}>
-                <a href={`${BASE_PATH}/drops/?drop=${id}`}>{label}</a>
-              </li>
-            ))}
-          </ul>
-          <p className={styles.group}>Portada</p>
-          <ul className={styles.links}>
-            <li>
-              <button type="button" onClick={replayIntro}>
-                Repetir intro
-              </button>
-            </li>
-          </ul>
-          <p className={styles.note}>La tienda pública solo muestra datos confirmados y no lleva esta barra.</p>
+          <p>Los precios y las existencias son de muestra. Las fotos del Drop 002 están hechas con IA a partir de los diseños.</p>
+          <button type="button" className={styles.replay} onClick={replayIntro}>
+            Repetir la entrada
+          </button>
         </div>
       ) : null}
-    </aside>
+    </div>
   );
 }

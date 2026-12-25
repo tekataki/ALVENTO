@@ -1,66 +1,75 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    ALVENTO · sistema visual
-   Negro para abrir y cerrar. Blanco para comprar. La foto manda.
+
+   Un solo lugar: el jardín de la campaña. Atardecer (hero) → estudio arena, donde
+   flotan las prendas → papel hueso para leer y comprar → noche (Drop 002).
+   Todo gira: la prenda, el botón y los modelos. Es el gesto de la marca.
    ───────────────────────────────────────────────────────────────────────────── */
 
 :root {
-  /* Color */
-  --black: #050505;
-  --ink: #111111;
+  /* Color: sacado de las fotos y de los bordados */
+  --black: #060709; /* noche del jardín */
+  --ink: #111114; /* felpa negra */
   --white: #ffffff;
-  --muted: #5f5f5f; /* texto secundario sobre blanco: 6.4:1 */
-  --line: #e7e7e7; /* divisiones decorativas */
-  --line-control: #8a8a8a; /* bordes de controles: 3.4:1 */
-  --surface: #f5f5f4; /* fondos de foto y superficies */
-  --sand: #f2ede7; /* superficie cálida (luz de atardecer de la campaña); --muted sobre ella: 5.4:1 */
-  --sand-deep: #e7dfd4;
-  --smoke: #161616; /* superficie oscura secundaria */
-  --muted-dark: #a3a3a3; /* texto secundario sobre negro: 8:1 */
-  --line-dark: rgba(255, 255, 255, 0.16);
-  --scrim: rgba(5, 5, 5, 0.55);
+  --hueso: #efe8da; /* la estrella bordada */
+  --papel: #f7f3ec; /* fondo para leer y comprar */
+  --noche: #090b11;
+  --noche-2: #12151d;
+  --arena: #cbb7a7; /* pared del estudio */
+  --arena-luz: #dfd0c4;
+  --arena-sombra: #a8917f;
+  --ambar: #f0b667; /* el sol del hero: solo en luces */
+  --muted: #5b554e; /* secundario sobre papel: 6.7:1 */
+  --muted-arena: #45392f; /* secundario sobre arena: 6:1 */
+  --muted-dark: #a9a59d; /* secundario sobre noche: 8:1 */
+  --line: #e2dacd;
+  --line-control: #8d8479; /* bordes de controles: 3.4:1 */
+  --line-dark: rgba(239, 232, 218, 0.18);
+  --surface: #eee7dc;
+  --sand: #eee6da;
+  --sand-deep: #e2d6c7;
+  --smoke: #14161c;
+  --scrim: rgba(6, 7, 9, 0.62);
+  --whats: #25d366;
 
-  /* Tipografía */
+  /* Tipografía: Archivo variable. La versión ancha es la de los bordados de la Piloto. */
   --font-sans: var(--font-archivo), "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: var(--font-instrument), "Instrument Serif", ui-serif, Georgia, serif;
   --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  --text-xs: 0.75rem; /* 12 */
-  --text-sm: 0.875rem; /* 14 */
-  --text-md: 1rem; /* 16 */
+  --text-xs: 0.8125rem; /* 13 */
+  --text-sm: 0.9375rem; /* 15 */
+  --text-md: 1.0625rem; /* 17 */
   --text-lg: 1.25rem; /* 20 */
   --text-xl: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem);
-  --text-2xl: clamp(2.5rem, 1.4rem + 4.6vw, 5.5rem);
+  --text-2xl: clamp(2.2rem, 1.3rem + 3.9vw, 4.6rem);
   --text-serif: clamp(2.6rem, 1.5rem + 5vw, 6.25rem);
 
   /* Espacio y retícula */
-  --gutter: clamp(16px, 3.2vw, 40px);
+  --gutter: clamp(16px, 3.4vw, 48px);
   --gap: clamp(12px, 1.6vw, 24px);
-  --section: clamp(72px, 10vw, 160px);
-  --header-h: 64px;
+  --section: clamp(76px, 9vw, 148px);
+  --header-h: 72px;
   --preview-h: 0px;
-  /* Barra de anuncios (cinta superior). El encabezado la recoge al bajar: ver Header. */
-  --announce-h: 34px;
+  --announce-h: 36px;
   --chrome-top: calc(var(--preview-h) + var(--announce-h));
   --header-offset: calc(var(--header-h) + var(--chrome-top));
-  /* Lo que se ve en vivo: al bajar, la barra de anuncios se recoge (html[data-scrolled]). */
-  --chrome-live: var(--chrome-top);
-  --header-live: calc(var(--header-h) + var(--chrome-live));
   --max: 1680px;
 
   /* Forma */
   --radius-sm: 10px;
   --radius: 14px;
-  --radius-lg: 24px;
+  --radius-lg: 22px;
   --radius-pill: 999px;
-  --radius-card: clamp(16px, 1.5vw, 24px); /* tarjetas de producto y fotos */
-  --radius-xl: clamp(22px, 2.4vw, 36px); /* bloques grandes y paneles */
+  --radius-card: clamp(14px, 1.3vw, 20px);
+  --radius-xl: clamp(20px, 2vw, 32px);
   --touch: 48px;
-  --shadow-panel: 0 30px 80px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.08);
+  --shadow-panel: 0 30px 80px rgba(30, 20, 12, 0.3), 0 2px 6px rgba(30, 20, 12, 0.1);
 
   /* Movimiento */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-wind: cubic-bezier(0.16, 1, 0.3, 1); /* ráfaga: arranque firme, llegada larga */
+  --ease-wind: cubic-bezier(0.16, 1, 0.3, 1);
   --fast: 160ms;
   --base: 240ms;
   --slow: 560ms;
@@ -70,19 +79,16 @@
 
 @media (max-width: 767px) {
   :root {
-    --header-h: 56px;
-    --announce-h: 30px;
+    --header-h: 62px;
+    --announce-h: 34px;
   }
 }
 
-/* Vista previa: barra superior que señala los datos de muestra. */
-html[data-preview] {
-  --preview-h: 30px;
-}
-
-/* Encabezado recogido (lo marca Header al bajar): piezas fijas usan --header-live. */
-html[data-scrolled] {
-  --chrome-live: var(--preview-h);
+/* Ángulo del arco que le da la vuelta a los botones (navegadores sin @property: arco fijo). */
+@property --vuelta {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: -40deg;
 }
 
 /* ── Reset ─────────────────────────────────────────────────────────────────── */
@@ -101,7 +107,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--white);
+  background: var(--papel);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: var(--text-md);
@@ -165,9 +171,10 @@ ol {
 }
 
 :where(h1, h2, h3) {
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
   text-wrap: balance;
 }
 
@@ -181,15 +188,20 @@ html[data-scroll-lock] {
 }
 
 /* ── Foco visible: doble anillo legible sobre negro y sobre blanco ───────── */
-:focus-visible {
+:where(html:not([data-dedo])) :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
   box-shadow: 0 0 0 5px var(--white);
   border-radius: 4px;
 }
 
-.on-dark :focus-visible,
-[data-tone="dark"] :focus-visible {
+/* Con el dedo no hace falta (Safari se lo pinta a lo que recibe el foco al abrir un panel).
+   La marca la pone StoreProvider y se quita con la primera tecla. */
+html[data-dedo] :focus-visible {
+  outline: none;
+}
+
+:where(html:not([data-dedo])) :is(.on-dark, [data-tone="dark"]) :focus-visible {
   outline-color: var(--white);
   box-shadow: 0 0 0 5px var(--black);
 }
@@ -232,13 +244,6 @@ html[data-scroll-lock] {
   padding-inline: var(--gutter);
 }
 
-.label {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
 .mono {
   font-family: var(--font-mono);
   font-feature-settings: "zero" 0;
@@ -248,107 +253,99 @@ html[data-scroll-lock] {
   color: var(--muted);
 }
 
-.serif {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-
-.section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: clamp(20px, 3vw, 40px);
-}
-
-.section-title {
-  font-size: var(--text-xl);
-  font-weight: 700;
-  letter-spacing: -0.025em;
+/* Titular de sección: el mismo en toda la tienda. */
+.titulo {
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+  text-wrap: balance;
 }
 
 /* ── Botones ──────────────────────────────────────────────────────────────────
-   En hover entra un "barrido de viento" (::before con borde curvo que sube y se
-   aplana), el texto rueda (<RollLabel>) y la flecha (.btn__arrow) avanza.
-   Variables: --btn-bg/fg/border (reposo) y --btn-fill/--btn-fill-fg (hover).
+   Al pasar, la órbita del emblema le da la vuelta al botón y el texto rueda.
+   Variables: --btn-bg/fg/border y --btn-arco (color de la órbita).
    ─────────────────────────────────────────────────────────────────────────── */
 .btn {
   --btn-bg: var(--ink);
-  --btn-fg: var(--white);
+  --btn-fg: var(--hueso);
   --btn-border: var(--ink);
-  --btn-fill: var(--white);
-  --btn-fill-fg: var(--ink);
+  --btn-arco: var(--ink);
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: var(--touch);
+  min-height: 50px;
   padding: 0 26px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--btn-border);
   background: var(--btn-bg);
   color: var(--btn-fg);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.005em;
   line-height: 1;
   white-space: nowrap;
   transition:
-    background-color var(--fast) var(--ease-out),
-    color 0.42s var(--ease-wind),
-    border-color 0.42s var(--ease-wind),
+    background-color 0.35s var(--ease-wind),
+    color 0.35s var(--ease-wind),
+    border-color 0.35s var(--ease-wind),
     transform var(--fast) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
-.btn::before {
+/* La órbita: un arco que nace delgado, engorda y se va, como en el emblema. */
+.btn::after {
   content: "";
   position: absolute;
-  inset: -1px;
-  z-index: -1;
-  background: var(--btn-fill);
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  transform: translateY(102%);
-  transition:
-    transform 0.6s var(--ease-wind),
-    border-radius 0.6s var(--ease-wind);
+  inset: -6px;
+  border-radius: inherit;
+  padding: 2.5px;
+  background: conic-gradient(from var(--vuelta), transparent 0deg, transparent 200deg, var(--btn-arco) 330deg, var(--btn-arco) 352deg, transparent 360deg);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 0.3s var(--ease-out);
 }
 
-@media (hover: hover) {
-  .btn:not([disabled], [aria-disabled="true"]):hover {
-    color: var(--btn-fill-fg);
-    border-color: var(--btn-fill-border, var(--btn-border));
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn:not([disabled], [aria-disabled="true"]):hover::after {
+    opacity: 1;
+    animation: orbita 1.5s cubic-bezier(0.45, 0.05, 0.35, 1) infinite;
   }
+}
 
-  .btn:not([disabled], [aria-disabled="true"]):hover::before {
-    transform: translateY(0);
-    border-radius: 0;
+@keyframes orbita {
+  to {
+    --vuelta: 320deg;
   }
 }
 
 .btn:not([disabled], [aria-disabled="true"]):active {
-  transform: scale(0.97);
+  transform: scale(0.965);
 }
 
 .btn[disabled],
 .btn[aria-disabled="true"] {
-  --btn-bg: #e9e9e9;
-  --btn-fg: #6b6b6b;
-  --btn-border: #e9e9e9;
+  --btn-bg: #ddd4c8;
+  --btn-fg: #6a6259;
+  --btn-border: #ddd4c8;
   cursor: not-allowed;
   transform: none;
 }
 
-.btn[disabled]::before,
-.btn[aria-disabled="true"]::before {
+.btn[disabled]::after,
+.btn[aria-disabled="true"]::after {
   display: none;
 }
 
@@ -370,9 +367,9 @@ html[data-scroll-lock] {
 /* Texto que rueda: <RollLabel> pinta el texto dos veces (la copia es aria-hidden). */
 .roll {
   display: inline-block;
-  height: 1.15em;
+  height: 1.2em;
   overflow: hidden;
-  line-height: 1.15;
+  line-height: 1.2;
   vertical-align: middle;
 }
 
@@ -384,18 +381,14 @@ html[data-scroll-lock] {
 
 .roll__inner > span {
   display: block;
-  height: 1.15em;
+  height: 1.2em;
   white-space: nowrap;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   :is(.btn, .roll-host):hover .roll__inner {
     transform: translateY(-50%);
   }
-}
-
-:is(.btn, .roll-host):focus-visible .roll__inner {
-  transform: translateY(-50%);
 }
 
 .btn--block {
@@ -403,52 +396,42 @@ html[data-scroll-lock] {
 }
 
 .btn--lg {
-  min-height: 56px;
-  font-size: 1rem;
+  min-height: 58px;
+  padding-inline: 30px;
+  font-size: 1.0625rem;
 }
 
 .btn--sm {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 18px;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .btn--ghost {
   --btn-bg: transparent;
   --btn-fg: var(--ink);
   --btn-border: var(--line-control);
-  --btn-fill: var(--ink);
-  --btn-fill-fg: var(--white);
-  --btn-fill-border: var(--ink);
 }
 
 .btn--light {
-  --btn-bg: var(--white);
+  --btn-bg: var(--hueso);
   --btn-fg: var(--ink);
-  --btn-border: var(--white);
-  --btn-fill: var(--black);
-  --btn-fill-fg: var(--white);
+  --btn-border: var(--hueso);
+  --btn-arco: var(--hueso);
 }
 
 .btn--glass {
-  --btn-bg: rgba(255, 255, 255, 0.14);
+  --btn-bg: rgba(14, 12, 10, 0.46);
   --btn-fg: var(--white);
-  --btn-border: rgba(255, 255, 255, 0.7);
-  --btn-fill: var(--white);
-  --btn-fill-fg: var(--ink);
-  --btn-fill-border: var(--white);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  --btn-border: rgba(255, 255, 255, 0.62);
+  --btn-arco: var(--hueso);
 }
 
-/* Sobre negro: contorno blanco que se llena de blanco. */
 .btn--outline-light {
   --btn-bg: transparent;
-  --btn-fg: var(--white);
-  --btn-border: rgba(255, 255, 255, 0.55);
-  --btn-fill: var(--white);
-  --btn-fill-fg: var(--ink);
-  --btn-fill-border: var(--white);
+  --btn-fg: var(--hueso);
+  --btn-border: rgba(239, 232, 218, 0.5);
+  --btn-arco: var(--hueso);
 }
 
 .icon-btn {
@@ -497,71 +480,18 @@ html[data-scroll-lock] {
   font-weight: 600;
 }
 
-/* Etiqueta pequeña con guion: secciones y datos. */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.eyebrow::before {
-  content: "";
-  width: 22px;
-  height: 1px;
-  background: currentColor;
-  flex: none;
-}
-
 /* Titular grande de campaña. */
 .display {
-  font-size: clamp(2.6rem, 1rem + 7.4vw, 8.75rem);
+  font-size: clamp(2.6rem, 1rem + 6.6vw, 7.5rem);
   font-weight: 800;
+  font-stretch: 118%;
   letter-spacing: -0.045em;
-  line-height: 0.88;
-  text-transform: uppercase;
-}
-
-/* Píldora sobre foto (etiquetas de look, estado). */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 26px;
-  padding: 0 11px;
-  border-radius: var(--radius-pill);
-  background: rgba(5, 5, 5, 0.62);
-  color: var(--white);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.chip--light {
-  background: rgba(255, 255, 255, 0.86);
-  color: var(--ink);
+  line-height: 0.9;
 }
 
 /* Secciones de la portada. */
 .section {
   padding-block: var(--section);
-}
-
-.section--dark {
-  background: var(--black);
-  color: var(--white);
-}
-
-.section--sand {
-  background: var(--sand);
 }
 
 /* Imagen que vuela al carrito (src/lib/fly-to-cart.ts). */
@@ -577,27 +507,28 @@ html[data-scroll-lock] {
   will-change: transform;
 }
 
+/* La prenda recortada vuela sin caja. */
+.fly-ghost[data-cutout] {
+  border-radius: 0;
+  background-color: transparent;
+  background-size: contain;
+  box-shadow: none;
+}
+
 /* Etiqueta de vista previa (precios de referencia, datos de muestra). */
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 22px;
-  padding: 0 8px;
+  padding: 0 10px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--line-control);
-  font-size: 11px;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink);
+  letter-spacing: 0;
+  color: inherit;
   white-space: nowrap;
-}
-
-.tag--solid {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--white);
 }
 
 /* Estado de disponibilidad con punto. */

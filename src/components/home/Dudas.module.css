@@ -1,0 +1,146 @@
+.section {
+  background: var(--papel);
+  padding-block: clamp(72px, 8vw, 132px);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(36px, 6vw, 110px);
+  align-items: start;
+}
+
+.side {
+  display: grid;
+  gap: 26px;
+}
+
+.whats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: var(--hueso);
+  line-height: 1.3;
+  transition: transform 0.4s var(--ease-wind);
+}
+
+.whats > svg:first-child {
+  flex: none;
+  color: var(--whats);
+}
+
+.whats strong {
+  display: block;
+  font-size: 1.375rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.arrow {
+  margin-left: auto;
+  flex: none;
+  transition: transform 0.45s var(--ease-wind);
+}
+
+@media (hover: hover) {
+  .whats:hover .arrow {
+    transform: translate(4px, -4px);
+  }
+}
+
+.item {
+  border-bottom: 1px solid var(--sand-deep);
+}
+
+.item:first-child {
+  border-top: 1px solid var(--sand-deep);
+}
+
+.item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 72px;
+  padding: 18px 2px;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.4375rem);
+  font-weight: 700;
+  font-stretch: 105%;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.item summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Más que se vuelve menos. */
+.plus {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.plus::before,
+.plus::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9px;
+  height: 2.4px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.5s var(--ease-wind);
+}
+
+.plus::after {
+  transform: rotate(90deg);
+}
+
+.item[open] .plus::before {
+  transform: rotate(180deg);
+}
+
+.item[open] .plus::after {
+  transform: rotate(180deg);
+}
+
+.answer {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 60ch;
+  padding: 0 40px 26px 2px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .item[open] .answer {
+    animation: answer-in 0.5s var(--ease-wind) both;
+  }
+}
+
+@keyframes answer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@media (max-width: 899px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .answer {
+    padding-right: 0;
+  }
+}

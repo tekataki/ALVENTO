@@ -1,5 +1,5 @@
 import type { SVGProps } from "react";
-import { WORDMARK } from "@/data/wordmark.generated";
+import { WORDMARK } from "@/data/marca.generated";
 
 type WordmarkProps = Omit<SVGProps<SVGSVGElement>, "viewBox" | "children"> & {
   /** Decorativo (otra referencia semántica nombra la marca). */
@@ -8,11 +8,11 @@ type WordmarkProps = Omit<SVGProps<SVGSVGElement>, "viewBox" | "children"> & {
   [key: `data-${string}`]: string | undefined;
 };
 
-/** Wordmark ALVENTO en trazos (Archivo ExtraBold), color = currentColor. */
+/** Logotipo ALVENTO con la punta de la estrella que lo atraviesa. Color = currentColor. */
 export function Wordmark({ decorative = false, title = "ALVENTO", ...rest }: WordmarkProps) {
   return (
     <svg
-      viewBox={WORDMARK.viewBox}
+      viewBox={`0 0 ${WORDMARK.w} ${WORDMARK.h}`}
       preserveAspectRatio="xMidYMid meet"
       fill="currentColor"
       role={decorative ? undefined : "img"}
@@ -21,9 +21,8 @@ export function Wordmark({ decorative = false, title = "ALVENTO", ...rest }: Wor
       focusable="false"
       {...rest}
     >
-      <path d={WORDMARK.d} />
+      <path d={WORDMARK.letras} fillRule="evenodd" data-letras="" />
+      <path d={WORDMARK.puntas} data-puntas="" />
     </svg>
   );
 }
-
-export const WORDMARK_RATIO = WORDMARK.width / WORDMARK.height;

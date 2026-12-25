@@ -1,0 +1,63 @@
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 26px 24px;
+}
+
+.lead {
+  max-width: 34ch;
+  margin-bottom: 20px;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}
+
+.lead:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.links {
+  display: grid;
+  justify-items: center;
+  margin-top: 16px;
+}
+
+.links :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-control);
+  text-underline-offset: 0.25em;
+}
+
+.foot {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 16px 26px max(12px, env(safe-area-inset-bottom));
+  box-shadow: 0 -1px 0 var(--line);
+}
+
+.back {
+  min-height: 46px;
+  padding-inline: 14px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.back:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 767px) {
+  .body,
+  .foot {
+    padding-inline: 18px;
+  }
+}

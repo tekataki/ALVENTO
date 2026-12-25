@@ -1,5 +1,5 @@
 /**
- * Contrato de una solicitud de pedido (alvento.order-request/v2).
+ * Contrato de una solicitud de pedido (alvento.order-request/v3).
  *
  * Es lo que la tienda envía hoy por WhatsApp como ticket y lo que la futura
  * integración con Ibis CRM debe mapear: referencias estables, cantidades, importes
@@ -9,7 +9,7 @@ import type { ResolvedCart } from "@/lib/cart/cart";
 import type { CatalogSourceName } from "@/lib/catalog/types";
 import { discountFor, findPromo, type AppliedDiscount } from "./promo";
 
-export const ORDER_SCHEMA = "alvento.order-request/v2" as const;
+export const ORDER_SCHEMA = "alvento.order-request/v3" as const;
 
 export type OrderChannel = "whatsapp";
 /** Ciclo de vida que administrará Ibis CRM. La tienda solo crea `requested`. */
@@ -28,6 +28,14 @@ export interface OrderLine {
   lineTotalCents: number | null;
 }
 
+export interface OrderCustomer {
+  name: string;
+  city: string;
+  note: string;
+}
+
+export const EMPTY_CUSTOMER: OrderCustomer = { name: "", city: "", note: "" };
+
 export interface OrderRequest {
   schema: typeof ORDER_SCHEMA;
   reference: string;
@@ -42,8 +50,10 @@ export interface OrderRequest {
   /** Suma de las líneas con precio. */
   subtotalCents: number;
   discount: AppliedDiscount | null;
-  /** Cupón presentado (aunque aún no haya subtotal sobre el cual descontar). */
-  promo: { code: string; percent: number } | null;
+  /** Código presentado (aunque aún no haya subtotal sobre el cual descontar). */
+  promo: { code: string; percent: number; athlete: string | null } | null;
+  /** Lo que la persona escribió para agilizar la entrega. No se guarda en el navegador. */
+  customer: OrderCustomer;
   shipping: { status: "pending" | "quoted"; amountCents: number | null };
   /** Subtotal − descuento. `null` si hay prendas por cotizar. El envío se suma después. */
   estimatedTotalCents: number | null;
@@ -60,6 +70,12 @@ export function createReference(random: () => number = Math.random): string {
   return `ALV-${out}`;
 }
 
+/** Recorta espacios y saltos: el ticket queda de una línea por dato. */
+function cleanCustomer(raw: OrderCustomer | undefined): OrderCustomer {
+  const line = (v: string | undefined, max: number) => (v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+  return { name: line(raw?.name, 60), city: line(raw?.city, 60), note: line(raw?.note, 240) };
+}
+
 export function buildOrderRequest(input: {
   cart: ResolvedCart;
   reference: string;
@@ -69,6 +85,7 @@ export function buildOrderRequest(input: {
   catalog: CatalogSourceName;
   promoCode?: string | null;
   invoiceRequested?: boolean;
+  customer?: OrderCustomer;
 }): OrderRequest {
   const lines: OrderLine[] = input.cart.ready.map((l) => ({
     productId: l.product.id,
@@ -97,7 +114,8 @@ export function buildOrderRequest(input: {
     quoteUnits,
     subtotalCents,
     discount,
-    promo: promo ? { code: promo.code, percent: promo.percent } : null,
+    promo: promo ? { code: promo.code, percent: promo.percent, athlete: promo.athlete?.name ?? null } : null,
+    customer: cleanCustomer(input.customer),
     shipping: { status: "pending", amountCents: null },
     estimatedTotalCents: quoteUnits > 0 ? null : subtotalCents - (discount?.amountCents ?? 0),
     invoiceRequested: Boolean(input.invoiceRequested),

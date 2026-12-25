@@ -1,42 +1,42 @@
-import { CollectionSection } from "@/components/catalog/CollectionSection";
-import { Contact } from "@/components/community/Contact";
 import { Newsletter } from "@/components/community/Newsletter";
-import { Marquee } from "@/components/editorial/Marquee";
+import { PiezasNuevas } from "@/components/drops/PiezasNuevas";
+import { Vuelta } from "@/components/drops/Vuelta";
 import { Hero } from "@/components/hero/Hero";
+import { ComoSePide } from "@/components/home/ComoSePide";
+import { Dudas } from "@/components/home/Dudas";
+import { Equipo } from "@/components/home/Equipo";
+import { Fit } from "@/components/home/Fit";
+import { Prendas } from "@/components/home/Prendas";
 import { Intro } from "@/components/intro/Intro";
-import { Construction } from "@/components/story/Construction";
-import { DetailBand } from "@/components/story/DetailBand";
-import { DropStory } from "@/components/story/DropStory";
-import { Manifesto } from "@/components/story/Manifesto";
-import { ShopTheLook } from "@/components/story/ShopTheLook";
-import { homeConfig } from "@/config/home.config";
-import { marqueeItems } from "@/data/story";
 import { getCatalog } from "@/lib/catalog";
+import { publishedProducts } from "@/lib/catalog/queries";
 import { pickDrops } from "@/lib/drops/pick";
 
 /**
- * Portada: apertura → campaña → cinta → prendas → manifiesto → construcción 80/20 →
- * historia del drop → shop the look → detalle → registro (15 %) → contacto.
- * El carrito y el pie viven en el layout.
+ * Portada. El orden es el de quien compra: qué es → qué hay y cuánto cuesta → cómo se pide →
+ * el conjunto completo → lo que viene → tu código → dudas → registro.
  */
 export default async function HomePage() {
   const catalog = await getCatalog();
   const { current, next } = pickDrops(catalog);
-  const featured = current ?? next;
+  const upcoming = next && publishedProducts(catalog).some((p) => p.dropId === next.id) ? next : null;
 
   return (
     <>
       <Intro />
-      <Hero variant={homeConfig.heroVariant} drop={featured} />
-      <Marquee items={marqueeItems} />
-      <CollectionSection featured={featured} />
-      <Manifesto />
-      <Construction />
-      <DropStory catalog={catalog} />
-      <ShopTheLook catalog={catalog} />
-      <DetailBand />
+      <Hero />
+      <Prendas drop={current} />
+      <ComoSePide />
+      <Fit />
+      {upcoming ? (
+        <div id="drop-002">
+          <Vuelta />
+          <PiezasNuevas drop={upcoming} />
+        </div>
+      ) : null}
+      <Equipo />
+      <Dudas />
       <Newsletter settings={catalog.settings} />
-      <Contact settings={catalog.settings} />
     </>
   );
 }

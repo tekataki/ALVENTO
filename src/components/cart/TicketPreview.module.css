@@ -4,26 +4,9 @@
 }
 
 .tray {
-  display: grid;
-  gap: 14px;
-  padding: 16px 14px 18px;
-  border-radius: 20px;
-  background: var(--sand);
-}
-
-.caption {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-inline: 4px;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.caption svg {
-  flex: none;
+  padding: 18px 16px 22px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #bda897, #d3c3b6);
 }
 
 /* La sombra sigue el contorno dentado (filter en el contenedor, la máscara en el papel). */
@@ -39,7 +22,7 @@
   background: var(--white);
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 0.8125rem;
   line-height: 1.6;
   -webkit-mask:
     conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 12px 51% repeat-x,
@@ -82,13 +65,6 @@
   font-size: 0;
   letter-spacing: 0;
   user-select: text;
-}
-
-.fine {
-  padding-inline: 4px;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--muted);
 }
 
 @media (max-width: 380px) {

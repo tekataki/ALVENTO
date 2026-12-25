@@ -67,10 +67,7 @@ export function Countdown({ drop: initial, tone = "light" }: { drop: Drop; tone?
           </Link>
         </div>
       ) : effective === "tba" || (effective === null && !drop.launchAt) ? (
-        <div className={styles.state}>
-          <p className={styles.stateTitle}>Fecha por anunciar</p>
-          <p className={styles.stateText}>Publicaremos fecha y hora aquí en cuanto estén confirmadas.</p>
-        </div>
+        <p className={styles.tba}>Fecha por anunciar</p>
       ) : effective === "closed" ? (
         <div className={styles.state}>
           <p className={styles.stateTitle}>Drop cerrado</p>
@@ -86,7 +83,7 @@ export function Countdown({ drop: initial, tone = "light" }: { drop: Drop; tone?
         </div>
       ) : (
         <>
-          <div className={`${styles.digits} mono`} aria-hidden="true">
+          <div className={styles.digits} aria-hidden="true">
             {(
               [
                 ["días", parts?.days],

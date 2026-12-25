@@ -1,7 +1,5 @@
 /**
- * Navegación compartida: menú (hamburguesa), pie y enlaces internos.
- * "Para ella" / "Para él" muestran las mismas prendas con las fotos de ese edit
- * (?para=ella|el en /tienda/, ver ProductColor.edits).
+ * Navegación compartida: encabezado, menú (hamburguesa), pie y enlaces internos.
  */
 export interface NavLink {
   id: string;
@@ -9,21 +7,39 @@ export interface NavLink {
   href: string;
   /** Foto (id del manifiesto de medios) que acompaña el enlace en el menú. */
   image?: string;
-  /** Texto corto opcional bajo el enlace. */
-  hint?: string;
 }
 
-export const shopLinks: NavLink[] = [
-  { id: "todo", label: "Toda la colección", href: "/tienda/", image: "campana-jardin-h", hint: "DROP 001" },
-  { id: "hoodies", label: "Hoodies", href: "/tienda/?categoria=hoodies", image: "hoodie-negro-espalda" },
-  { id: "pants", label: "Pants", href: "/tienda/?categoria=pants", image: "pants-negro-modelo" },
-  { id: "ella", label: "Para ella", href: "/tienda/?para=ella", image: "hoodie-negro-modelo-frente" },
-  { id: "el", label: "Para él", href: "/tienda/?para=el", image: "look-negro-completo" },
+/** Encabezado en compu: los cuatro lugares a los que la gente va. */
+export const headerLinks: NavLink[] = [
+  { id: "drop-001", label: "Drop 001", href: "/#prendas" },
+  { id: "drop-002", label: "Drop 002", href: "/#drop-002" },
+  { id: "pedir", label: "Cómo se pide", href: "/#como-se-pide" },
+  { id: "equipo", label: "Atletas", href: "/#equipo" },
 ];
 
-export const storyLinks: NavLink[] = [
-  { id: "drops", label: "Drops", href: "/drops/", image: "campana-grupo-blanco", hint: "Cada drop es una dirección" },
-  { id: "historia", label: "Nuestra historia", href: "/historia/", image: "campana-campo", hint: "El viento marca el camino" },
-  { id: "look", label: "Shop the look", href: "/lookbook/", image: "look-gris-completo" },
-  { id: "contacto", label: "Contacto", href: "/#contacto", image: "campana-jardin-cerca" },
+/** Menú (hamburguesa): los mismos lugares y lo que no cabe en el encabezado. */
+export const menuLinks: NavLink[] = [
+  { id: "tienda", label: "Tienda", href: "/tienda/", image: "campana-jardin-cerca" },
+  { id: "drop-002", label: "Drop 002", href: "/#drop-002", image: "campana-noche-h" },
+  { id: "pedir", label: "Cómo se pide", href: "/#como-se-pide", image: "hoodie-negro-modelo-frente" },
+  { id: "equipo", label: "Atletas", href: "/#equipo", image: "equipo-gym" },
+  { id: "fotos", label: "Fotos", href: "/lookbook/", image: "look-calle-negro" },
+  { id: "historia", label: "Nuestra historia", href: "/historia/", image: "campana-campo" },
+  { id: "dudas", label: "Dudas", href: "/#dudas", image: "look-gris-espalda" },
 ];
+
+/** Pie de página. */
+export const footerLinks: { shop: NavLink[]; about: NavLink[] } = {
+  shop: [
+    { id: "tienda", label: "Todas las prendas", href: "/tienda/" },
+    { id: "hoodies", label: "Hoodies", href: "/tienda/?categoria=hoodies" },
+    { id: "pants", label: "Pants", href: "/tienda/?categoria=pants" },
+    { id: "drop-002", label: "Drop 002", href: "/#drop-002" },
+  ],
+  about: [
+    { id: "pedir", label: "Cómo se pide", href: "/#como-se-pide" },
+    { id: "equipo", label: "Atletas", href: "/#equipo" },
+    { id: "historia", label: "Nuestra historia", href: "/historia/" },
+    { id: "dudas", label: "Dudas y contacto", href: "/#dudas" },
+  ],
+};

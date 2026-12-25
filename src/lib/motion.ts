@@ -23,7 +23,11 @@ if (typeof window !== "undefined") {
   CustomEase.create("alvento-leaf", "M0,0 C0.12,0.2 0.3,0.56 0.56,0.8 0.76,0.95 0.88,0.985 1,1");
   // Viento: salida rápida y llegada muy larga (equivale a --ease-wind en CSS).
   CustomEase.create("alvento-wind", "M0,0 C0.16,1 0.3,1 1,1");
+  // Giro de una prenda: toma vuelo hacia atrás, se pasa tantito y se asienta.
+  CustomEase.create("alvento-giro", "M0,0 C0.08,-0.05 0.16,-0.05 0.24,0.1 0.4,0.62 0.48,1.07 0.7,1.04 0.84,1.02 0.92,1 1,1");
   gsap.defaults({ ease: "alvento", duration: 0.5 });
+  // En celular la barra del navegador aparece y se esconde: no es un cambio de tamaño real.
+  ScrollTrigger.config({ ignoreMobileResize: true });
 }
 
 export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";

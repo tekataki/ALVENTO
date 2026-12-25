@@ -15,8 +15,10 @@ import { MAX_LINE_QUANTITY, lineLabel, resolveCart, type CartLine, type CartNoti
 import { createCartStore, hydrationStore } from "@/lib/cart/store";
 import { checkPurchasable, findVariant, type BlockReason } from "@/lib/catalog/queries";
 import type { Catalog } from "@/lib/catalog/types";
-import { discountFor, type AppliedDiscount } from "@/lib/checkout/promo";
+import { EMPTY_CUSTOMER, type OrderCustomer } from "@/lib/checkout/order";
+import { discountFor, findPromo, normalizeCode, PROMO_PARAMS, type AppliedDiscount } from "@/lib/checkout/promo";
 import { promoStore } from "@/lib/checkout/promo-store";
+import { whenIntroRevealed } from "@/lib/intro";
 
 export type Panel = "cart" | "menu" | "quickview" | "sizeguide";
 
@@ -33,6 +35,8 @@ export type AddResult =
 
 interface Toast {
   id: number;
+  /** Prenda agregada, código aplicado o un aviso suelto. */
+  kind: "added" | "promo" | "note";
   title: string;
   detail: string;
   /** Variante añadida (para la miniatura del aviso). */
@@ -49,11 +53,12 @@ interface StoreContextValue {
   dismissNotice: (id: string) => void;
   addToCart: (variantId: string, quantity: number) => AddResult;
   setQuantity: (variantId: string, quantity: number) => void;
+  /** Cambia una línea a otra talla (o color) sin perder su lugar. */
+  swapVariant: (from: string, to: string) => void;
   removeLine: (variantId: string) => void;
   undoRemove: () => void;
   lastRemoved: { line: CartLine; index: number; label: string } | null;
   clearCart: () => void;
-  bump: number;
   panel: Panel | null;
   openPanel: (panel: Panel, trigger?: HTMLElement | null) => void;
   closePanel: (options?: { restoreFocus?: boolean }) => void;
@@ -74,6 +79,9 @@ interface StoreContextValue {
   /** "Necesito factura": va en el ticket de WhatsApp. No se persiste. */
   invoiceRequested: boolean;
   setInvoiceRequested: (value: boolean) => void;
+  /** Nombre, ciudad y nota para el pedido. Viven en memoria: nunca se guardan aquí. */
+  customer: OrderCustomer;
+  setCustomer: (patch: Partial<OrderCustomer>) => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -95,7 +103,6 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
   const lines = snapshot.lines;
 
   const [lastRemoved, setLastRemoved] = useState<StoreContextValue["lastRemoved"]>(null);
-  const [bump, setBump] = useState(0);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [quickView, setQuickView] = useState<QuickViewTarget | null>(null);
   const [sizeGuideProductId, setSizeGuideProductId] = useState<string | null>(null);
@@ -109,6 +116,8 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
   const promoCode = useSyncExternalStore(promoStore.subscribe, promoStore.getSnapshot, promoStore.getServerSnapshot);
   const discount = useMemo(() => discountFor(promoCode, cart.subtotalCents), [promoCode, cart.subtotalCents]);
   const [invoiceRequested, setInvoiceRequested] = useState(false);
+  const [customer, updateCustomer] = useState<OrderCustomer>(EMPTY_CUSTOMER);
+  const setCustomer = useCallback((patch: Partial<OrderCustomer>) => updateCustomer((c) => ({ ...c, ...patch })), []);
 
   const announce = useCallback((message: string) => {
     setLiveMessage("");
@@ -130,10 +139,9 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
       }
       const nextQty = Math.min(current + quantity, max);
       store.dispatch({ type: "add", variantId, quantity, max, priceCents: check.unitPriceCents, now: Date.now() });
-      setBump((b) => b + 1);
       const units = cart.units + (nextQty - current);
-      setToast({ id: Date.now(), title: "Añadido al carrito", detail: label, variantId });
-      announce(`Añadido al carrito: ${label}. Tienes ${units} ${units === 1 ? "pieza" : "piezas"} en el carrito.`);
+      setToast({ id: Date.now(), kind: "added", title: "Ya está en tu carrito", detail: label, variantId });
+      announce(`Ya está en tu carrito: ${label}. Tienes ${units} ${units === 1 ? "pieza" : "piezas"} en el carrito.`);
       return { ok: true, quantity: nextQty, capped: current + quantity > max };
     },
     [catalog, allowReference, lines, cart.units, announce, store],
@@ -158,6 +166,19 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
       announce(`${label}: ${Math.min(quantity, Math.max(max, 1))} en el carrito.`);
     },
     [catalog, allowReference, lines, announce, store],
+  );
+
+  const swapVariant = useCallback(
+    (from: string, to: string) => {
+      const ref = findVariant(catalog, to);
+      if (!ref || from === to) return;
+      const check = checkPurchasable(catalog, ref.product, ref.variant, allowReference);
+      if (!check.ok) return;
+      store.dispatch({ type: "swap", from, to, max: Math.min(check.maxQuantity, MAX_LINE_QUANTITY), priceCents: check.unitPriceCents });
+      store.dropNotices((n) => n.variantId === from);
+      announce(`Cambiaste a ${lineLabel(ref.product, ref.color, ref.variant)}.`);
+    },
+    [catalog, allowReference, announce, store],
   );
 
   const removeLine = useCallback(
@@ -193,6 +214,8 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
   // La guía de tallas abierta desde la vista rápida regresa a la vista rápida.
   const openPanel = useCallback((next: Panel, trigger?: HTMLElement | null) => {
     returnFocus.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    // Safari no enfoca los botones al tocarlos: así el <dialog> sabe a dónde regresar.
+    trigger?.focus({ preventScroll: true });
     returnTo.current = null;
     setToast(null);
     setPanel(next);
@@ -234,6 +257,20 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
     [openPanel, panel],
   );
 
+  // ¿Dedo o teclado? El aro de foco solo estorba cuando se toca la pantalla.
+  useEffect(() => {
+    const html = document.documentElement;
+    const onPointer = (e: PointerEvent) => html.toggleAttribute("data-dedo", e.pointerType === "touch");
+    const onKey = () => html.removeAttribute("data-dedo");
+    document.addEventListener("pointerdown", onPointer, { capture: true, passive: true });
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer, true);
+      document.removeEventListener("keydown", onKey, true);
+      html.removeAttribute("data-dedo");
+    };
+  }, []);
+
   // Bloqueo de scroll mientras hay un panel modal abierto (sistema externo: <html>).
   useEffect(() => {
     const html = document.documentElement;
@@ -245,7 +282,7 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
   // El aviso visual se retira solo; el lector de pantalla ya recibió el mensaje.
   useEffect(() => {
     if (!toast) return;
-    const t = window.setTimeout(() => setToast(null), 4200);
+    const t = window.setTimeout(() => setToast(null), toast.kind === "added" ? 4200 : 7000);
     return () => window.clearTimeout(t);
   }, [toast]);
 
@@ -254,15 +291,58 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
   const applyPromo = useCallback(
     (raw: string) => {
       const code = promoStore.apply(raw);
-      if (code) announce(`Cupón ${code} aplicado.`);
-      return Boolean(code);
+      const promo = findPromo(code);
+      if (promo) announce(`Código ${promo.code} aplicado: ${promo.percent} % de descuento.${promo.athlete ? ` Apoyas a ${promo.athlete.name}.` : ""}`);
+      return Boolean(promo);
     },
     [announce],
   );
 
   const clearPromo = useCallback(() => {
     promoStore.clear();
-    announce("Quitaste el cupón.");
+    announce("Quitaste el código.");
+  }, [announce]);
+
+  // Regreso de la página de pago (?pago=listo o ?pago=cancelado, ver src/lib/checkout/card.ts).
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const state = url.searchParams.get("pago");
+    if (!state) return;
+    url.searchParams.delete("pago");
+    window.history.replaceState(window.history.state, "", url);
+    const paid = state === "listo";
+    if (paid) store.dispatch({ type: "clear" });
+    whenIntroRevealed(() => {
+      setToast(
+        paid
+          ? { id: Date.now(), kind: "note", title: "Pago recibido, gracias", detail: "Te escribimos por WhatsApp para la entrega." }
+          : { id: Date.now(), kind: "note", title: "No se cobró nada", detail: "Tu carrito sigue como lo dejaste." },
+      );
+    });
+  }, [store]);
+
+  // Enlace de atleta (?atleta=CODIGO o ?codigo=CODIGO): se aplica solo, avisa cuando la
+  // apertura ya dejó ver la tienda y la dirección queda limpia para compartirse.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const raw = PROMO_PARAMS.map((p) => url.searchParams.get(p)).find((v) => v?.trim());
+    if (!raw) return;
+    PROMO_PARAMS.forEach((p) => url.searchParams.delete(p));
+    window.history.replaceState(window.history.state, "", url);
+    const promo = findPromo(promoStore.apply(raw));
+    whenIntroRevealed(() => {
+      setToast(
+        promo
+          ? {
+              id: Date.now(),
+              kind: "promo",
+              title: `${promo.code}, −${promo.percent} %`,
+              detail: promo.athlete ? `Apoyas a ${promo.athlete.name}. Ya está en tu carrito.` : "Ya está en tu carrito.",
+            }
+          : { id: Date.now(), kind: "note", title: "Ese código no existe", detail: `Revisa ${normalizeCode(raw).slice(0, 24)} con quien te lo pasó.` },
+      );
+      announce(promo ? `Código ${promo.code} aplicado: ${promo.percent} % de descuento.` : "Ese código no existe.");
+    });
   }, [announce]);
 
   const value = useMemo<StoreContextValue>(
@@ -276,11 +356,11 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
       dismissNotice: store.dismissNotice,
       addToCart,
       setQuantity,
+      swapVariant,
       removeLine,
       undoRemove,
       lastRemoved,
       clearCart,
-      bump,
       panel,
       openPanel,
       closePanel,
@@ -297,6 +377,8 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
       discount,
       invoiceRequested,
       setInvoiceRequested,
+      customer,
+      setCustomer,
     }),
     [
       catalog,
@@ -308,11 +390,11 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
       store,
       addToCart,
       setQuantity,
+      swapVariant,
       removeLine,
       undoRemove,
       lastRemoved,
       clearCart,
-      bump,
       panel,
       openPanel,
       closePanel,
@@ -328,6 +410,8 @@ export function StoreProvider({ catalog, allowReference, children }: { catalog: 
       clearPromo,
       discount,
       invoiceRequested,
+      customer,
+      setCustomer,
     ],
   );
 

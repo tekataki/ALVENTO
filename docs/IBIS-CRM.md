@@ -40,16 +40,16 @@ Como el sitio es estático, los cambios de catálogo se reflejan **al reconstrui
 o el workflow de Pages). Ibis puede disparar ese workflow por la API de GitHub tras sincronizar.
 El contador consulta el estado vigente del drop en Supabase al llegar a cero, sin reconstruir.
 
-## 3. Contrato de pedido `alvento.order-request/v1`
+## 3. Contrato de pedido `alvento.order-request/v3`
 
-Definido en `src/lib/checkout/order.ts`. Hoy viaja como mensaje de WhatsApp (o resumen copiado) e
-incluye una referencia `ALV-XXXXXX` que la tienda y el CRM comparten.
+Definido en `src/lib/checkout/order.ts`. Hoy viaja como mensaje de WhatsApp e incluye una referencia
+`ALV-XXXXXX` que la tienda y el CRM comparten.
 
 ```json
 {
-  "schema": "alvento.order-request/v1",
+  "schema": "alvento.order-request/v3",
   "reference": "ALV-7K3P9Q",
-  "createdAt": "2026-11-27T20:00:00.000Z",
+  "createdAt": "2026-12-24T20:00:00.000Z",
   "channel": "whatsapp",
   "status": "requested",
   "currency": "MXN",
@@ -67,12 +67,21 @@ incluye una referencia `ALV-XXXXXX` que la tienda y el CRM comparten.
     }
   ],
   "units": 2,
+  "quoteUnits": 0,
   "subtotalCents": 258000,
+  "discount": { "code": "DALI10", "percent": 10, "label": "Apoyas a Dalí", "amountCents": 25800 },
+  "promo": { "code": "DALI10", "percent": 10, "athlete": "Dalí" },
+  "customer": { "name": "Aisha", "city": "Ciudad Guzmán", "note": "" },
   "shipping": { "status": "pending", "amountCents": null },
-  "totalCents": null,
+  "estimatedTotalCents": 232200,
+  "invoiceRequested": false,
   "source": { "site": "https://tekataki.github.io/ALVENTO", "env": "production", "catalog": "supabase" }
 }
 ```
+
+Qué cambió contra la v2: `promo.athlete` (qué atleta trajo la venta) y `customer` (nombre, ciudad y
+nota, opcionales; la tienda no los guarda). Los códigos de atleta siguen la regla del módulo de
+influencers del CRM: de 3 a 20 letras o números, sin espacios ni acentos (`src/data/atletas.ts`).
 
 ### Estatus (los administra Ibis)
 
@@ -93,11 +102,12 @@ la función `create_order_request(reference, channel, lines jsonb, source jsonb)
 
 La conexión recomendada: una Edge Function de Supabase (o el backend de Ibis) recibe el JSON del
 contrato, llama a `create_order_request` con la llave de servicio y responde la referencia. La
-tienda estática no necesita cambios de UI: `useCheckout` ya construye el contrato.
+tienda estática no necesita cambios de UI: `useCheckout` ya construye el contrato. La función acepta hoy las líneas y la referencia; para guardar
+código, atleta y datos de entrega hay que ampliarla en una migración nueva.
 
 ## 4. Lo que queda fuera de esta fase
 
 - Panel administrativo y autenticación del CRM.
 - Descuento de inventario al confirmar (lo hará Ibis al pasar a `confirmed`).
-- Pagos en línea y cálculo de envío.
+- Cálculo de envío. El pago con tarjeta está listo aparte, sin conectar (`pagos/README.md`).
 - Datos personales del cliente (la tienda no los guarda; viajan solo en el WhatsApp del cliente).

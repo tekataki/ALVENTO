@@ -4,12 +4,12 @@ import { noHorizontalOverflow, openWithoutIntro, waitForHydration } from "./help
 const PAGES = [
   "",
   "tienda/",
-  "tienda/?para=ella",
   "tienda/hoodie-estructura-01/",
   "tienda/pants-estructura-01/gris-jaspe/",
   "historia/",
   "drops/",
-  "drops/drop-001/",
+  "drops/drop-002/",
+  "tienda/chaqueta-piloto/",
   "lookbook/",
 ];
 const WIDTHS = [320, 390, 768, 1440];
@@ -29,13 +29,15 @@ test.describe("Responsive sin desborde horizontal", () => {
 });
 
 test.describe("Accesibilidad básica", () => {
-  test("salto al contenido, un h1 por página e imágenes con texto alternativo", async ({ page }) => {
+  test("salto al contenido, un h1 por página e imágenes con texto alternativo", async ({ page, browserName }) => {
     for (const path of PAGES) {
       await openWithoutIntro(page, path);
       await expect(page.locator("h1")).toHaveCount(1);
       const missingAlt = await page.locator("img:not([alt])").count();
       expect(missingAlt, `imágenes sin alt en /${path}`).toBe(0);
     }
+    // Safari no recorre los enlaces con Tab si la persona no lo activa en sus ajustes.
+    if (browserName === "webkit") return;
     await openWithoutIntro(page, "tienda/");
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Saltar al contenido" })).toBeFocused();
@@ -76,7 +78,7 @@ test.describe("Accesibilidad básica", () => {
   test("fichas con título, metadatos, canónica e imagen para compartir", async ({ page }) => {
     await openWithoutIntro(page, "tienda/hoodie-estructura-01/gris-jaspe/");
     await expect(page).toHaveTitle("Hoodie Estructura 01 · Gris jaspe · ALVENTO");
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Silueta amplia/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Corte amplio/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/tienda\/hoodie-estructura-01\/$/);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/hoodie-gris-frente\.jpg$/);
     // La vista previa no se indexa.

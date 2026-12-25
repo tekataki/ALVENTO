@@ -1,14 +1,11 @@
 /**
  * Identidad de las prendas de ALVENTO (sin datos comerciales).
  *
- * Fuente: ficha técnica "Alvento Drop.pdf" (Design 1 = hoodie, Design 2 = pants),
- * fotos del primer drop y la convención de SKU del CRM. Los nombres son provisionales:
- * "Hoodie Estructura 01" viene del plan de DROP 001; el pants toma el mismo nombre de
- * familia hasta que se confirme el suyo.
+ * Drop 001: ficha técnica "Alvento Drop.pdf" (Design 1 = hoodie, Design 2 = pants).
+ * Drop 002: diseños favoritos de Dalí, todavía en proceso. Solo se describe lo que ya está
+ * dibujado; tela, gramaje, medidas y precio se publican cuando se confirmen.
  *
- * Precios, existencias y estado de publicación NO viven aquí:
- *   - vista previa → src/data/commercial.preview.ts (muestra señalada)
- *   - tienda pública → src/data/commercial.public.ts (solo datos confirmados)
+ * Precios, existencias y estado de publicación NO viven aquí: src/data/commercial.ts.
  */
 import { buildSku } from "@/lib/catalog/sku";
 import type { Category, Product, ProductColor, SizeCode, SizeGuide, Variant } from "@/lib/catalog/types";
@@ -16,9 +13,12 @@ import type { Category, Product, ProductColor, SizeCode, SizeGuide, Variant } fr
 export const categories: Category[] = [
   { id: "hoodies", label: "Hoodies", singular: "Hoodie" },
   { id: "pants", label: "Pants", singular: "Pants" },
+  { id: "sudaderas", label: "Sudaderas", singular: "Sudadera" },
+  { id: "chaquetas", label: "Chaquetas", singular: "Chaqueta" },
+  { id: "playeras", label: "Playeras", singular: "Playera" },
 ];
 
-/** Tallas previstas en el plan de DROP 001. */
+/** Tallas previstas en los dos drops. */
 export const PLANNED_SIZES: SizeCode[] = ["S", "M", "L", "XL"];
 
 const hoodieGuide: SizeGuide = {
@@ -68,45 +68,66 @@ function variantsFor(productId: string, productName: string, dropSequence: numbe
   );
 }
 
-// Galerías: frente, espalda y 2–3 fotos con modelo (lo que existe de cada color).
+const cutout = (id: string) => ({ front: `${id}-frente`, back: `${id}-espalda` });
+
+// ── Drop 001 ────────────────────────────────────────────────────────────────
 const hoodieColors: ProductColor[] = [
   {
     id: "negro",
     name: "Negro",
-    swatch: "#111111",
+    swatch: "#17181c",
     images: ["hoodie-negro-frente", "hoodie-negro-espalda", "hoodie-negro-modelo-frente", "hoodie-negro-modelo-espalda", "look-calle-negro"],
     edits: { ella: "hoodie-negro-modelo-frente", el: "hoodie-negro-modelo-espalda" },
+    cutout: cutout("hoodie-negro"),
   },
   {
     id: "gris-jaspe",
     name: "Gris jaspe",
-    swatch: "#9C9C9A",
+    swatch: "#a9a9a7",
     images: ["hoodie-gris-frente", "hoodie-gris-espalda", "look-gris-espalda", "look-gris-perfil", "look-gris-completo"],
     edits: { ella: "look-gris-espalda" },
+    cutout: cutout("hoodie-gris"),
   },
 ];
 
-// El pants no tiene foto de espalda sobre fondo neutro: frente (maniquí) y fotos con modelo.
 const pantsColors: ProductColor[] = [
   {
     id: "negro",
     name: "Negro",
-    swatch: "#111111",
-    images: ["pants-negro-frente", "pants-negro-modelo", "look-negro-completo"],
-    edits: { ella: "pants-negro-modelo", el: "look-negro-completo" },
+    swatch: "#17181c",
+    images: ["pants-negro-frente", "pants-negro-espalda", "pants-negro-modelo", "look-negro-completo"],
+    edits: { el: "pants-negro-modelo" },
+    cutout: cutout("pants-negro"),
   },
   {
     id: "gris-jaspe",
     name: "Gris jaspe",
-    swatch: "#9C9C9A",
-    images: ["pants-gris-modelo", "look-gris-completo", "campana-jardin-v"],
-    // No hay foto de él en gris: la toma grupal de campaña lo representa en "Para él".
-    edits: { ella: "pants-gris-modelo", el: "campana-jardin-v" },
+    swatch: "#a9a9a7",
+    images: ["pants-gris-frente", "pants-gris-espalda", "pants-gris-modelo", "look-gris-completo"],
+    edits: { ella: "pants-gris-modelo" },
+    cutout: cutout("pants-gris"),
   },
+];
+
+// ── Drop 002 (en diseño) ────────────────────────────────────────────────────
+const orbitaColors: ProductColor[] = [
+  { id: "negro", name: "Negro", swatch: "#17181c", images: ["orbita-frente", "orbita-espalda", "orbita-modelo"], edits: { el: "orbita-modelo" }, cutout: cutout("orbita") },
+];
+const pilotoColors: ProductColor[] = [
+  { id: "azul", name: "Azul", swatch: "#27418f", images: ["piloto-espalda", "piloto-frente", "piloto-modelo"], edits: { el: "piloto-modelo" }, cutout: cutout("piloto") },
+];
+const hierroColors: ProductColor[] = [
+  { id: "gris-hierro", name: "Gris hierro", swatch: "#4a4a4c", images: ["hierro-frente", "hierro-espalda", "hierro-modelo"], edits: { el: "hierro-modelo" }, cutout: cutout("hierro") },
+];
+const norteColors: ProductColor[] = [
+  { id: "negro", name: "Negro", swatch: "#17181c", images: ["norte-espalda", "norte-frente", "norte-modelo"], edits: { ella: "norte-modelo" }, cutout: cutout("norte") },
 ];
 
 /** Producto base: estado `draft` y sin precio hasta que una capa comercial lo publique. */
 type BaseProduct = Omit<Product, "status" | "priceCents" | "priceStatus">;
+
+/** Aviso honesto de las piezas que todavía no se producen. */
+export const EN_DISENO = "Está en diseño: la prenda final puede cambiar.";
 
 export const baseProducts: BaseProduct[] = [
   {
@@ -115,9 +136,9 @@ export const baseProducts: BaseProduct[] = [
     name: "Hoodie Estructura 01",
     category: "hoodies",
     dropId: "drp_001",
-    summary: "Silueta amplia con paneles curvos y wordmark en relieve.",
+    summary: "Corte amplio, con ALVENTO en relieve en la espalda.",
     description:
-      "Hoodie de silueta amplia y hombro caído. Paneles curvos unidos con costura flatlock, wordmark ALVENTO en puff print en la espalda y emblema al frente.",
+      "Hombro caído y corte amplio. Los paneles curvos se unen con costura flatlock. En la espalda va ALVENTO en puff print, del mismo color que la tela: se nota cuando le pega la luz y se siente con la mano. Al frente, el emblema.",
     details: [
       "Felpa de 400 g/m²: se siente sólida sin ser pesada",
       "80 % algodón: respira y se adapta al calor o al frío",
@@ -125,7 +146,7 @@ export const baseProducts: BaseProduct[] = [
       "Logotipos en puff print",
       "Costuras flatlock, bolsa canguro y puños acanalados",
     ],
-    care: ["Lavar del revés en agua fría", "No planchar sobre el relieve", "Secar a la sombra"],
+    care: ["Lávalo del revés en agua fría", "No planches sobre el relieve", "Sécalo a la sombra"],
     currency: "MXN",
     colors: hoodieColors,
     variants: variantsFor("prd_hoodie_estructura_01", "Hoodie Estructura 01", 1, hoodieColors),
@@ -138,9 +159,9 @@ export const baseProducts: BaseProduct[] = [
     name: "Pants Estructura 01",
     category: "pants",
     dropId: "drp_001",
-    summary: "Pierna amplia con vivos laterales y firma bordada.",
+    summary: "Pierna amplia que cae recta, con la firma bordada.",
     description:
-      "Pants de pierna amplia y caída recta. Vivos laterales en costura flatlock, cintura elástica con cordón y firma ALVENTO bordada al frente.",
+      "La pierna es amplia y cae recta, no se pega. Los vivos laterales van en costura flatlock, la cintura es elástica con cordón y al frente lleva la firma Alvento bordada.",
     details: [
       "Felpa de 400 g/m²: se siente sólida sin ser pesada",
       "80 % algodón: respira y se adapta al calor o al frío",
@@ -148,11 +169,79 @@ export const baseProducts: BaseProduct[] = [
       "Firma ALVENTO bordada y vivos laterales en flatlock",
       "Cintura elástica con cordón y bolsas laterales",
     ],
-    care: ["Lavar del revés en agua fría", "No usar secadora", "Secar a la sombra"],
+    care: ["Lávalo del revés en agua fría", "No uses secadora", "Sécalo a la sombra"],
     currency: "MXN",
     colors: pantsColors,
     variants: variantsFor("prd_pants_estructura_01", "Pants Estructura 01", 1, pantsColors),
     sizeGuide: pantsGuide,
     sortOrder: 20,
+  },
+  {
+    id: "prd_sudadera_orbita",
+    slug: "sudadera-orbita",
+    name: "Sudadera Órbita",
+    category: "sudaderas",
+    dropId: "drp_002",
+    summary: "La estrella al frente y una órbita de terciopelo que te rodea.",
+    description:
+      "La estrella va al frente, en hueso. La órbita es de terciopelo negro sobre negro: sale del pecho, cruza las mangas y termina en la espalda, donde dice Let the wind carry you.",
+    details: ["Estrella en hueso al pecho", "Órbita de terciopelo negro que da la vuelta al cuerpo", "ALVENTO chiquito en la nuca", EN_DISENO],
+    care: [],
+    currency: "MXN",
+    colors: orbitaColors,
+    variants: variantsFor("prd_sudadera_orbita", "Sudadera Órbita", 2, orbitaColors),
+    sizeGuide: null,
+    sortOrder: 110,
+  },
+  {
+    id: "prd_chaqueta_piloto",
+    slug: "chaqueta-piloto",
+    name: "Chaqueta Piloto",
+    category: "chaquetas",
+    dropId: "drp_002",
+    summary: "Para la moto y para la calle, con la estrella bordada atrás.",
+    description:
+      "Corte de chaqueta de moto en azul y negro. Las líneas en V bajan del hombro, los codos van acolchados y la espalda lleva la estrella con su órbita bordada.",
+    details: ["Estrella con órbita bordada en la espalda", "Hombros y codos acolchados", "Cierre metálico y bolsas con cierre", EN_DISENO],
+    care: [],
+    currency: "MXN",
+    colors: pilotoColors,
+    variants: variantsFor("prd_chaqueta_piloto", "Chaqueta Piloto", 2, pilotoColors),
+    sizeGuide: null,
+    sortOrder: 120,
+  },
+  {
+    id: "prd_playera_hierro",
+    slug: "playera-hierro",
+    name: "Playera Hierro",
+    category: "playeras",
+    dropId: "drp_002",
+    summary: "Gris deslavado para entrenar, con letra gótica en la espalda.",
+    description:
+      "Gris hierro deslavado, corte amplio y hombro caído. La órbita negra cruza hombros y costados; la estrella lleva trazo de grabado y la espalda, letra gótica.",
+    details: ["Estrella con trazo de grabado al pecho", "Órbita negra que cruza hombros y costados", "Alvento en letra gótica en la espalda", EN_DISENO],
+    care: [],
+    currency: "MXN",
+    colors: hierroColors,
+    variants: variantsFor("prd_playera_hierro", "Playera Hierro", 2, hierroColors),
+    sizeGuide: null,
+    sortOrder: 130,
+  },
+  {
+    id: "prd_hoodie_norte",
+    slug: "hoodie-norte",
+    name: "Hoodie Norte",
+    category: "hoodies",
+    dropId: "drp_002",
+    summary: "Negro sobre negro, con una estrella que ocupa toda la espalda.",
+    description:
+      "De frente casi no dice nada: el emblema chico y ya. Te das la vuelta y la estrella ocupa toda la espalda, negra sobre negro, dibujada solo con su contorno en hueso.",
+    details: ["Estrella gigante en contorno hueso en la espalda", "Interior negro sobre negro", "Emblema chico al pecho y gorro amplio sin tiras", EN_DISENO],
+    care: [],
+    currency: "MXN",
+    colors: norteColors,
+    variants: variantsFor("prd_hoodie_norte", "Hoodie Norte", 2, norteColors),
+    sizeGuide: null,
+    sortOrder: 140,
   },
 ];

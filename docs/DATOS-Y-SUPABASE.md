@@ -18,10 +18,14 @@
 | --- | --- | --- |
 | `ALVENTO_CATALOG_SOURCE` definido | la indicada | — |
 | Hay `NEXT_PUBLIC_SUPABASE_URL` + llave pública | `supabase` | Solo lo publicado (RLS). |
-| Vista previa (`NEXT_PUBLIC_SITE_ENV=preview`) | `sample` | Muestra de desarrollo **señalada** (barra superior, precios "Referencia", `noindex`). |
+| Vista previa (`NEXT_PUBLIC_SITE_ENV=preview`) | `sample` | Muestra de desarrollo **señalada** (aviso arriba, "Precio de muestra", `noindex`). |
 | Producción sin Supabase | `static` | Datos confirmados de `src/data/commercial.ts` (hoy: catálogo vacío y "Fecha por anunciar"). |
 
 La muestra **no puede** publicarse en producción (el build falla si se fuerza).
+
+La migración `20261224000004_categorias.sql` suma sudaderas y chaquetas a las categorías. Los
+recortes de cada prenda no se guardan en la base: la tienda los encuentra por el nombre de sus fotos
+(`x-frente` y `x-espalda`, ver `src/lib/recortes.ts`).
 
 ### Modelo
 

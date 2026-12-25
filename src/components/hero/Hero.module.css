@@ -1,13 +1,9 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   Hero de campaña: foto a sangre, eslogan encima, trazos de viento al bajar.
-   Movimiento en HeroMotion.tsx; aquí el estado final (sin JavaScript se ve todo).
+   Hero: la foto manda. El escenario mide siempre la proporción de la foto y se
+   recorta por fuera, así órbita, modelos y puntos quedan pegados a la imagen.
    ───────────────────────────────────────────────────────────────────────────── */
-
 .hero {
-  --hero-fg: var(--white);
-  --hero-muted: rgba(255, 255, 255, 0.84);
-  /* Tamaño del "MARCA EL CAMINO."; el "El viento" en serif se deriva de él. */
-  --rest-size: clamp(3rem, min(1rem + 6.6vw, 13vh), 9rem);
+  --rest-size: clamp(3rem, min(1rem + 6.4vw, 13.4vh), 9rem);
   position: relative;
   isolation: isolate;
   height: 100vh;
@@ -16,54 +12,74 @@
   max-height: 1180px;
   overflow: hidden;
   background: var(--black);
-  color: var(--hero-fg);
+  color: var(--white);
 }
 
-/* ── Foto: parallax (scroll) por fuera, asentamiento (entrada) por dentro ── */
 .media {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  container-type: size;
 }
 
-.parallax,
-.photo {
+.stage {
+  --ratio: 1.77683;
+  --w: max(100vw, calc(100svh * var(--ratio)));
+  --w: max(100cqw, calc(100cqh * var(--ratio)));
   position: absolute;
-  inset: 0;
-}
-
-.parallax {
-  transform-origin: 50% 40%;
+  width: var(--w);
+  aspect-ratio: 1672 / 941;
+  /* Punto focal 52 % / 46 %, como object-position. */
+  left: calc((100% - var(--w)) * 0.52);
+  top: calc((100% - var(--w) / var(--ratio)) * 0.46);
+  transform-origin: 55% 40%;
   will-change: transform;
 }
 
 .photo {
-  transform-origin: 50% 62%;
+  position: absolute;
+  inset: 0;
+  transform-origin: 55% 55%;
 }
 
-.photo picture {
-  width: 100%;
-  height: 100%;
+.picture,
+.people {
+  position: absolute;
+  inset: 0;
+  display: block;
 }
 
-.img {
+.img,
+.people img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* Gradiente de lectura: abajo y a la izquierda para el texto, arriba para el encabezado. */
+.orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.orbit[data-kind="v"] {
+  display: none;
+}
+
+/* Lectura: abajo y a la izquierda para el texto, arriba para el encabezado. */
 .scrim {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(to top, rgba(5, 5, 5, 0.84) 0%, rgba(5, 5, 5, 0.58) 22%, rgba(5, 5, 5, 0.16) 48%, rgba(5, 5, 5, 0) 64%),
-    linear-gradient(to right, rgba(5, 5, 5, 0.42) 0%, rgba(5, 5, 5, 0.1) 40%, rgba(5, 5, 5, 0) 62%),
-    linear-gradient(to bottom, rgba(5, 5, 5, 0.38) 0%, rgba(5, 5, 5, 0) 18%);
+    linear-gradient(to top, rgba(12, 7, 3, 0.82) 0%, rgba(12, 7, 3, 0.5) 24%, rgba(12, 7, 3, 0.1) 50%, rgba(12, 7, 3, 0) 64%),
+    linear-gradient(to right, rgba(12, 7, 3, 0.5) 0%, rgba(12, 7, 3, 0.14) 38%, rgba(12, 7, 3, 0) 58%);
 }
 
-/* Se oscurece al bajar: la foto se funde con la cinta negra que sigue. */
 .shade {
   position: absolute;
   inset: 0;
@@ -72,60 +88,150 @@
   pointer-events: none;
 }
 
-/* ── Trazos de viento (decorativos; los muestra el JavaScript ya preparados) ── */
-.wind {
+/* ── Prendas que se tocan ────────────────────────────────────────────────── */
+.spots {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  color: var(--hero-fg);
+  z-index: 2;
   pointer-events: none;
-  visibility: hidden;
 }
 
-.gust {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.spot {
+  position: absolute;
+  left: var(--hx);
+  top: var(--hy);
+  display: none;
+  align-items: center;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  color: var(--hueso);
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.spot[data-h] {
+  display: flex;
+}
+
+.spotStar {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+
+.spotStar svg {
+  position: relative;
+  width: 24px;
+  height: auto;
+  filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.65));
+  transition: transform 0.6s var(--ease-wind);
+}
+
+/* Un aro que respira: avisa que se puede tocar. */
+.spotStar::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: rgba(16, 11, 7, 0.38);
+  box-shadow: 0 0 0 1.5px rgba(239, 232, 218, 0.8);
+}
+
+.spotTag {
+  position: absolute;
+  left: 100%;
+  display: flex;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--hueso);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 550;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-10px);
+  pointer-events: none;
+  transition:
+    opacity 0.25s var(--ease-out),
+    transform 0.45s var(--ease-wind);
+}
+
+.spotTag strong {
+  font-weight: 750;
+}
+
+.spot:focus-visible .spotTag {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .spot:hover .spotTag {
+    opacity: 1;
+    transform: none;
+  }
+
+  .spot:hover .spotStar svg {
+    transform: rotate(180deg) scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spotStar::after {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px var(--hueso);
+    animation: respira 2.8s var(--ease-out) infinite;
+  }
+}
+
+@keyframes respira {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  70%,
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
 }
 
 /* ── Texto ──────────────────────────────────────────────────────────────── */
 .content {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "copy copy"
-    "actions cue";
   align-content: end;
-  align-items: end;
-  column-gap: 24px;
-  row-gap: clamp(20px, 3.4vh, 36px);
+  justify-items: start;
+  row-gap: clamp(22px, 3.6vh, 38px);
   height: 100%;
   max-width: var(--max);
   margin-inline: auto;
-  padding: calc(var(--header-offset) + 24px) var(--gutter) clamp(28px, 6vh, 64px);
-  /* Celular en horizontal con muesca (viewport-fit: cover): el texto no queda debajo de ella. */
+  padding: calc(var(--header-offset) + 24px) var(--gutter) clamp(32px, 6.4vh, 72px);
   padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+  pointer-events: none;
+}
+
+.content a {
+  pointer-events: auto;
 }
 
 .copy {
-  grid-area: copy;
   display: grid;
   justify-items: start;
-  gap: clamp(12px, 2vh, 20px);
+  gap: clamp(14px, 2.2vh, 22px);
   min-width: 0;
-  transform-origin: 0% 100%;
-  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.18);
+  text-shadow: 0 1px 22px rgba(12, 7, 3, 0.35);
   will-change: transform, opacity;
-}
-
-.kicker {
-  color: var(--hero-fg);
 }
 
 .title {
@@ -141,20 +247,22 @@
 
 .lead {
   display: block;
-  padding-right: 0.08em; /* aire para la itálica */
+  padding-right: 0.08em;
   font-family: var(--font-serif);
-  font-size: calc(var(--rest-size) * 0.56);
+  font-size: calc(var(--rest-size) * 0.58);
   font-style: italic;
   font-weight: 400;
+  font-stretch: 100%;
   letter-spacing: -0.01em;
   line-height: 1;
 }
 
 .rest {
   display: block;
-  max-width: 6.6em;
+  max-width: 6.8em;
   font-size: var(--rest-size);
   font-weight: 800;
+  font-stretch: 104%;
   letter-spacing: -0.045em;
   line-height: 0.86;
   text-transform: uppercase;
@@ -168,15 +276,13 @@
 }
 
 .tagline {
-  max-width: 36ch;
-  font-size: clamp(0.95rem, 0.86rem + 0.3vw, 1.125rem);
+  max-width: 34ch;
+  font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.3125rem);
   line-height: 1.4;
-  color: var(--hero-muted);
+  color: rgba(255, 252, 246, 0.94);
 }
 
-/* ── Acciones ───────────────────────────────────────────────────────────── */
 .actions {
-  grid-area: actions;
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -186,83 +292,21 @@
   display: inline-flex;
 }
 
-/* ── Indicador de scroll ─────────────────────────────────────────────────── */
-.cue {
-  grid-area: cue;
-  justify-self: end;
-  align-self: end;
-  pointer-events: none;
-}
-
-.cueInner {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  color: var(--hero-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-.cueLabel {
-  margin-right: -0.24em; /* compensa el espaciado tras la última letra */
-}
-
-.cueTrack {
-  position: relative;
-  width: 1px;
-  height: 56px;
-  overflow: hidden;
-}
-
-.cueTrack::before,
-.cueTrack::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  width: 100%;
-  background: currentColor;
-}
-
-.cueTrack::before {
-  inset-block: 0;
-  opacity: 0.3;
-}
-
-/* Una gota de luz que baja por la línea, una y otra vez. */
-.cueTrack::after {
-  top: 0;
-  height: 42%;
-  animation: cue-drop 2.2s var(--ease-in-out) infinite;
-}
-
-@keyframes cue-drop {
-  0% {
-    transform: translateY(-100%);
-  }
-  70%,
-  100% {
-    transform: translateY(240%);
-  }
-}
-
-/* ── Antes de la entrada (marca del script de arranque, ver src/lib/intro.ts) ──
-   Mientras corre la intro el texto se pinta debajo de su capa (cuenta para LCP); si la
-   intro se salta antes de que el hero tome el control, espera su animación sin verse.
-   Si el JavaScript no llega, la marca se retira sola y todo aparece. */
+/* ── Antes de la entrada (marca del script de arranque, ver src/lib/intro.ts) ── */
 @media (prefers-reduced-motion: no-preference) {
   :global(html[data-hero-enter]:not([data-intro="play"])) .content {
     opacity: 0;
   }
 
   :global(html[data-hero-enter]) .photo {
-    transform: scale(1.14);
+    transform: scale(1.16);
   }
 
-  /* El JavaScript llegó tarde (marca data-hero-late del arranque): en vez de aparecer de
-     golpe, el texto se funde y la foto termina su asentamiento desde la escala previa. */
+  :global(html[data-hero-enter]) .spots {
+    opacity: 0;
+  }
+
+  /* El JavaScript llegó tarde: en vez de aparecer de golpe, el texto se funde. */
   :global(html[data-hero-late]) .content {
     animation: hero-late-copy 0.7s var(--ease-out) both;
   }
@@ -280,45 +324,89 @@
 
 @keyframes hero-late-photo {
   from {
-    transform: scale(1.14);
+    transform: scale(1.16);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cueTrack::after {
-    animation: none;
-    transform: translateY(70%);
+/* ── Foto vertical: celular y tableta parada ─────────────────────────────── */
+@media (max-width: 767px), (orientation: portrait) and (max-width: 1199px) {
+  .stage {
+    --ratio: 0.5628;
+    aspect-ratio: 941 / 1672;
+    left: calc((100% - var(--w)) * 0.5);
+    top: calc((100% - var(--w) / var(--ratio)) * 0.52);
+    transform-origin: 50% 40%;
+  }
+
+  .orbit[data-kind="h"] {
+    display: none;
+  }
+
+  .orbit[data-kind="v"] {
+    display: block;
+  }
+
+  .spot,
+  .spot[data-h] {
+    display: none;
+    left: var(--vx);
+    top: var(--vy);
+  }
+
+  .spot[data-v] {
+    display: flex;
+  }
+
+  .spot[data-side="izq"] .spotTag {
+    left: auto;
+    right: 100%;
+    transform: translateX(10px);
+  }
+
+  .scrim {
+    background: linear-gradient(to top, rgba(12, 7, 3, 0.94) 0%, rgba(12, 7, 3, 0.78) 26%, rgba(12, 7, 3, 0.24) 50%, rgba(12, 7, 3, 0) 64%);
   }
 }
 
-/* ── Celular: recorte vertical, texto abajo, botones a todo el ancho ─────── */
+/* Celular acostado: cabe el título y los dos botones. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hero {
+    --rest-size: clamp(2.4rem, 13vh, 4rem);
+    min-height: 340px;
+  }
+
+  .content {
+    row-gap: 14px;
+    padding-bottom: 20px;
+  }
+
+  .tagline {
+    display: none;
+  }
+}
+
+/* Celular bajito: la estrella de la izquierda quedaría debajo del título. */
+@media (max-width: 767px) and (max-height: 740px) {
+  .spot[data-side="der"] {
+    display: none;
+  }
+}
+
 @media (max-width: 767px) {
   .hero {
-    --rest-size: clamp(2.6rem, 14vw, 4.6rem);
-    /* Lo justo para el texto y los dos botones (≈ 500 px incluso en horizontal): en
-       teléfonos bajos (iPhone SE: ~548 px visibles) ambos botones quedan en el primer pliegue. */
+    --rest-size: clamp(2.7rem, 14.4vw, 4.8rem);
     min-height: 520px;
     max-height: none;
   }
 
-  .scrim {
-    background:
-      linear-gradient(to top, rgba(5, 5, 5, 0.9) 0%, rgba(5, 5, 5, 0.66) 30%, rgba(5, 5, 5, 0.2) 52%, rgba(5, 5, 5, 0) 66%),
-      linear-gradient(to bottom, rgba(5, 5, 5, 0.4) 0%, rgba(5, 5, 5, 0) 18%);
-  }
-
   .content {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "copy"
-      "actions"
-      "cue";
-    row-gap: 20px;
-    padding-bottom: max(18px, env(safe-area-inset-bottom));
+    row-gap: 22px;
+    padding-bottom: max(26px, calc(env(safe-area-inset-bottom) + 14px));
+    justify-items: stretch;
   }
 
-  .lead {
-    font-size: calc(var(--rest-size) * 0.6);
+  .copy {
+    gap: 14px;
   }
 
   .actions {
@@ -333,84 +421,5 @@
 
   .ctaSlot :global(.btn) {
     width: 100%;
-    min-height: 52px;
-  }
-
-  .cue {
-    justify-self: center;
-  }
-
-  .cueInner {
-    gap: 8px;
-  }
-
-  .cueTrack {
-    height: 30px;
-  }
-}
-
-/* 320 px: la etiqueta cabe en una sola línea. */
-@media (max-width: 359px) {
-  .copy .kicker {
-    gap: 8px;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-  }
-
-  .copy .kicker::before {
-    width: 16px;
-  }
-}
-
-/* En pantallas bajas el indicador cede su espacio a la foto. */
-@media (max-width: 767px) and (max-height: 740px) {
-  .cue {
-    display: none;
-  }
-}
-
-/* ── Variante blanco: toma grupal contenida sobre blanco, texto en tinta debajo ── */
-.hero[data-variant="blanco"] {
-  --hero-fg: var(--ink);
-  --hero-muted: var(--muted);
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  height: auto;
-  min-height: 100vh;
-  min-height: 100svh;
-  max-height: none;
-  background: #f8f8f8;
-}
-
-.hero[data-variant="blanco"] .media {
-  position: relative;
-  inset: auto;
-  min-height: 46vh;
-  margin-top: var(--header-offset);
-}
-
-.hero[data-variant="blanco"] .img {
-  object-fit: contain;
-  object-position: 50% 100%;
-}
-
-.hero[data-variant="blanco"] .scrim,
-.hero[data-variant="blanco"] .shade {
-  display: none;
-}
-
-.hero[data-variant="blanco"] .content {
-  height: auto;
-  padding-top: clamp(20px, 3vw, 36px);
-}
-
-.hero[data-variant="blanco"] .copy {
-  text-shadow: none;
-}
-
-@media (max-width: 767px) {
-  .hero[data-variant="blanco"] .img {
-    object-fit: cover;
-    object-position: 56% 100%;
   }
 }

@@ -2,74 +2,101 @@ import Link from "next/link";
 import { Photo } from "@/components/Photo";
 import { RollLabel } from "@/components/ui/RollLabel";
 import { ArrowIcon } from "@/components/ui/icons";
+import { EMBLEMA } from "@/data/marca.generated";
 import { hero, slogan } from "@/data/story";
-import type { Drop } from "@/lib/catalog/types";
+import { asset } from "@/lib/site";
 import { HeroMotion } from "./HeroMotion";
-import { ENTRANCE_GUST, SCROLL_GUSTS, gustPath } from "./wind";
+import { HeroSpots } from "./HeroSpots";
 import styles from "./Hero.module.css";
 
-export type HeroVariant = "jardin" | "blanco";
-
-/** Lienzo de referencia de los trazos en el HTML estático (el cliente los recalcula a su tamaño). */
-const CANVAS = { w: 1440, h: 900 } as const;
+/** Celular y tableta vertical usan la foto vertical. */
+export const HERO_MOBILE = "(max-width: 767px), (orientation: portrait) and (max-width: 1199px)";
 
 /**
- * Campaña con el eslogan encima de la foto.
- * - "jardin": jardín al atardecer a sangre (recorte vertical propio en celular y tableta
- *   vertical), header transparente encima y gradiente para leer el texto.
- * - "blanco": toma grupal sobre blanco; la foto queda contenida y el texto va debajo, en tinta.
- *
- * El texto completo está en el HTML (sin JavaScript se ve todo). HeroMotion hace la entrada
- * (tras la intro o al cargar), el eslogan que se reduce al bajar, el parallax de la foto y los
- * trazos de viento. El <h1> se lee entero gracias a la copia sr-only; la versión visual está
- * partida en dos registros y es aria-hidden.
+ * La órbita del emblema, a la escala del grupo: un arco pasa por detrás de los cuatro y el
+ * otro por delante. Lienzo = píxeles de cada foto; `center` = centro de la órbita en % de la
+ * foto (HeroMotion la descubre girando alrededor de ese punto).
  */
-export function Hero({ variant }: { variant: HeroVariant; drop?: Drop | null }) {
-  const overlay = variant === "jardin";
-  const primary = overlay ? "btn btn--light btn--lg" : "btn btn--lg";
-  const secondary = overlay ? "btn btn--glass btn--lg" : "btn btn--ghost btn--lg";
+const ORBITS = {
+  h: { box: "0 0 1672 941", at: "translate(112 -34) scale(1.42 1.2)", center: "49.2 47.8" },
+  v: { box: "0 0 941 1672", at: "translate(78 356) scale(0.79 0.94)", center: "50.4 43.9" },
+} as const;
 
+function Orbit({ kind, part }: { kind: "h" | "v"; part: "atras" | "frente" }) {
+  const id = `orbita-${kind}-${part}`;
+  const arc = part === "atras" ? EMBLEMA.arc2 : EMBLEMA.arc1;
   return (
-    <HeroMotion className={styles.hero} variant={variant}>
-      <div className={styles.media} data-header-overlay={overlay ? "" : undefined}>
-        <div className={styles.parallax} data-hero-parallax>
+    <svg className={styles.orbit} data-orbita={part} data-centro={ORBITS[kind].center} data-kind={kind} viewBox={ORBITS[kind].box} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <defs>
+        {/* Estela: brilla donde pasa cerca del sol y se apaga antes de tocar el texto. */}
+        {part === "atras" ? (
+          <linearGradient id={`${id}-luz`} gradientUnits="userSpaceOnUse" x1="564" y1="196" x2="20" y2="560">
+            <stop offset="0" stopColor="#fff4e0" />
+            <stop offset="0.5" stopColor="#ffe3b4" stopOpacity="0.9" />
+            <stop offset="0.8" stopColor="#ffcf8a" stopOpacity="0.34" />
+            <stop offset="1" stopColor="#ffcf8a" stopOpacity="0" />
+          </linearGradient>
+        ) : (
+          <linearGradient id={`${id}-luz`} gradientUnits="userSpaceOnUse" x1="960" y1="250" x2="258" y2="642">
+            <stop offset="0" stopColor="#ffe3b4" />
+            <stop offset="0.3" stopColor="#fff4e0" />
+            <stop offset="0.72" stopColor="#fff0d6" stopOpacity="0.82" />
+            <stop offset="1" stopColor="#ffcf8a" stopOpacity="0" />
+          </linearGradient>
+        )}
+      </defs>
+      <path transform={ORBITS[kind].at} d={arc} fill={`url(#${id}-luz)`} />
+    </svg>
+  );
+}
+
+/**
+ * Hero de Dalí: los cuatro modelos de espaldas al atardecer con "El viento marca el camino."
+ *
+ * Capas, de atrás para adelante: foto · arco de órbita · los modelos recortados · el otro
+ * arco · puntos para comprar · texto. Todas viven en un escenario con la proporción de la
+ * foto, así nada se desfasa al recortar. El texto está en el HTML; HeroMotion pone la entrada.
+ */
+export function Hero() {
+  return (
+    <HeroMotion className={styles.hero}>
+      <div className={styles.media} data-header-overlay="hero">
+        <div className={styles.stage} data-hero-stage>
           <div className={styles.photo} data-hero-photo>
-            {overlay ? (
-              <Photo
-                id="campana-jardin-h"
-                mobile={{ id: "campana-jardin-v", media: "(max-width: 767px), (orientation: portrait) and (max-width: 1199px)", sizes: "100vw" }}
-                sizes="100vw"
-                priority
-                imgClassName={styles.img}
+            <Photo
+              id="campana-jardin-h"
+              mobile={{ id: "campana-jardin-v", media: HERO_MOBILE, sizes: "100vw" }}
+              sizes="(min-aspect-ratio: 16/9) 100vw, 178vh"
+              priority
+              className={styles.picture}
+              imgClassName={styles.img}
+            />
+            <Orbit kind="h" part="atras" />
+            <Orbit kind="v" part="atras" />
+            <picture className={styles.people} data-hero-people>
+              <source media={HERO_MOBILE} srcSet={`${asset("/media/capas/jardin-v-640.webp")} 640w, ${asset("/media/capas/jardin-v-941.webp")} 941w`} sizes="100vw" />
+              <img
+                src={asset("/media/capas/jardin-h-1672.webp")}
+                srcSet={`${asset("/media/capas/jardin-h-1100.webp")} 1100w, ${asset("/media/capas/jardin-h-1672.webp")} 1672w`}
+                sizes="(min-aspect-ratio: 16/9) 100vw, 178vh"
+                alt=""
+                width={1672}
+                height={941}
+                decoding="async"
+                fetchPriority="low"
               />
-            ) : (
-              <Photo id="campana-grupo-blanco" sizes="(max-width: 767px) 180vw, 100vw" priority imgClassName={styles.img} />
-            )}
+            </picture>
+            <Orbit kind="h" part="frente" />
+            <Orbit kind="v" part="frente" />
           </div>
+          <HeroSpots />
         </div>
         <div className={styles.scrim} aria-hidden="true" />
         <div className={styles.shade} data-hero-shade aria-hidden="true" />
       </div>
 
-      <svg
-        className={styles.wind}
-        data-hero-wind
-        viewBox={`0 0 ${CANVAS.w} ${CANVAS.h}`}
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        focusable="false"
-      >
-        {SCROLL_GUSTS.map((gust, i) => (
-          <path key={i} className={styles.gust} data-hero-gust={i} d={gustPath(gust, CANVAS.w, CANVAS.h)} strokeWidth={gust.width} />
-        ))}
-        <path className={styles.gust} data-hero-gust-entrance d={gustPath(ENTRANCE_GUST, CANVAS.w, CANVAS.h)} strokeWidth={ENTRANCE_GUST.width} />
-      </svg>
-
       <div className={styles.content}>
         <div className={styles.copy} data-hero-copy>
-          <p className={`eyebrow ${styles.kicker}`} data-hero-kicker>
-            {hero.kicker}
-          </p>
           <h1 id="hero-title" className={styles.title} data-testid="hero-title">
             <span className="sr-only">{`${slogan.lead} ${slogan.rest}`}</span>
             <span className={styles.titleVisual} aria-hidden="true">
@@ -81,29 +108,22 @@ export function Hero({ variant }: { variant: HeroVariant; drop?: Drop | null }) 
               </span>
             </span>
           </h1>
-          <p className={styles.tagline} lang="en" data-hero-tagline>
-            {slogan.tagline}
+          <p className={styles.tagline} data-hero-tagline>
+            {hero.text}
           </p>
         </div>
 
         <div className={styles.actions} data-hero-actions>
           <span className={styles.ctaSlot} data-hero-cta>
-            <Link href={hero.ctaPrimary.href} className={primary} data-magnetic data-testid="hero-cta">
+            <Link href={hero.ctaPrimary.href} className="btn btn--light btn--lg" data-testid="hero-cta">
               <RollLabel>{hero.ctaPrimary.label}</RollLabel>
               <ArrowIcon className="btn__arrow" />
             </Link>
           </span>
           <span className={styles.ctaSlot} data-hero-cta>
-            <Link href={hero.ctaSecondary.href} className={secondary} data-testid="hero-cta-secondary">
+            <Link href={hero.ctaSecondary.href} className="btn btn--glass btn--lg" data-testid="hero-cta-secondary">
               <RollLabel>{hero.ctaSecondary.label}</RollLabel>
             </Link>
-          </span>
-        </div>
-
-        <div className={styles.cue} data-hero-cue aria-hidden="true">
-          <span className={styles.cueInner} data-hero-cue-inner>
-            <span className={styles.cueLabel}>Desliza</span>
-            <span className={styles.cueTrack} />
           </span>
         </div>
       </div>

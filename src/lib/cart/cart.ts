@@ -27,6 +27,7 @@ export const STORAGE_KEY = "alvento:carrito:v1";
 export type CartAction =
   | { type: "add"; variantId: string; quantity: number; max: number; priceCents: number | null; now: number }
   | { type: "set"; variantId: string; quantity: number; max: number }
+  | { type: "swap"; from: string; to: string; max: number; priceCents: number | null }
   | { type: "remove"; variantId: string }
   | { type: "restore"; line: CartLine; index: number }
   | { type: "replace"; lines: CartLine[] }
@@ -61,6 +62,16 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       const quantity = clampQty(action.quantity, action.max);
       if (quantity <= 0) return { lines: state.lines.filter((l) => l.variantId !== action.variantId) };
       return { lines: state.lines.map((l) => (l.variantId === action.variantId ? { ...l, quantity } : l)) };
+    }
+    case "swap": {
+      // Cambio de talla: conserva su lugar y, si la talla nueva ya estaba, se juntan.
+      const line = state.lines.find((l) => l.variantId === action.from);
+      if (!line || action.from === action.to) return state;
+      const twin = state.lines.find((l) => l.variantId === action.to);
+      const quantity = clampQty(line.quantity + (twin?.quantity ?? 0), action.max);
+      if (quantity <= 0) return state;
+      const moved: CartLine = { ...line, variantId: action.to, quantity, seenPriceCents: action.priceCents };
+      return { lines: state.lines.filter((l) => l !== twin).map((l) => (l === line ? moved : l)) };
     }
     case "remove":
       return { lines: state.lines.filter((l) => l.variantId !== action.variantId) };

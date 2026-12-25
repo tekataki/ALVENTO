@@ -30,10 +30,3 @@ export function objectPosition(entry: MediaEntry, focal?: [number, number]): str
   const [x, y] = focal ?? entry.focal;
   return `${x}% ${y}%`;
 }
-
-/** URL absoluta-relativa (con basePath) del mejor JPG para Open Graph. */
-export function ogImage(id: string | null | undefined): string | null {
-  const entry = getMedia(id);
-  if (!entry) return null;
-  return asset(entry.og ?? entry.jpg);
-}

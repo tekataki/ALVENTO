@@ -55,20 +55,23 @@ export function flyToCart(source: Element | null | undefined, options?: { host?:
   }
 
   const img = source instanceof HTMLImageElement ? source : source.querySelector("img");
-  const size = Math.max(56, Math.min(from.width, from.height, 150));
+  const cutout = img?.hasAttribute("data-cutout") ?? false;
+  const size = cutout ? Math.max(90, Math.min(from.width, from.height, 260)) : Math.max(56, Math.min(from.width, from.height, 150));
+  const height = cutout ? size : size * 1.25;
   const ghost = document.createElement("div");
   ghost.className = "fly-ghost";
+  if (cutout) ghost.dataset.cutout = "";
   ghost.setAttribute("aria-hidden", "true");
   ghost.style.width = `${size}px`;
-  ghost.style.height = `${size * 1.25}px`;
+  ghost.style.height = `${height}px`;
   if (img && (img.currentSrc || img.src)) ghost.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
   const host = options?.host ?? modalHost(source) ?? document.body;
   host.appendChild(ghost);
 
   const startX = from.left + from.width / 2 - size / 2;
-  const startY = from.top + from.height / 2 - (size * 1.25) / 2;
+  const startY = from.top + from.height / 2 - height / 2;
   const endX = to.left + to.width / 2 - size / 2;
-  const endY = to.top + to.height / 2 - (size * 1.25) / 2;
+  const endY = to.top + to.height / 2 - height / 2;
 
   return new Promise((resolve) => {
     let finished = false;
@@ -85,7 +88,7 @@ export function flyToCart(source: Element | null | undefined, options?: { host?:
       .to(ghost, { opacity: 1, scale: 1, duration: 0.16, ease: "power2.out" })
       .to(ghost, { x: endX, duration: 0.78, ease: "power2.inOut" }, 0.1)
       .to(ghost, { y: endY, duration: 0.78, ease: "back.in(1.6)" }, 0.1)
-      .to(ghost, { scale: 0.16, borderRadius: "50%", rotation: 12, duration: 0.78, ease: "power3.in" }, 0.1)
+      .to(ghost, { scale: cutout ? 0.1 : 0.16, borderRadius: cutout ? 0 : "50%", rotation: cutout ? 26 : 12, duration: 0.78, ease: "power3.in" }, 0.1)
       .to(ghost, { opacity: 0, duration: 0.14, ease: "none" }, 0.76);
     // Red de seguridad: sin cuadros (pestaña oculta) el pulso llega igual.
     window.setTimeout(() => {

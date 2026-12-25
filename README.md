@@ -1,7 +1,10 @@
 # ALVENTO · tienda oficial
 
-Streetwear mexicano de siluetas amplias y estructuradas. Tienda estática (Next.js 16, React 19,
-TypeScript, GSAP) pensada para GitHub Pages en `https://tekataki.github.io/ALVENTO/`.
+Es una tienda donde la ropa se da la vuelta. Los diseños van en la espalda, así que aquí las
+prendas giran, los modelos se voltean y pedir toma tres toques: tu talla, tu carrito y WhatsApp.
+
+Sitio estático (Next.js 16, React 19, TypeScript, GSAP) publicado en
+`https://tekataki.github.io/ALVENTO/`.
 
 ## Empezar
 
@@ -15,59 +18,55 @@ npm run dev            # http://localhost:3000 · vista previa con datos de mues
 | Comando | Qué hace |
 | --- | --- |
 | `npm run dev` | Desarrollo con recarga. |
-| `npm run build` | Exportación estática de vista previa en `out/` (ruta base vacía). |
-| `npm run build:pages` | Exportación **pública** para GitHub Pages (`/ALVENTO`, solo datos confirmados). |
-| `npm run build:preview-pages` | Vista previa con la ruta `/ALVENTO` (la que usan las pruebas e2e). |
-| `npm run preview` | Sirve `out/` como GitHub Pages en `http://localhost:4173` (gzip, 404, ruta base). |
-| `npm run lint` · `npm run typecheck` · `npm test` | ESLint, TypeScript y Vitest (unidad + migraciones en PGlite). |
-| `npm run test:e2e` | Construye la vista previa y corre Playwright con el Edge instalado. |
-| `npm run images` | Regenera AVIF/WebP/JPG y el manifiesto desde `assets/photos/masters/`. |
-| `npm run images:import` | Reimporta las fotos originales (`ALVENTO_PHOTOS_DIRS`, por defecto `../Primer Drop`). |
-| `npm run seed:generate` | Regenera `supabase/seed.sql` (desarrollo) desde la muestra. |
+| `npm run build:preview-pages` | Construye la **vista previa** con la ruta `/ALVENTO` (datos de muestra). Es la que está en vivo y la que usan las pruebas. |
+| `npm run build:pages` | Construye la versión **pública** (solo datos confirmados). |
+| `npm run preview` | Sirve `out/` como GitHub Pages en `http://localhost:4173/ALVENTO/`. |
+| `npm run lint` · `npm run typecheck` · `npm test` | ESLint, TypeScript y Vitest (reglas de negocio, cobro y base de datos). |
+| `npm run test:e2e` | Construye la vista previa y recorre la tienda en Edge (compu y celular). Con `E2E_WEBKIT=1`, también en el motor de Safari de iPhone. |
+| `npm run images:import` · `npm run images` | Trae las fotos originales y genera los tamaños para la web. |
+| `npm run recortes` | Prendas y modelos recortados (`assets/photos/recortes`, `capas`). |
+| `npm run marca` · `npm run estudio` | Logo en trazos · pared y sombras del estudio. |
+| `npm run seed:generate` | Regenera `supabase/seed.sql` (desarrollo). |
 
-Variables: copia `.env.example` a `.env.local`. WhatsApp (341 218 7008) y redes ya vienen
-confirmados por defecto; lo no confirmado (precios, existencias, envíos) muestra su estado pendiente.
+Variables: copia `.env.example` a `.env.local`. WhatsApp y redes ya vienen confirmados.
 
 ## Recorrido
 
-Intro (~4 s con el eslogan, primer acceso de la sesión) → hero con texto sobre la foto → cinta →
-prendas (2 hoodies y 2 pants, filtros «para ella / para él») → manifiesto → construcción 80/20 →
-historia del drop → shop the look → detalle → registro con 15 % → contacto → «Carrito» → pie.
-Menú hamburguesa con categorías e historia; página `/historia/`. Fichas compartibles por prenda y
-color: `/tienda/hoodie-estructura-01/gris-jaspe/`. El pedido sale como **ticket por WhatsApp** con
-SKU, cupón `VIENTO15`, factura opcional y prendas «por cotizar» cuando no hay precio confirmado.
+Apertura con el emblema en 3D (una vez por visita) → hero → prendas del Drop 001 (tocas tu talla y
+se va al carrito) → cómo se pide → el fit completo → Drop 002, de noche y de frente → las cuatro
+piezas nuevas → código de atleta → dudas → 15 % por registrarte → pie.
+
+Otras páginas: `/tienda/`, ficha por prenda y color, `/drops/`, `/lookbook/`, `/historia/`.
 
 ## Estructura
 
 ```
-src/app/                 rutas (portada, tienda, ficha/[color], historia, drops, lookbook, 404, robots, sitemap)
-src/components/          intro, hero, catálogo, ficha, carrito, story, community, drops, editorial, layout, ui
-src/lib/catalog/         modelo de dominio, reglas, adaptadores (muestra, confirmados, Supabase)
-src/lib/cart/            reducer puro, persistencia y reconciliación contra el catálogo
-src/lib/checkout/        contrato de pedido v2, ticket de WhatsApp y cupones
-src/lib/drops/           contador (instante con zona, hora de México) y reloj compartido
-src/data/                prendas, drops, looks, textos de marca (story.ts), navegación, capas comerciales, fotos
-src/config/              canales, redes, políticas y composición de la portada
-assets/photos/           masters de fotografía + inventario (alt, punto focal, recortes)
-supabase/                migraciones con RLS y semilla de desarrollo
-tests/                   unit (Vitest), db (PGlite), e2e (Playwright)
-docs/                    dirección de arte, datos, Ibis CRM, lanzamiento, QA
+src/app/                 rutas
+src/components/          intro, hero, home, drops, garment (la prenda que gira), catalog, product, cart,
+                         community, layout, ui
+src/lib/catalog/         modelo, reglas y fuentes (muestra, confirmados, Supabase)
+src/lib/cart/            carrito puro, guardado y revisión contra el catálogo
+src/lib/checkout/        pedido v3, mensaje de WhatsApp, códigos y pago con tarjeta
+src/data/                prendas, precios, atletas, drops, textos y navegación
+src/assets/estudio/      la pared y las sombras donde flotan las prendas
+pagos/                   servicio de cobro con Stripe (listo, sin conectar)
+supabase/                tablas con permisos y datos de desarrollo
+tests/                   unit, db y e2e
 ```
 
 ## Documentación
 
+- [Dónde cambiar precios, fotos, atletas y fechas](docs/LANZAMIENTO.md)
+- [Cobrar con tarjeta](pagos/README.md)
 - [Dirección de arte y movimiento](docs/DIRECCION-DE-ARTE.md)
-- [Lanzamiento: dónde cambiar fotos, precios, redes y fecha del drop](docs/LANZAMIENTO.md)
+- [Pruebas y resultados](docs/QA.md)
 - [Datos y Supabase](docs/DATOS-Y-SUPABASE.md)
 - [Integración con Ibis CRM](docs/IBIS-CRM.md)
-- [Pruebas y resultados](docs/QA.md)
-- [Especificación de la v2](docs/specs/v2.md)
 
-## Despliegue
+## Publicar
 
-GitHub Pages con el workflow `.github/workflows/pages.yml`, que solo corre a mano
-(Actions → «Publicar en GitHub Pages») y pide la versión: `vista-previa` (datos de muestra
-señalados, sin indexar) o `publica` (solo datos confirmados). Ver [Lanzamiento](docs/LANZAMIENTO.md).
+Workflow `.github/workflows/pages.yml`, a mano: Actions → «Publicar en GitHub Pages» → Run workflow.
+Versión `vista-previa` (muestra señalada, sin indexar) o `publica` (solo datos confirmados).
 
 ---
 

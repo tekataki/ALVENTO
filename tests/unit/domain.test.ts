@@ -44,7 +44,14 @@ describe("SKU con la convención del CRM", () => {
 
 describe("catálogo", () => {
   it("la muestra publica las prendas y la capa pública las deja en borrador", () => {
-    expect(publishedProducts(sample).map((p) => p.slug)).toEqual(["hoodie-estructura-01", "pants-estructura-01"]);
+    expect(publishedProducts(sample).map((p) => p.slug)).toEqual([
+      "hoodie-estructura-01",
+      "pants-estructura-01",
+      "sudadera-orbita",
+      "chaqueta-piloto",
+      "playera-hierro",
+      "hoodie-norte",
+    ]);
     expect(publishedProducts(pub)).toEqual([]);
     expect(pub.isSample).toBe(false);
     expect(productBySlug(pub, "hoodie-estructura-01")).toBeNull();
@@ -70,6 +77,19 @@ describe("catálogo", () => {
     const closedDrop = { drops: sample.drops.map((d) => ({ ...d, status: "scheduled" as const })) };
     expect(checkPurchasable(closedDrop, hoodie, m!, true)).toEqual({ ok: false, reason: "drop_not_live" });
     expect(priceOf(hoodie, m!, false)).toEqual({ cents: null, status: "pending" });
+  });
+
+  it("las piezas del Drop 002 se ven, pero todavía no se pueden pedir ni traen precio", () => {
+    const next = publishedProducts(sample).filter((p) => p.dropId === "drp_002");
+    expect(next).toHaveLength(4);
+    for (const product of next) {
+      expect(priceOf(product, null, true).cents).toBeNull();
+      expect(checkPurchasable(sample, product, product.variants[0]!, true)).toEqual({ ok: false, reason: "drop_not_live" });
+      // Nada de tela, medidas ni cuidados que no estén confirmados.
+      expect(product.sizeGuide).toBeNull();
+      expect(product.care).toEqual([]);
+      expect(product.details.join(" ")).not.toMatch(/algodón|poliéster|g\/m²/);
+    }
   });
 
   it("los looks enlazan prendas solo si todas están publicadas", () => {
@@ -99,7 +119,8 @@ describe("solicitud y WhatsApp", () => {
     expect(order.estimatedTotalCents).toBe(387000);
     expect(order.discount).toBeNull();
     expect(order.invoiceRequested).toBe(false);
-    expect(order.schema).toBe("alvento.order-request/v2");
+    expect(order.schema).toBe("alvento.order-request/v3");
+    expect(order.customer).toEqual({ name: "", city: "", note: "" });
     expect(order.lines[0]).toMatchObject({ sku: "D1-HOODIEES-NEG-M", quantity: 2, lineTotalCents: 258000 });
   });
 
@@ -123,7 +144,7 @@ describe("solicitud y WhatsApp", () => {
     const message = buildOrderMessage(o);
     expect(message).toContain("TICKET ALV-TEST02");
     expect(message).toContain("Precio por cotizar");
-    expect(message).toContain("Descuento VIENTO15");
+    expect(message).toContain("Cupón VIENTO15 −15 %: −$580.50");
     expect(message).toContain("Necesito factura");
     expect(message).toContain("Por cotizar: 1 pieza");
   });
@@ -140,11 +161,32 @@ describe("solicitud y WhatsApp", () => {
       promoCode: "VIENTO15",
     });
     expect(o.discount).toBeNull();
-    expect(o.promo).toEqual({ code: "VIENTO15", percent: 15 });
+    expect(o.promo).toEqual({ code: "VIENTO15", percent: 15, athlete: null });
     const message = buildOrderMessage(o);
     expect(message).toContain("Subtotal: por cotizar");
-    expect(message).toContain("Cupón VIENTO15 (−15 %): para aplicar en la cotización");
+    expect(message).toContain("Cupón VIENTO15 −15 %: para aplicar en la cotización");
     expect(message).not.toContain("$0");
+  });
+
+  it("código de atleta: descuenta, dice a quién se apoya y viaja con los datos de entrega", () => {
+    const o = buildOrderRequest({
+      cart: resolveCart(lines, sample, true),
+      reference: "ALV-TEST05",
+      now: new Date("2026-11-27T20:00:00Z"),
+      site: "x",
+      env: "preview",
+      catalog: "sample",
+      promoCode: "dalí10",
+      customer: { name: "  Aisha \n Ríos ", city: "Ciudad Guzmán", note: "Es para regalo" },
+    });
+    expect(o.discount).toMatchObject({ code: "DALI10", percent: 10, amountCents: 38700 });
+    expect(o.promo).toEqual({ code: "DALI10", percent: 10, athlete: "Dalí" });
+    const message = buildOrderMessage(o);
+    expect(message).toContain("Soy Aisha Ríos y quiero hacer este pedido:");
+    expect(message).toContain("Código de atleta DALI10 (Dalí) −10 %: −$387");
+    expect(message).toContain("Ciudad: Ciudad Guzmán");
+    expect(message).toContain("Nota: Es para regalo");
+    expect(message).toContain("Total estimado: $3,483 MXN");
   });
 
   it("cupón desconocido no descuenta", () => {
@@ -166,7 +208,8 @@ describe("solicitud y WhatsApp", () => {
     expect(message).toContain("Subtotal: $3,870 MXN");
     expect(message).toContain("Envío: por calcular");
     expect(message).toContain("Total estimado: $3,870 MXN");
-    expect(message).toContain("Factura: no la necesito.");
+    // Lo que no se pidió no se menciona.
+    expect(message).not.toMatch(/factura|Nombre:|Ciudad:|Nota:/i);
     const url = buildWhatsAppUrl("5215512345678", message)!;
     expect(url.startsWith("https://wa.me/5215512345678?text=")).toBe(true);
     expect(decodeURIComponent(url.split("text=")[1]!)).toBe(message);

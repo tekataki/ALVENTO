@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/motion";
 import styles from "./Sheet.module.css";
 
-export type SheetPlacement = "side" | "center" | "menu";
+export type SheetPlacement = "side" | "center";
 
 interface SheetProps {
   open: boolean;
@@ -58,11 +58,9 @@ export function Sheet({ open, onClose, labelledBy, placement, children, classNam
         ? mobile
           ? { yPercent: 100 }
           : { y: 24, scale: 0.97, opacity: 0 }
-        : placement === "menu"
-          ? { yPercent: -6, opacity: 0 }
-          : mobile
-            ? { yPercent: 100 }
-            : { xPercent: 104 };
+        : mobile
+          ? { yPercent: 100 }
+          : { xPercent: 104 };
 
     if (open) {
       if (!dialog.open) dialog.showModal();
@@ -102,6 +100,53 @@ export function Sheet({ open, onClose, labelledBy, placement, children, classNam
       tlRef.current = tl;
     }
   }, [open, placement]);
+
+  // Celular: la hoja se cierra deslizándola hacia abajo desde su orilla, como en cualquier app.
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || !open) return;
+    const mobile = window.matchMedia("(max-width: 767px)");
+    let from = 0;
+    let moved = 0;
+    let since = 0;
+    let dragging = false;
+
+    const start = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!mobile.matches || !touch || event.touches.length !== 1) return;
+      if (touch.clientY - panel.getBoundingClientRect().top > 76) return;
+      if (event.target instanceof Element && event.target.closest("button, a, input, select, textarea")) return;
+      dragging = true;
+      from = touch.clientY;
+      since = event.timeStamp;
+      moved = 0;
+    };
+    const move = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!dragging || !touch) return;
+      moved = Math.max(0, touch.clientY - from);
+      gsap.set(panel, { y: moved });
+      if (event.cancelable) event.preventDefault();
+    };
+    const end = (event: TouchEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      const quick = moved > 36 && moved / Math.max(1, event.timeStamp - since) > 0.6;
+      if (moved > 120 || quick) onCloseRef.current();
+      else gsap.to(panel, { y: 0, duration: 0.4, ease: "alvento" });
+    };
+
+    panel.addEventListener("touchstart", start, { passive: true });
+    panel.addEventListener("touchmove", move, { passive: false });
+    panel.addEventListener("touchend", end);
+    panel.addEventListener("touchcancel", end);
+    return () => {
+      panel.removeEventListener("touchstart", start);
+      panel.removeEventListener("touchmove", move);
+      panel.removeEventListener("touchend", end);
+      panel.removeEventListener("touchcancel", end);
+    };
+  }, [open]);
 
   // Cierre seguro si el componente se desmonta (navegación) con el panel abierto.
   useEffect(() => {

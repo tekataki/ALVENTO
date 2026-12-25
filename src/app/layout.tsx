@@ -1,23 +1,21 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
 import type { ReactNode } from "react";
-import { CartSection } from "@/components/cart/CartSection";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { Panels } from "@/components/layout/Panels";
 import { PreviewBanner } from "@/components/layout/PreviewBanner";
 import { StoreProvider } from "@/components/store/StoreProvider";
-import { MagneticLayer } from "@/components/ui/MagneticLayer";
 import { getCatalog } from "@/lib/catalog";
 import { introBootScript } from "@/lib/intro";
 import { absoluteUrl, BASE_PATH, isPreview, SITE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 import "@/components/intro/intro.css";
 
-// Tres registros: Archivo (titulares e interfaz), Instrument Serif Italic (línea de
-// campaña) e IBM Plex Mono (contador y datos de lanzamiento). Todas OFL, con acentos.
-const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap" });
+// Archivo variable (peso y ancho) para todo; Instrument Serif solo en "El viento" del hero e
+// IBM Plex Mono solo en el ticket. Todas OFL, con acentos.
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap", axes: ["wdth"] });
 const instrument = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
@@ -25,7 +23,7 @@ const instrument = Instrument_Serif({
   variable: "--font-instrument",
   display: "swap",
 });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap" });
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${SITE_URL}/`),
@@ -38,7 +36,7 @@ export const metadata: Metadata = {
     locale: SITE.locale,
     siteName: SITE.name,
     url: absoluteUrl("/"),
-    images: [{ url: absoluteUrl("/og/campana-jardin-h.jpg"), width: 1200, height: 630, alt: "Campaña DROP 001 de ALVENTO" }],
+    images: [{ url: absoluteUrl("/og/campana-jardin-h.jpg"), width: 1200, height: 630, alt: "Cuatro modelos de espaldas con hoodies ALVENTO al atardecer" }],
   },
   twitter: { card: "summary_large_image" },
   robots: isPreview ? { index: false, follow: false, googleBot: { index: false, follow: false } } : { index: true, follow: true },
@@ -49,7 +47,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#050505",
+  themeColor: "#060709",
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -71,16 +69,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           Saltar al contenido
         </a>
         <StoreProvider catalog={catalog} allowReference={isPreview}>
-          <AnnouncementBar />
+          <AnnouncementBar note={isPreview ? <PreviewBanner /> : null} />
           <Header />
           <main id="contenido" tabIndex={-1}>
             {children}
           </main>
-          <CartSection />
           <Footer catalog={catalog} />
           <Panels />
-          <MagneticLayer />
-          {isPreview ? <PreviewBanner /> : null}
         </StoreProvider>
       </body>
     </html>
