@@ -204,7 +204,7 @@ export function StoryMenu() {
             type="button"
             className={styles.cart}
             aria-haspopup="dialog"
-            aria-label={`Carrito, ${units} ${units === 1 ? "pieza" : "piezas"}`}
+            aria-label={`Carrito ${units} ${units === 1 ? "pieza" : "piezas"}`}
             data-testid="menu-cart"
             onClick={openCart}
           >

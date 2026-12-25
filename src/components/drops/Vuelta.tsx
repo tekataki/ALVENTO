@@ -125,6 +125,7 @@ export function Vuelta() {
                   key={p.slug}
                   href={`/tienda/${p.slug}/`}
                   className={styles.point}
+                  aria-label={p.label}
                   data-punto
                   style={{ "--hx": `${p.h[0]}%`, "--hy": `${p.h[1]}%`, "--vx": `${p.v[0]}%`, "--vy": `${p.v[1]}%` } as CSSProperties}
                 >

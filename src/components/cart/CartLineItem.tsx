@@ -116,7 +116,7 @@ export function CartLineItem({ item, lineKey, onQuantity, onRemove, onNavigate }
                 <PlusIcon size={17} />
               </button>
             </div>
-            <button type="button" className={styles.remove} onClick={onRemove} aria-label={`Eliminar ${label} del carrito`} data-testid="line-remove">
+            <button type="button" className={styles.remove} onClick={onRemove} aria-label={`Quitar ${label}`} data-testid="line-remove">
               Quitar
             </button>
           </div>

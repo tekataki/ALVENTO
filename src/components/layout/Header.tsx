@@ -276,7 +276,7 @@ export function Header() {
             className={styles.cartBtn}
             aria-haspopup="dialog"
             aria-expanded={panel === "cart"}
-            aria-label={`Carrito, ${piezas}`}
+            aria-label={`Carrito ${piezas}`}
             data-testid="header-cart"
             data-cart-target
             onClick={(e) => openPanel("cart", e.currentTarget)}
