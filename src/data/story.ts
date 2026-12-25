@@ -2,7 +2,7 @@
  * Voz de ALVENTO: los textos de marca que comparten portada, menú, historia y pie.
  *
  * Se le habla de tú a una persona, como en un chat: qué es, qué toca hacer y ya. Solo hechos
- * confirmados (80/20, felpa de 400 g/m², puff print, bordado, flatlock, WhatsApp y redes);
+ * confirmados (80/20, felpa de 400 g/m², relieve en puff print, bordado, costura flatlock, WhatsApp y redes);
  * lo que falta se dice que falta.
  */
 
@@ -20,7 +20,7 @@ export const hero = {
 
 /** Barra superior. `href` relativo al sitio; "whatsapp" abre el chat. `short`, para celular. */
 export const announcements = [
-  { id: "promo", text: "15 % en tu primera compra", short: "15 % en tu primera compra", href: "/#registro", cta: "Quiero mi código" },
+  { id: "promo", text: "15 % en tu primera compra", short: "15 % en tu primera compra", href: "/#registro", cta: "Quiero mi 15 %" },
   { id: "whatsapp", text: "¿Dudas? Te contestamos por WhatsApp", short: "¿Dudas? Escríbenos", href: "whatsapp", cta: "Escribir" },
 ] as const;
 
@@ -55,7 +55,7 @@ export const historyStory = {
     {
       id: "prendas",
       title: "Cómo pensamos las prendas",
-      text: "80 % algodón para que respire y 20 % poliéster para que no pierda la forma. Felpa de 400 g/m², puff print, firma bordada y costuras flatlock.",
+      text: "80 % algodón para que respire y 20 % poliéster para que no pierda la forma. Felpa de 400 g/m², estampado en relieve, firma bordada y costuras planas.",
       image: "detalle-puff-negro",
     },
     {

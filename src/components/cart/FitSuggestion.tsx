@@ -10,7 +10,7 @@ import styles from "./FitSuggestion.module.css";
 
 const PAIR: Partial<Record<CategoryId, CategoryId>> = { hoodies: "pants", pants: "hoodies" };
 
-/** La otra mitad del fit: mismo drop y mismo color, si se puede pedir y no la llevas ya. */
+/** La otra mitad del conjunto: mismo drop y mismo color, si se puede pedir y no la llevas ya. */
 function missingHalf(cart: ResolvedCart, catalog: Catalog, allowReference: boolean): { product: Product; color: ProductColor } | null {
   for (const line of cart.ready) {
     const want = PAIR[line.product.category];
@@ -26,7 +26,7 @@ function missingHalf(cart: ResolvedCart, catalog: Catalog, allowReference: boole
   return null;
 }
 
-/** "Completa el fit": la prenda que combina y sus tallas; un toque y ya está en el carrito. */
+/** "Completa el conjunto": la prenda que combina y sus tallas; un toque y ya está en el carrito. */
 export function FitSuggestion() {
   const { cart, catalog, allowReference, addToCart } = useStore();
   const match = missingHalf(cart, catalog, allowReference);
@@ -39,7 +39,7 @@ export function FitSuggestion() {
       <Recorte id={color.cutout!.front} sizes="110px" className={styles.piece} />
       <div className={styles.text}>
         <h3 id="fit-cart-title" className={styles.title}>
-          Completa el fit
+          Completa el conjunto
         </h3>
         <p className={styles.name}>
           {product.name}, {color.name.toLowerCase()}

@@ -16,14 +16,14 @@ const HOODIE = "prd_hoodie_estructura_01";
 const PANTS = "prd_pants_estructura_01";
 
 const LOOKS = [
-  { colorId: "negro", label: "Negro", image: "look-negro-completo" },
-  { colorId: "gris-jaspe", label: "Gris jaspe", image: "look-gris-completo" },
+  { colorId: "negro", label: "Negro", image: "fit-negro" },
+  { colorId: "gris-jaspe", label: "Gris jaspe", image: "fit-gris" },
 ] as const;
 
 type Pick = Record<"hoodie" | "pants", SizeCode | null>;
 
 /**
- * El fit completo: hoodie y pants del mismo color, dos tallas y un botón. Es la compra más
+ * El conjunto completo: hoodie y pants del mismo color, dos tallas y un botón. Es la compra más
  * corta para quien quiere el conjunto que vio en la foto.
  */
 export function Fit() {
@@ -43,7 +43,7 @@ export function Fit() {
       mm.add(MOTION_OK, () => {
         const media = rootRef.current?.querySelector("[data-fit-foto]");
         if (!media) return;
-        gsap.fromTo(media, { yPercent: 0 }, { yPercent: -7, ease: "none", scrollTrigger: { trigger: rootRef.current, start: "top bottom", end: "bottom top", scrub: 0.4 } });
+        gsap.fromTo(media, { yPercent: 0 }, { yPercent: -3.6, ease: "none", scrollTrigger: { trigger: rootRef.current, start: "top bottom", end: "bottom top", scrub: 0.4 } });
       });
       return () => mm.revert();
     },
@@ -88,7 +88,7 @@ export function Fit() {
     void flyToCart(rootRef.current?.querySelector("[data-fit-mini] img"));
     setMessage(failed);
     setDone(true);
-    announce(failed || "El fit completo está en tu carrito.");
+    announce(failed || "El conjunto completo está en tu carrito.");
   };
 
   return (
@@ -99,7 +99,7 @@ export function Fit() {
             <Photo
               key={l.colorId}
               id={l.image}
-              sizes="(max-width: 899px) 100vw, 50vw"
+              sizes="(max-width: 899px) 150vw, 72vw"
               alt={i === look ? undefined : ""}
               className={styles.picture}
               imgClassName={styles.img}
@@ -111,11 +111,11 @@ export function Fit() {
 
       <div className={styles.panel}>
         <h2 id="fit-title" className="titulo">
-          Llévate el fit completo.
+          Llévate el conjunto completo.
         </h2>
         <p className={styles.lead}>Hoodie y pants del mismo color. Elige tus dos tallas y se agregan juntos.</p>
 
-        <div className={styles.colors} role="group" aria-label="Color del fit">
+        <div className={styles.colors} role="group" aria-label="Color del conjunto">
           {LOOKS.map((l, i) => (
             <button key={l.colorId} type="button" className={styles.color} aria-pressed={i === look} onClick={() => choose(i)} data-testid={`fit-${l.colorId}`}>
               <span style={{ background: colorOf(hoodie, l.colorId).swatch }} aria-hidden="true" />

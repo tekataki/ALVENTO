@@ -46,11 +46,12 @@ export function PreviewBanner() {
   return (
     <div ref={ref} className={styles.note} data-testid="preview-banner">
       <button type="button" className={styles.toggle} aria-expanded={open} aria-controls="preview-tools" onClick={() => setOpen((v) => !v)}>
-        Vista previa
+        <span className={styles.long}>Tienda en pruebas</span>
+        <span className={styles.short}>En pruebas</span>
       </button>
       {open ? (
         <div id="preview-tools" className={styles.panel}>
-          <p>Los precios y las existencias son de muestra. Las fotos del Drop 002 están hechas con IA a partir de los diseños.</p>
+          <p>Todavía estamos probando la tienda: los precios y las piezas que quedan son de muestra. Las fotos están hechas con IA a partir de los diseños.</p>
           <button type="button" className={styles.replay} onClick={replayIntro}>
             Repetir la entrada
           </button>

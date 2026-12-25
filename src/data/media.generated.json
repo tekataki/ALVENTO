@@ -491,6 +491,122 @@
     "jpg": "/media/look-gris-completo.jpg",
     "og": null
   },
+  "fit-negro": {
+    "id": "fit-negro",
+    "kind": "look",
+    "alt": "Modelo de espaldas, de cuerpo completo, con hoodie y pants ALVENTO negros y tenis blancos.",
+    "width": 1800,
+    "height": 1536,
+    "focal": [
+      51,
+      50
+    ],
+    "color": "#d8c8b8",
+    "avif": [
+      [
+        480,
+        "/media/fit-negro-480.avif"
+      ],
+      [
+        768,
+        "/media/fit-negro-768.avif"
+      ],
+      [
+        1080,
+        "/media/fit-negro-1080.avif"
+      ],
+      [
+        1440,
+        "/media/fit-negro-1440.avif"
+      ],
+      [
+        1800,
+        "/media/fit-negro-1800.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/fit-negro-480.webp"
+      ],
+      [
+        768,
+        "/media/fit-negro-768.webp"
+      ],
+      [
+        1080,
+        "/media/fit-negro-1080.webp"
+      ],
+      [
+        1440,
+        "/media/fit-negro-1440.webp"
+      ],
+      [
+        1800,
+        "/media/fit-negro-1800.webp"
+      ]
+    ],
+    "jpg": "/media/fit-negro.jpg",
+    "og": null
+  },
+  "fit-gris": {
+    "id": "fit-gris",
+    "kind": "look",
+    "alt": "Modelo de espaldas, de cuerpo completo, con hoodie y pants ALVENTO gris jaspe y tenis blancos.",
+    "width": 1800,
+    "height": 1535,
+    "focal": [
+      51,
+      50
+    ],
+    "color": "#c8b8a8",
+    "avif": [
+      [
+        480,
+        "/media/fit-gris-480.avif"
+      ],
+      [
+        768,
+        "/media/fit-gris-768.avif"
+      ],
+      [
+        1080,
+        "/media/fit-gris-1080.avif"
+      ],
+      [
+        1440,
+        "/media/fit-gris-1440.avif"
+      ],
+      [
+        1800,
+        "/media/fit-gris-1800.avif"
+      ]
+    ],
+    "webp": [
+      [
+        480,
+        "/media/fit-gris-480.webp"
+      ],
+      [
+        768,
+        "/media/fit-gris-768.webp"
+      ],
+      [
+        1080,
+        "/media/fit-gris-1080.webp"
+      ],
+      [
+        1440,
+        "/media/fit-gris-1440.webp"
+      ],
+      [
+        1800,
+        "/media/fit-gris-1800.webp"
+      ]
+    ],
+    "jpg": "/media/fit-gris.jpg",
+    "og": null
+  },
   "hoodie-negro-frente": {
     "id": "hoodie-negro-frente",
     "kind": "product",

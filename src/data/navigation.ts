@@ -11,7 +11,7 @@ export interface NavLink {
 
 /** Encabezado en compu: los cuatro lugares a los que la gente va. */
 export const headerLinks: NavLink[] = [
-  { id: "drop-001", label: "Drop 001", href: "/#prendas" },
+  { id: "tienda", label: "Tienda", href: "/tienda/" },
   { id: "drop-002", label: "Drop 002", href: "/#drop-002" },
   { id: "pedir", label: "Cómo se pide", href: "/#como-se-pide" },
   { id: "equipo", label: "Atletas", href: "/#equipo" },

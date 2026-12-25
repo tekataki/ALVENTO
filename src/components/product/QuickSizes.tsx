@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/components/store/StoreProvider";
 import { CheckIcon } from "@/components/ui/icons";
-import { availabilityOf, variantsOfColor } from "@/lib/catalog/queries";
+import { availabilityOf, soldOutLabel, variantsOfColor } from "@/lib/catalog/queries";
 import type { Product, ProductColor, Variant } from "@/lib/catalog/types";
 import { flyToCart } from "@/lib/fly-to-cart";
 import styles from "./QuickSizes.module.css";
@@ -15,7 +15,7 @@ interface Props {
   color: ProductColor;
   /** De dónde sale volando la prenda. */
   source: () => Element | null;
-  /** Renglón de ayuda arriba de las tallas ("Toca tu talla"). */
+  /** Renglón de ayuda arriba de las tallas: "Toca tu talla" o cuáles se agotaron. */
   hint?: boolean;
   className?: string;
 }
@@ -50,15 +50,18 @@ export function QuickSizes({ product, color, source, hint = false, className }: 
     }
   };
 
+  const variants = variantsOfColor(product, color.id);
+  const idle = soldOutLabel(variants) || "Toca tu talla";
+
   return (
     <div className={className} role="group" aria-label={`Agregar al carrito: ${product.name}, ${color.name}`} data-testid="quick-add">
       {hint ? (
         <p className={styles.hint} data-flash={flash?.kind} aria-hidden="true">
-          <span key={flash?.text ?? "idle"}>{flash?.text ?? "Toca tu talla"}</span>
+          <span key={flash?.text ?? "idle"}>{flash?.text ?? idle}</span>
         </p>
       ) : null}
       <div className={styles.sizes}>
-        {variantsOfColor(product, color.id).map((v) => {
+        {variants.map((v) => {
           const state = availabilityOf(v);
           const disabled = state === "sold_out" || state === "unavailable";
           const mine = flash?.size === v.size ? flash.kind : undefined;

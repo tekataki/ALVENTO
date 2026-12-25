@@ -289,7 +289,7 @@ export function Header() {
             </span>
             <span className={styles.cartLabel} aria-hidden="true">
               Carrito
-            </span>
+            </span>{" "}
             <span className={styles.badge} data-empty={badge.value === 0 ? "" : undefined} aria-hidden="true">
               {badge.prev !== null ? (
                 <span

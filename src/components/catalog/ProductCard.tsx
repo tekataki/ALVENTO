@@ -31,7 +31,7 @@ interface Props {
   color: ProductColor;
   priority?: boolean;
   sizes?: string;
-  /** Foto con modelo en lugar de la prenda ("En ella" / "En él"). */
+  /** Foto con modelo en lugar de la prenda ("Puesta en ella" / "Puesta en él"). */
   photo?: string | null;
   /** Nivel del nombre: h2 bajo un h1 de página, h3 dentro de una sección. */
   titleAs?: "h2" | "h3";
@@ -44,9 +44,9 @@ interface Props {
 }
 
 /**
- * Tarjeta de compra. La prenda flota y, al pasar el cursor o tocar "Espalda", se da la
+ * Tarjeta de compra. La prenda flota y, al pasar el cursor o tocar "Ver espalda", se da la
  * vuelta. Debajo, las tallas: tocar una la agrega al carrito, sin pasos intermedios.
- * Las piezas de un drop que no ha abierto se piden con "La quiero" por WhatsApp.
+ * Las piezas de un drop que no ha abierto se apartan con "Avísame", por WhatsApp.
  */
 export function ProductCard({
   product,
@@ -168,10 +168,10 @@ export function ProductCard({
             type="button"
             className={styles.turn}
             data-testid="turn-btn"
-            aria-label={side === "front" ? `Ver la espalda: ${label}` : `Ver el frente: ${label}`}
+            aria-label={side === "front" ? `Ver espalda: ${label}` : `Ver frente: ${label}`}
             onClick={() => turn()}
           >
-            <span>{side === "front" ? "Espalda" : "Frente"}</span>
+            <span>{side === "front" ? "Ver espalda" : "Ver frente"}</span>
           </button>
         ) : null}
       </div>
@@ -200,8 +200,8 @@ export function ProductCard({
         wantUrl ? (
           <a href={wantUrl} target="_blank" rel="noopener noreferrer" className={styles.want} data-testid="want-btn">
             <Estrella className={styles.wantStar} />
-            La quiero
-            <span className="sr-only">: {label}. Abre WhatsApp en otra pestaña</span>
+            Avísame
+            <span className="sr-only"> cuando salga: {label}. Abre WhatsApp en otra pestaña</span>
           </a>
         ) : null
       ) : blocked ? null : (

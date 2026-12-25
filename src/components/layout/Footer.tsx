@@ -71,7 +71,7 @@ export function Footer({ catalog }: { catalog: Catalog }) {
             © {year ? `${year} ` : ""}
             {SITE.name}, streetwear mexicano
           </p>
-          <p>El carrito solo recuerda prendas y tallas; tus datos no se guardan aquí.</p>
+          <p>Tu carrito se guarda solo en este aparato.</p>
           <p data-testid="footer-signature">{SITE.signature}</p>
         </div>
       </div>

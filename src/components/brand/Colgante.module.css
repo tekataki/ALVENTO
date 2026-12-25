@@ -1,0 +1,58 @@
+.hebra {
+  position: absolute;
+  left: 50%;
+  top: var(--clavo);
+  width: 24px;
+  margin-left: -12px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Se esconde detrás de la etiqueta antes de llegar al ojillo. */
+.atras {
+  z-index: 0;
+  height: calc(var(--largo) - 18px);
+}
+
+/* Entra al ojillo por arriba: de ahí cuelga el peso. */
+.frente {
+  z-index: 3;
+  height: calc(var(--largo) - 7px);
+}
+
+.hilo {
+  fill: none;
+  stroke: #1a1a1f;
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.trenza {
+  fill: none;
+  stroke: rgba(239, 232, 218, 0.34);
+  stroke-width: 1.2;
+  stroke-dasharray: 2.5 3.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.clavo {
+  position: absolute;
+  left: 50%;
+  top: var(--clavo);
+  z-index: 4;
+  width: 30px;
+  height: 36px;
+  margin: -15px 0 0 -15px;
+  background: url("../../assets/estudio/clavo.webp") 0 0 / 100% 100% no-repeat;
+}
+
+.ojillo {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  background: url("../../assets/estudio/ojillo.webp") 0 0 / 100% 100% no-repeat;
+}

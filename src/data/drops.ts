@@ -27,7 +27,7 @@ export const baseDrops: BaseDrop[] = [
     name: null,
     sequence: 2,
     launchTimeZone: "America/Mexico_City",
-    summary: "Sudadera Órbita, Chaqueta Piloto, Playera Hierro y Hoodie Norte. Siguen en diseño y las fotos son de muestra.",
+    summary: "Sudadera Órbita, Chaqueta Piloto, Playera Hierro y Hoodie Norte. Siguen en diseño y las fotos están hechas con IA.",
     heroImage: "campana-noche-h",
     productIds: ["prd_sudadera_orbita", "prd_chaqueta_piloto", "prd_playera_hierro", "prd_hoodie_norte"],
   },

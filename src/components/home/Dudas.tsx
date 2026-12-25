@@ -29,6 +29,8 @@ export function Dudas() {
     { q: "¿Cuánto cuesta el envío?", a: "Depende de a dónde va. Escribe tu ciudad en el carrito y te lo cotizamos antes de que pagues." },
     { q: "¿Puedo cambiar mi prenda?", a: settings.returns.summary },
     { q: "¿De qué está hecha?", a: "El Drop 001 es de felpa de 400 g/m², con 80 % algodón y 20 % poliéster. Se siente pesada, respira y no pierde la forma." },
+    { q: "¿Las fotos son reales?", a: "Están hechas con IA a partir de los diseños de cada prenda. En la prenda de verdad el tono y el relieve pueden variar un poco." },
+    { q: "¿Qué hacen con mis datos?", a: "Tu carrito se queda en este aparato. Tu nombre y tu ciudad viajan solo en el mensaje de WhatsApp que tú mandas. Tu correo es para darte tu código y avisarte de los drops." },
     { q: "¿Cómo la lavo?", a: "Del revés, en agua fría y a la sombra. No planches sobre el relieve de la espalda." },
   ];
 

@@ -19,12 +19,14 @@
 }
 
 .links {
-  display: grid;
-  justify-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 26px;
   margin-top: 16px;
 }
 
-.links :is(a, button) {
+.links button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -38,21 +40,13 @@
 .foot {
   flex: none;
   display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 16px 26px max(12px, env(safe-area-inset-bottom));
+  gap: 9px;
+  padding: 16px 26px max(18px, env(safe-area-inset-bottom));
   box-shadow: 0 -1px 0 var(--line);
 }
 
-.back {
-  min-height: 46px;
-  padding-inline: 14px;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.back:hover {
-  color: var(--ink);
+.open svg {
+  color: var(--whats);
 }
 
 @media (max-width: 767px) {

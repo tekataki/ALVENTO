@@ -26,7 +26,7 @@ export const SITE = {
   locale: "es_MX",
   lang: "es-MX",
   timeZone: "America/Mexico_City",
-  signature: "Hecho por Alejandro Dali",
+  signature: "Hecho por Alejandro Dalí",
 } as const;
 
 export const isPreview = SITE_ENV === "preview";

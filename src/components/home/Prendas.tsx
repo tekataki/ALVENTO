@@ -14,8 +14,8 @@ type View = "prenda" | Edit;
 
 const VIEWS: Array<{ id: View; label: string }> = [
   { id: "prenda", label: "La prenda" },
-  { id: "ella", label: "En ella" },
-  { id: "el", label: "En él" },
+  { id: "ella", label: "Puesta en ella" },
+  { id: "el", label: "Puesta en él" },
 ];
 
 /**

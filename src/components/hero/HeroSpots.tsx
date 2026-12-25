@@ -1,15 +1,15 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { Estrella } from "@/components/brand/Emblema";
 import { useStore } from "@/components/store/StoreProvider";
+import { PlusIcon } from "@/components/ui/icons";
 import { colorOf, priceOf, productById } from "@/lib/catalog/queries";
 import { formatMXN } from "@/lib/money";
 import { HERO_SPOTS } from "./spots";
 import styles from "./Hero.module.css";
 
 /**
- * Estrellas sobre la ropa del hero: tocas la prenda y se abre para elegir talla.
+ * Puntos sobre la ropa del hero: tocas la prenda y se abre para elegir talla.
  * Solo aparecen las que están publicadas en el catálogo.
  */
 export function HeroSpots() {
@@ -43,8 +43,8 @@ export function HeroSpots() {
             data-testid="hero-spot"
             onClick={(e) => openQuickView({ productId: product.id, colorId: color.id }, e.currentTarget)}
           >
-            <span className={styles.spotStar}>
-              <Estrella />
+            <span className={styles.spotDot}>
+              <PlusIcon size={19} />
             </span>
             <span className={styles.spotTag}>
               <span>{spot.label}</span>

@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useRef, type CSSProperties } from "react";
-import { Estrella } from "@/components/brand/Emblema";
 import { Photo } from "@/components/Photo";
-import { ArrowIcon } from "@/components/ui/icons";
+import { ArrowIcon, PlusIcon } from "@/components/ui/icons";
 import { gsap, useGSAP } from "@/lib/motion";
 import { asset } from "@/lib/site";
 import styles from "./Vuelta.module.css";
@@ -53,8 +52,8 @@ export function Vuelta() {
           scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.6 },
         });
         tl
-          // Atardecer: los cuatro de espaldas.
-          .fromTo(q("[data-tarde]"), { scale: 1 }, { scale: 1.1, duration: 0.44 }, 0)
+          // Atardecer, de cerca: los cuatro de espaldas y el relieve con el último sol.
+          .fromTo(q("[data-tarde]"), { scale: vertical ? 1.5 : 1.02 }, { scale: vertical ? 1.62 : 1.12, duration: 0.44 }, 0)
           .fromTo(q("[data-frase-a]"), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.1, ease: "power2.out" }, 0.02)
           .to(q("[data-frase-a]"), { autoAlpha: 0, y: -30, duration: 0.08, ease: "power1.in" }, 0.27)
           // Se va el sol.
@@ -88,8 +87,8 @@ export function Vuelta() {
     <div ref={rootRef} className={styles.scene}>
       <div className={styles.frame} data-marco data-header-overlay="">
         <div className={styles.stage}>
-          <div className={styles.layer} data-tarde>
-            <Photo id="campana-jardin-h" mobile={{ id: "campana-jardin-v", media: VERTICAL, sizes: "100vw" }} sizes="(min-aspect-ratio: 16/9) 100vw, 178vh" alt="" className={styles.picture} imgClassName={styles.img} />
+          <div className={`${styles.layer} ${styles.tarde}`} data-tarde>
+            <Photo id="campana-jardin-cerca" mobile={{ id: "campana-jardin-v", media: VERTICAL, sizes: "150vw" }} sizes="(min-aspect-ratio: 16/9) 104vw, 186vh" alt="" className={styles.picture} imgClassName={styles.img} />
           </div>
           <div className={styles.ocaso} data-ocaso />
 
@@ -129,7 +128,7 @@ export function Vuelta() {
                   data-punto
                   style={{ "--hx": `${p.h[0]}%`, "--hy": `${p.h[1]}%`, "--vx": `${p.v[0]}%`, "--vy": `${p.v[1]}%` } as CSSProperties}
                 >
-                  <Estrella />
+                  <PlusIcon size={18} />
                   <span className={styles.pointTag}>{p.label}</span>
                 </Link>
               ))}

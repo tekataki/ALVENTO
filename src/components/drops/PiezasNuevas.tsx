@@ -18,7 +18,7 @@ const worn = (color: ProductColor) => color.images.at(-1) ?? color.images[0] ?? 
 
 /**
  * Las piezas del próximo drop (#piezas-002). Cada una se enseña puesta y con la prenda
- * recortada encima, que se da la vuelta. Todavía no se venden: "La quiero" abre WhatsApp y
+ * recortada encima, por el otro lado; al tocarla se da la vuelta. Todavía no se venden: "Avísame" abre WhatsApp y
  * así se sabe cuál producir primero.
  */
 export function PiezasNuevas({ drop }: { drop: Drop }) {
@@ -56,7 +56,7 @@ export function PiezasNuevas({ drop }: { drop: Drop }) {
             ¿Cuál sale primero?
           </h2>
           <p className={styles.lead}>
-            Las cuatro siguen en diseño y las fotos son de muestra. Dinos cuál quieres y te avisamos en cuanto se pueda pedir.
+            Las cuatro siguen en diseño y las fotos están hechas con IA. Dinos cuál quieres y te avisamos en cuanto se pueda pedir.
           </p>
         </header>
       </div>
@@ -72,14 +72,16 @@ export function PiezasNuevas({ drop }: { drop: Drop }) {
 function Pieza({ product, color, index }: { product: Product; color: ProductColor; index: number }) {
   const { catalog } = useStore();
   const garment = useRef<GarmentHandle>(null);
+  // La foto enseña una cara; la miniatura, la otra.
   const home = color.cutout && color.images[0] === color.cutout.back ? "back" : "front";
+  const other = home === "front" ? "back" : "front";
   const href = productHref(product.slug, color.id);
   const { phone, status } = catalog.settings.whatsapp;
   const want = status === "confirmed" ? whatsappLink(phone, wantMessage(product.name, color.name, dropOf(catalog, product)?.code)) : null;
 
   const flip = (back: boolean) => {
     if (!window.matchMedia(FINE_POINTER).matches) return;
-    garment.current?.turn(back ? (home === "front" ? "back" : "front") : home);
+    garment.current?.turn(back ? home : other);
   };
 
   return (
@@ -89,7 +91,7 @@ function Pieza({ product, color, index }: { product: Product; color: ProductColo
         <Link href={href} className={styles.cover} aria-label={`${product.name}: ver detalles`} />
         {color.cutout ? (
           <button type="button" className={styles.mini} onClick={() => garment.current?.turn()} aria-label={`Dar la vuelta a la ${product.name}`} data-testid="mini-turn">
-            <Garment ref={garment} front={color.cutout.front} back={color.cutout.back} alt="" sizes="130px" initial={home} phase={index * 1.4} noShadow />
+            <Garment ref={garment} front={color.cutout.front} back={color.cutout.back} alt="" sizes="150px" initial={other} phase={index * 1.4} noShadow />
           </button>
         ) : null}
       </div>
@@ -102,7 +104,7 @@ function Pieza({ product, color, index }: { product: Product; color: ProductColo
       {want ? (
         <a href={want} target="_blank" rel="noopener noreferrer" className={`btn btn--light ${styles.want}`} data-testid="want-btn">
           <Estrella className={styles.star} />
-          La quiero
+          Avísame cuando salga
           <span className="sr-only">: {product.name}. Abre WhatsApp en otra pestaña</span>
         </a>
       ) : null}

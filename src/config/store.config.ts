@@ -29,6 +29,8 @@ const handle = (value: string | null, fallback: string) => (value ?? fallback).r
 const instagram = handle(env("NEXT_PUBLIC_INSTAGRAM_HANDLE"), "7_wndal1");
 const tiktok = handle(env("NEXT_PUBLIC_TIKTOK_HANDLE"), "alvento.com");
 const youtube = handle(env("NEXT_PUBLIC_YOUTUBE_HANDLE"), "7_wndal1");
+/** Mientras la marca use la cuenta personal de Dalí, la tienda dice de quién es. */
+const owner = (name: string) => (name === "7_wndal1" ? { owner: "Dalí" } : {});
 
 export const storeConfig: SiteSettings = {
   whatsapp: {
@@ -38,9 +40,9 @@ export const storeConfig: SiteSettings = {
   },
   social: {
     // Redes oficiales confirmadas por ALVENTO.
-    instagram: { handle: `@${instagram}`, url: `https://www.instagram.com/${instagram}/` },
+    instagram: { handle: `@${instagram}`, url: `https://www.instagram.com/${instagram}/`, ...owner(instagram) },
     tiktok: { handle: `@${tiktok}`, url: `https://www.tiktok.com/@${tiktok}` },
-    youtube: { handle: `@${youtube}`, url: `https://www.youtube.com/@${youtube}` },
+    youtube: { handle: `@${youtube}`, url: `https://www.youtube.com/@${youtube}`, ...owner(youtube) },
   },
   contactEmail: env("NEXT_PUBLIC_CONTACT_EMAIL"),
   shipping: {

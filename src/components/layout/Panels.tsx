@@ -19,7 +19,7 @@ type ToastData = NonNullable<ReturnType<typeof useStore>["toast"]>;
 
 /** Paneles modales (uno a la vez) y el aviso de lo que acaba de entrar al carrito. */
 export function Panels() {
-  const { toast, dismissToast, openPanel, panel, catalog } = useStore();
+  const { toast, dismissToast, openPanel, panel, catalog, cart, setQuantity } = useStore();
 
   // El aviso visible y su salida: se conserva el último mientras se desvanece
   // (estado ajustado durante el render, sin efectos).
@@ -52,6 +52,14 @@ export function Panels() {
     const target = headerCartButton();
     target?.focus({ preventScroll: true });
     openPanel("cart", target);
+  };
+
+  /** Tocar una talla agrega: si fue sin querer, se quita esa pieza desde aquí mismo. */
+  const undoAdd = () => {
+    const line = added ? cart.lines.find((l) => l.variant.id === added.variant.id) : null;
+    headerCartButton()?.focus({ preventScroll: true });
+    if (line) setQuantity(line.variant.id, line.line.quantity - 1);
+    dismissToast();
   };
 
   return (
@@ -95,9 +103,16 @@ export function Panels() {
             </div>
 
             {current.kind === "note" ? null : (
-              <button type="button" className={styles.action} data-testid="toast-view-cart" onClick={viewCart}>
-                Ver carrito
-              </button>
+              <div className={styles.actions}>
+                <button type="button" className={styles.action} data-testid="toast-view-cart" onClick={viewCart}>
+                  Ver carrito
+                </button>
+                {current.kind === "added" ? (
+                  <button type="button" className={styles.undo} data-testid="toast-undo" onClick={undoAdd}>
+                    Deshacer
+                  </button>
+                ) : null}
+              </div>
             )}
 
             <button type="button" className={styles.close} onClick={dismissToast} aria-label="Cerrar aviso" data-testid="toast-close">

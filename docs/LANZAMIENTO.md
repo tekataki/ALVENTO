@@ -31,7 +31,7 @@
 ## Drop 002 (en la vista previa, todavía no se vende)
 
 Sudadera Órbita, Chaqueta Piloto, Playera Hierro y Hoodie Norte. Se enseñan sin precio y con el
-botón «La quiero», que abre WhatsApp: así se sabe cuál producir primero. **Las fotos están hechas
+botón «Avísame cuando salga», que abre WhatsApp: así se sabe cuál producir primero. **Las fotos están hechas
 con IA a partir de los diseños** y la tienda lo dice. Antes de venderlas faltan: muestra física,
 tela y gramaje, medidas, precio, existencias y fotos reales.
 
@@ -46,12 +46,16 @@ tela y gramaje, medidas, precio, existencias y fotos reales.
 4. **Tallas S, L y XL**: la guía solo tiene medidas de la talla M (ficha técnica).
 5. **Fecha y hora del DROP 001** (y si abre como `live` o con contador).
 6. **Condiciones de los códigos**: `VIENTO15` (¿una vez por persona?, ¿vigencia?) y los de atleta
-   (cuánto descuento y cuánto gana cada quien). Hoy solo se aplica un código por pedido.
+   (cuánto descuento y cuánto gana cada quien). Hoy solo se aplica un código por pedido. Ojo: el de
+   registro da 15 % y el de atleta 10 %, así que a nadie le conviene usar el del atleta.
 7. **Envíos, cambios y correo de contacto.**
 8. **Dominio** (si no será `tekataki.github.io/ALVENTO`).
-9. **Fotos reales** de los pants (frente, espalda y modelo) y del Drop 002: las de ahora son de IA.
+9. **Fotos reales**: todas las de ahora están hechas con IA, y la tienda lo dice en Dudas. Cuando haya
+   prendas, cambia primero las de producto.
 10. **Cuidados y acabados** tomados de la ficha técnica (400 g/m², puff print, bordado, flatlock):
     confirmar que coinciden con la producción final.
+11. **Aviso de privacidad** con tus datos de contacto, antes de guardar correos en una base.
+12. **Instagram de la marca**: hoy sale tu cuenta personal como «Instagram de Dalí».
 
 ## Publicar (requiere tu aprobación)
 

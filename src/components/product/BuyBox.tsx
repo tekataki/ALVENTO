@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Estrella } from "@/components/brand/Emblema";
 import { useStore } from "@/components/store/StoreProvider";
 import { ArrowIcon, CheckIcon, WhatsAppIcon } from "@/components/ui/icons";
-import { availabilityOf, checkPurchasable, colorOf, dropOf, priceOf, variantsOfColor } from "@/lib/catalog/queries";
+import { availabilityOf, checkPurchasable, colorOf, dropOf, priceOf, soldOutLabel, variantsOfColor } from "@/lib/catalog/queries";
 import type { Product, SizeCode } from "@/lib/catalog/types";
 import { wantMessage, whatsappLink } from "@/lib/checkout/whatsapp";
 import { gsap, prefersReducedMotion } from "@/lib/motion";
@@ -23,7 +23,7 @@ interface Props {
 
 /**
  * Lo necesario para pedir una prenda: qué es, cuánto cuesta, color, talla y un botón.
- * Si es de un drop que no ha abierto, el botón cambia a "La quiero" y avisa por WhatsApp.
+ * Si es de un drop que no ha abierto, el botón cambia a "Avísame cuando salga", por WhatsApp.
  */
 export function BuyBox({ product, colorId, onColorChange, onAdded, headingLevel = "h1", titleId }: Props) {
   const { catalog, allowReference, addToCart, openPanel, openSizeGuide } = useStore();
@@ -91,6 +91,7 @@ export function BuyBox({ product, colorId, onColorChange, onAdded, headingLevel 
 
   const Heading = headingLevel;
   const stock = selected?.stock ?? null;
+  const gone = upcoming ? "" : soldOutLabel(variants);
 
   return (
     <div className={styles.box}>
@@ -98,7 +99,7 @@ export function BuyBox({ product, colorId, onColorChange, onAdded, headingLevel 
         {product.name}
       </Heading>
       <p className={styles.price} data-testid="product-price">
-        {upcoming ? `Sale en el ${drop?.code ?? "próximo drop"}` : <Price product={product} variant={selected} allowReference={allowReference} />}
+        {upcoming ? `Próximamente, en el ${drop?.code ?? "siguiente drop"}` : <Price product={product} variant={selected} allowReference={allowReference} />}
       </p>
       <p className={styles.summary}>
         {product.summary}
@@ -158,14 +159,14 @@ export function BuyBox({ product, colorId, onColorChange, onAdded, headingLevel 
       )}
 
       <p id={`${uid}-msg`} className={styles.message} role="status">
-        {message || (stock !== null && stock > 0 && stock <= 2 ? (stock === 1 ? "Queda 1 pieza." : `Quedan ${stock} piezas.`) : "")}
+        {message || (stock !== null && stock > 0 && stock <= 2 ? (stock === 1 ? "Queda 1 pieza." : `Quedan ${stock} piezas.`) : gone && !soldOut ? `${gone}.` : "")}
       </p>
 
       {upcoming ? (
         wantUrl ? (
           <a href={wantUrl} target="_blank" rel="noopener noreferrer" className={`btn btn--lg btn--block ${styles.want}`} data-testid="want-btn">
             <Estrella className={styles.star} />
-            La quiero
+            Avísame cuando salga
             <span className="sr-only">, abre WhatsApp en otra pestaña</span>
           </a>
         ) : null
@@ -181,7 +182,7 @@ export function BuyBox({ product, colorId, onColorChange, onAdded, headingLevel 
       )}
 
       {upcoming ? (
-        <p className={styles.note}>Te escribimos en cuanto se pueda pedir. Sigue en diseño y las fotos están hechas con IA: la prenda final puede cambiar.</p>
+        <p className={styles.note}>Mándanos el mensaje y te escribimos en cuanto se pueda pedir. Sigue en diseño y las fotos están hechas con IA: la prenda final puede cambiar.</p>
       ) : askUrl ? (
         <a href={askUrl} target="_blank" rel="noopener noreferrer" className={styles.ask} data-testid="ask-whatsapp">
           <WhatsAppIcon size={20} /> ¿Dudas? Pregúntanos

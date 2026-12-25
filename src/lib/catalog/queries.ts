@@ -18,6 +18,14 @@ export function availabilityOf(variant: Pick<Variant, "status" | "stock">): Avai
   return "available";
 }
 
+/** Las tallas que ya no hay: "S y XL agotadas". Vacío si están todas, o si no queda ninguna. */
+export function soldOutLabel(variants: Variant[]): string {
+  const gone = variants.filter((v) => ["sold_out", "unavailable"].includes(availabilityOf(v))).map((v) => v.size);
+  if (!gone.length || gone.length === variants.length) return "";
+  if (gone.length === 1) return `${gone[0]} agotada`;
+  return `${gone.slice(0, -1).join(", ")} y ${gone.at(-1)} agotadas`;
+}
+
 export type BlockReason = "not_published" | "drop_not_live" | "unavailable" | "sold_out" | "price_pending";
 
 export const blockReasonLabel: Record<BlockReason, string> = {

@@ -1,72 +1,60 @@
-# Pruebas y resultados (28 nov 2026 · v2)
+# Pruebas y resultados (25 dic 2026 · v3)
 
-## Automatizadas
+## Automáticas
 
 | Suite | Comando | Resultado |
 | --- | --- | --- |
-| Lint (ESLint 10 + `eslint-config-next` 16.4.6) | `npm run lint` | Sin errores ni avisos |
-| Tipos (TypeScript 6.0.3, estricto) | `npm run typecheck` | Sin errores |
-| Unidad y base de datos (Vitest + PGlite) | `npm test` | **65 pruebas**: dinero, SKU, catálogo, compra por cotizar, carrito, persistencia, reconciliación, pedido v2 (cupón, factura, por cotizar), ticket de WhatsApp, registro (`subscribe`), contador, adaptador Supabase, migraciones 0001–0003 con RLS (registro solo de inserción) |
-| Build estático de vista previa | `npm run build:preview-pages` | Sin errores |
-| Recorridos reales (Playwright + Edge instalado) | `npm run test:e2e` | **66 pasan**, 4 omitidas a propósito (los anchos se recorren una vez) |
+| Lint y tipos | `npm run lint` · `npm run typecheck` | Sin errores |
+| Reglas de negocio, cobro y base de datos | `npm test` | **80 pruebas** |
+| Recorridos reales | `npm run test:e2e` | Edge en compu (1440×900) y celular (390×844) |
+| Lo mismo en Safari | `E2E_WEBKIT=1 npm run test:e2e` | Motor de Safari con medidas de iPhone 14 |
 
-Los e2e corren contra la exportación estática servida como GitHub Pages (ruta `/ALVENTO`, gzip, 404)
-en escritorio 1440×900 y en móvil 390×844 (táctil, DPR 3).
+Los tres navegadores suman **107 recorridos que pasan** y 10 omitidos a propósito (anchos y
+mediciones que basta correr una vez). Corren contra la página ya construida, con la ruta `/ALVENTO`.
+La primera vez que uses WebKit: `npx playwright install webkit`.
 
-### Cubren
+### Qué cubren
 
-- **Intro**: se reproduce en el primer acceso y muestra el eslogan; sigue en pantalla a los 2.5 s
-  (dura más que la v1); Escape y «Saltar intro» la quitan al instante; no se repite en la sesión; se
-  omite con anclas y en páginas internas; con movimiento reducido solo hay fundido; sale segura con
-  la foto retrasada 6 s y con el JavaScript bloqueado.
-- **Compra**: hero → prendas; vista rápida con dos tallas; tallas agotadas imposibles de elegir;
-  cambio de color (foto, URL, tallas); tope por existencias; aumentar, reducir, eliminar, deshacer;
-  recarga sin perder la bolsa; prenda sin precio **se pide por cotizar**; botón **«Enviar pedido por
-  WhatsApp»** a `wa.me/523412187008` con el ticket (referencia, SKU, subtotal, envío, total, factura);
-  «Ver ticket» y «Copiar ticket» idénticos al mensaje; cupón inexistente con error, **VIENTO15**
-  descuenta 15 % y **factura** viaja en el ticket; el cupón se guarda solo como código; sección
-  «Carrito» del pie comparte estado; un solo panel modal a la vez.
-- **Menú, registro y contacto**: menú con categorías e historia, Escape devuelve el foco, «Para ella»
-  navega y filtra; registro con correo inválido → error, válido → código VIENTO15, aplicar al carrito
-  y confirmar por WhatsApp; **el correo no queda en el navegador**; contacto con WhatsApp, Instagram,
-  TikTok y YouTube oficiales; firma «Hecho por Alejandro Dali».
-- **Drops**: sin fecha, programado (hora del centro de México), llega a cero sin publicar (no abre
-  ventas), llega a cero publicado y activo.
-- **Calidad**: sin desborde horizontal en 320, 390, 768 y 1440 px en 9 rutas (incluye `/historia/` y
-  `?para=ella`); un `h1` por página; imágenes con `alt`; salto al contenido; áreas táctiles ≥ 44 px;
-  diálogo del carrito accesible; fichas con metadatos y contenido legible sin JavaScript.
+- **Entrada**: se ve una vez por visita, se salta con «Saltar» o Escape, y se retira sola si la foto
+  tarda o el JavaScript no llega.
+- **Pedir**: tocar la talla agrega; «Deshacer» la quita si fue sin querer; una talla agotada no se
+  puede elegir y se dice cuál falta; el conjunto completo agrega las dos prendas; el mensaje de
+  WhatsApp lleva ticket, tallas, código, atleta, nombre, ciudad y factura.
+- **Carrito**: cambiar talla y cantidad, tope por existencias, quitar y deshacer, se recuerda al
+  recargar. El nombre, la ciudad y el correo **no** se guardan en el navegador.
+- **Atletas**: el código baja el total y dice a quién apoyas; el enlace `?atleta=CODIGO` lo aplica
+  solo y limpia la dirección.
+- **Drop 002**: no se puede comprar; «Avísame cuando salga» abre WhatsApp con la prenda y la talla.
+- **Cobro** (`pagos/`): precios del catálogo y nunca del navegador, precio sin confirmar rechazado,
+  existencias, código, envío y respuesta de Stripe simulada.
+- **Calidad**: sin desborde de 320 a 1440 px, un `h1` por página, botones de 44 px o más, foco que
+  regresa a su lugar y fichas legibles sin JavaScript.
+
+## Accesibilidad
+
+Auditoría con axe-core en 9 páginas, el menú y el carrito (vacío y lleno), en compu y en celular:
+**0 hallazgos**. Con movimiento reducido o sin JavaScript todo el contenido se ve completo.
 
 ## Rendimiento de laboratorio
 
-Edge sin interfaz, CPU 4× más lenta, red 1.6 Mbps / 150 ms, gzip (4 workers en paralelo):
+Edge sin ventana, primera visita sin nada guardado y **procesador frenado 4 veces**:
 
-| Caso | LCP | CLS |
+| | Compu | Celular |
 | --- | --- | --- |
-| Escritorio · con intro | 1.8–2.3 s | 0 |
-| Escritorio · visita repetida | 1.3–1.8 s | 0 |
-| Móvil DPR 3 · con intro | 1.6–1.8 s | 0 |
-| Móvil DPR 3 · visita repetida | 1.5–2.0 s | 0 |
+| Lo principal ya se ve (LCP) | 0.7–1.4 s | 1.0–1.1 s |
+| LCP con 4G lenta además | 3.8 s | 1.9 s |
+| Saltos de contenido (CLS) | 0.0001 | 0.0004 |
+| Peso al entrar | 0.8 MB | 0.8 MB |
+| Cuadro típico al bajar | 6–12 ms | 12 ms |
+| Peor cuadro del primer scroll | ~95 ms | ~50 ms |
 
-- Durante la integración el LCP llegó a 5.8–9 s: el texto del hero se ocultaba hasta su animación.
-  Ahora se pinta desde el primer cuadro (bajo la capa de la intro, o directo en visitas repetidas) y
-  la animación de entrada se conserva tras la intro.
-- Los fps medidos con CPU 4× y 4 workers en paralelo varían mucho entre corridas (5–43 fps); Edge
-  sin interfaz no tiene vsync, así que no equivalen a un teléfono real.
-
-## Revisión visual (navegador integrado)
-
-- Escritorio 1440×900: portada completa de arriba abajo (hero con texto sobre la foto, cinta,
-  prendas, manifiesto, 80/20, drop, shop the look, detalle, registro, contacto, carrito, pie).
-- Celular 375×812: sin desborde (antes 511 px por un texto oculto de los filtros), ficha con galería
-  deslizable, agregar → aviso con foto → carrito con cupón, factura y ticket de WhatsApp; menú a
-  pantalla completa; «Para él».
-- Intro con eslogan y entrada animada del hero en escritorio y celular.
+El tirón del primer scroll era de ~280 ms: la tarjeta gráfica compilaba degradados chicos justo al
+bajar. Por eso la pared, las sombras, el clavo y el ojillo van como imagen (`npm run estudio`). Si
+agregas un degradado redondo o un desenfoque nuevo, vuelve a medir.
 
 ## No verificado
 
-- Dispositivos físicos (solo emulación) y Safari/Firefox (solo Chromium/Edge).
-- Movimiento reducido a ojo (el panel del navegador no lo emula; está cubierto por pruebas y código).
-- Lectores de pantalla reales (NVDA, VoiceOver).
-- Envío real del mensaje en WhatsApp (se verificó el enlace y el texto, no el envío).
-- Registro guardado en Supabase (no hay proyecto; sin él la persona confirma por WhatsApp).
-- Publicación en GitHub Pages de esta versión (pendiente de aprobación).
+- Teléfonos físicos: se probó con los motores de Chrome/Edge y Safari, no en un iPhone o Android real.
+- Un cobro de verdad: falta la cuenta de Stripe (`pagos/README.md`).
+- El envío del mensaje en WhatsApp: se comprobó el enlace y su texto.
+- Lectores de pantalla reales (VoiceOver, TalkBack).
