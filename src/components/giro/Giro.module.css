@@ -45,12 +45,13 @@
   width: 100%;
   height: 100%;
   visibility: hidden;
-  /* La foto nítida aparece encima antes de quitar el cuadro. */
-  transition: visibility 0s linear 0.34s;
+  /* La foto nítida aparece encima antes de quitar el cuadro. Son la misma imagen (scripts/lib-reposo.mjs):
+     solo se nota que se enfoca. */
+  transition: visibility 0s linear 0.2s;
 }
 
 .plano {
-  transition: opacity 0.3s ease-out;
+  transition: opacity 0.18s ease-out;
 }
 
 .giro[data-modo="cuadros"] .plano {
@@ -80,6 +81,15 @@
   cursor: grabbing;
 }
 
+/* En celular la persona está sola al frente: se gira deslizando en cualquier parte del escenario. */
+@media (max-width: 899px) {
+  .giro[data-firme] .agarre {
+    left: calc(50% - 50vw);
+    right: auto;
+    width: 100vw;
+  }
+}
+
 .sombra {
   position: absolute;
   left: 14%;
@@ -91,14 +101,62 @@
   pointer-events: none;
 }
 
+/* Aro del piso. La estrella lo recorre según el ángulo (astroEn, en Giro.tsx). */
+.aro {
+  position: absolute;
+  left: -9%;
+  right: -9%;
+  /* Las fotos traen un poco de aire abajo de los pies. */
+  bottom: 0.4%;
+  aspect-ratio: 4.4;
+  container-type: size;
+  opacity: var(--aro, 1);
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease-out);
+}
+
+.aro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--ambar);
+  border-radius: 50%;
+  opacity: 0.62;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.2), #000 78%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.2), #000 78%);
+}
+
+.astro {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(20px, 8cqw, 34px);
+  aspect-ratio: 1;
+  margin: calc(clamp(20px, 8cqw, 34px) / -2);
+  color: #ffe9c9;
+}
+
+.astro svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Sin medidas de contenedor (Safari 15) la estrella se quedaría entre los pies: solo va el aro. */
+@supports not (width: 1cqw) {
+  .astro {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .flota {
+  .giro:not([data-firme]) .flota {
     animation: vaiven 6.4s ease-in-out infinite alternate;
     animation-delay: calc(var(--fase, 0s) * -1);
   }
 }
 
-.giro:is([data-quieta], [data-agarrada]) .flota {
+.giro:is([data-quieta], [data-agarrada]):not([data-firme]) .flota {
   animation-play-state: paused;
 }
 

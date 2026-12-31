@@ -12,13 +12,13 @@
 | **Fotos** | Pon el original en `assets/photos/originales/` (o reemplaza `assets/photos/masters/<id>.jpg`), regístralo en `assets/photos/media.config.mjs` (alt y punto focal) y corre `npm run images:import && npm run images`. Si la prenda gira, su recorte va en `assets/photos/recortes/<id>-frente.webp` y `-espalda.webp` (1200×1200, transparente, misma escala) y corre `npm run recortes`. |
 | **WhatsApp de ventas** | Confirmado: 341 218 7008 (`WHATSAPP_DEFAULT` en `src/config/store.config.ts`). Se puede cambiar con `NEXT_PUBLIC_WHATSAPP_PHONE`; `NEXT_PUBLIC_WHATSAPP_CONFIRMED=false` lo apaga. |
 | **Redes** | Instagram `@alejandrodali_`, TikTok y YouTube `@7_wndal1`. Variables `NEXT_PUBLIC_INSTAGRAM_HANDLE`, `NEXT_PUBLIC_TIKTOK_HANDLE`, `NEXT_PUBLIC_YOUTUBE_HANDLE` (sin @). |
-| **Cupón de registro (15 %)** | `src/lib/checkout/promo.ts` (`PROMOS`, hoy `VIENTO15`). El cupón viaja en el ticket; ALVENTO lo valida antes de cobrar. |
+| **Cupón de registro (10 %)** | `src/lib/checkout/promo.ts` (`WELCOME`, hoy `VIENTO10`): se cambia ese renglón y toda la tienda dice lo mismo. El cupón viaja en el ticket; ALVENTO lo valida antes de cobrar. |
 | **Registro de correos** | Con Supabase configurado se guardan en `newsletter_subscribers` (migración `0003`, solo inserción pública). Sin Supabase, la persona confirma su registro por WhatsApp. |
 | **Contacto, envíos y cambios** | `src/config/store.config.ts` (`contactEmail`, `shipping`, `returns` con `status: "confirmed"`). |
 | **Dominio y metadatos de producción** | `NEXT_PUBLIC_SITE_URL` y `NEXT_PUBLIC_BASE_PATH` (centralizados en `src/lib/site.ts`). |
 | **Qué pieza del 002 ya es segura** | `src/data/story.ts` → `seleccion.piezas`: `"confirmada"` o `"borrador"`. Las confirmadas dicen «Apartar la mía»; los borradores, «Voto por esta». |
 | **Video del hero** | `public/media/video/hero-pc*` y `hero-cel*` (mp4, AV1 y póster del primer cuadro). |
-| **La vuelta de una prenda** | `npm run giros -- <carpeta con 48 PNG> <id> 640 <recorte>`. Sin vuelta, la prenda se voltea con sus dos fotos. |
+| **La vuelta de una prenda** | `npm run giros -- <carpeta con 48 PNG> <id> 640 <recorte>`. Si al arrastrarla gira en contra del dedo, se vuelve a armar con `al-reves` al final; si quedaron pedacitos blancos del fondo en ropa oscura, con `sin-blancos`. El programa arma también la foto nítida en la postura en la que para. Sin vuelta, la prenda se voltea con sus dos fotos. |
 | **Fotos de `/lookbook/`** | `src/data/lookbook.ts` (foto y prendas que trae). |
 | **Pago con tarjeta** | `pagos/README.md`. |
 
@@ -28,7 +28,7 @@
 - Composición: **80 % algodón** (respira y se adapta al calor o al frío) y **20 % poliéster**
   (conserva la forma de la prenda).
 - Catálogo del DROP 001: 2 hoodies y 2 pants (negro y gris jaspe).
-- Promoción: 15 % al registrar el correo (código `VIENTO15`).
+- Promoción: 10 % al registrar el correo (código `VIENTO10`). Dalí lo bajó de 15 % el 30 de diciembre de 2026.
 
 ## Drop 002 (en la vista previa, todavía no se vende)
 
@@ -48,9 +48,9 @@ tela y gramaje, medidas, precio, existencias y fotos reales.
 3. **Existencias por color y talla** (la muestra usa 2+2 hoodies en M/L, como el plan inicial).
 4. **Tallas S, L y XL**: la guía solo tiene medidas de la talla M (ficha técnica).
 5. **Fecha y hora del DROP 001** (y si abre como `live` o con contador).
-6. **Condiciones de los códigos**: `VIENTO15` (¿una vez por persona?, ¿vigencia?) y los de atleta
-   (cuánto descuento y cuánto gana cada quien). Hoy solo se aplica un código por pedido. Ojo: el de
-   registro da 15 % y el de atleta 10 %, así que a nadie le conviene usar el del atleta.
+6. **Condiciones de los códigos**: `VIENTO10` (¿una vez por persona?, ¿vigencia?) y los de atleta
+   (cuánto descuento y cuánto gana cada quien). Hoy solo se aplica un código por pedido. Hoy el de
+   registro y el de atleta dan lo mismo (10 %), así que nadie pierde por usar el del atleta.
 7. **Envíos, cambios y correo de contacto.**
 8. **Dominio** (si no será `tekataki.github.io/ALVENTO`).
 9. **Fotos reales**: todas las de ahora están hechas con IA, y la tienda lo dice en Dudas. Cuando haya

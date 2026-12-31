@@ -715,7 +715,7 @@
     font-size: 1.125rem;
   }
 
-  .section[data-vivo] .tramos {
+  .tramos {
     order: 2;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -737,8 +737,9 @@
     overflow: hidden;
   }
 
-  /* Los cuatro ocupan el mismo lugar: al cambiar de paso nada brinca. */
-  .section[data-vivo] .step {
+  /* Los cuatro ocupan el mismo lugar: al cambiar de paso nada brinca. Va así desde el HTML; si se
+     acomodara al arrancar, la página brincaría al recargar a la mitad. */
+  .step {
     grid-area: 1 / 1;
     visibility: hidden;
     opacity: 0;
@@ -749,20 +750,38 @@
       visibility 0s 0.3s;
   }
 
-  .section[data-vivo] .step[data-active] {
+  .step[data-active] {
     visibility: visible;
     opacity: 1;
     transform: none;
     transition-delay: 0.08s, 0.08s, 0s;
   }
 
-  .section[data-vivo] .stepBtn {
+  .stepBtn {
     padding: 0;
   }
 }
 
 @media (max-width: 899px) and (prefers-reduced-motion: reduce) {
-  .section[data-vivo] .step {
+  .step {
     transition: none;
+  }
+}
+
+/* Sin JavaScript no hay cómo pasar de un paso a otro: van los cuatro en lista. */
+@media (max-width: 899px) and (scripting: none) {
+  .tramos {
+    display: none;
+  }
+
+  .step {
+    grid-area: auto;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  .stepBtn {
+    padding: 14px 0;
   }
 }

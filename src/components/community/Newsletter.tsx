@@ -4,11 +4,11 @@ import { confirmedWhatsApp } from "./channels";
 import { NewsletterForm } from "./NewsletterForm";
 import styles from "./Newsletter.module.css";
 
-/** "15 %" sin que el signo se quede solo en otra línea. */
+/** "10 %" sin que el signo se quede solo en otra línea. */
 const NBSP = String.fromCharCode(0xa0);
 
 /**
- * Registro (#registro): 15 % en la primera compra a cambio del correo. De noche, con una sola
+ * Registro (#registro): descuento en la primera compra a cambio del correo. De noche, con una sola
  * luz: enfrente cuelga la etiqueta de la prenda (por un lado se escribe el correo y por el otro
  * sale el código) y alrededor de la cifra da vueltas la órbita de la marca.
  */

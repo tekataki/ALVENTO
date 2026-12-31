@@ -28,7 +28,7 @@ const COPY = {
   network: "No se pudo registrar tu correo. Revisa tu conexión e inténtalo otra vez.",
 } as const;
 
-/** "15 %" con espacio de no separación (el signo no se queda solo en otra línea). */
+/** "10 %" con espacio de no separación (el signo no se queda solo en otra línea). */
 const PERCENT = `${SIGNUP_PROMO.percent}${String.fromCharCode(0xa0)}%`;
 
 /** Lo que tarda la etiqueta en ponerse de canto la primera vez: ahí se cambia lo impreso. */

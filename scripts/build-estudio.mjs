@@ -3,10 +3,11 @@
  * La sombra bajo la prenda, la etiqueta que cuelga (papel, herrajes) y la luz que tiene atrás. (La luz de la pared la hace
  * scripts/build-luz.mjs.)
  *
- *   npm run estudio  → src/assets/estudio/{sombra,clavo,ojillo,halo,papel,tarjeta,avance,cifra,anillo,sol,brillo,penumbra}.webp
+ *   npm run estudio  → src/assets/estudio/{sombra,clavo,ojillo,halo,papel,tarjeta,avance,cifra,anillo,sol,brillo,penumbra,gancho,gancho-sombra}.webp
  *
  * Van como imagen y no como degradado de CSS para que el navegador no se detenga a preparar
- * los degradados la primera vez que bajas (se notaba un tirón). Pesan menos de 3 KB cada una.
+ * los degradados la primera vez que bajas (se notaba un tirón). Pesan menos de 3 KB cada una; el
+ * gancho del carrito vacío, que es un render, unos 25 KB.
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -74,7 +75,7 @@ await degradado("halo", 320, 320, (u, v) => Math.hypot(u - 0.5, v - 0.5) * 2, [
 await degradado("papel", 198, 280, lineal(166, 198, 280), [[0, "#fbf5ea"], [0.46, "#efe8da"], [1, "#dfd2be"]]);
 await degradado("avance", 96, 4, (u) => u, [[0, "#f0b667"], [0.6, "#efe8da"], [1, "#efe8da"]]);
 await degradado("cifra", 300, 100, lineal(98, 300, 100), [[0, "#cfc4b2"], [0.34, "#efe8da"], [0.66, "#fff6e6"], [1.18, "#f0b667"]]);
-// La órbita del 15 %: un aro fino con su cometa. Se calcula suave para que no salga escalonado.
+// La órbita del descuento: un aro fino con su cometa. Se calcula suave para que no salga escalonado.
 {
   const n = 960;
   const data = Buffer.alloc(n * n * 4);
@@ -139,5 +140,19 @@ await herraje(
   <g clip-path="url(#c)"><circle cx="19" cy="24.4" r="15.4" fill="none" stroke="#1d1209" stroke-opacity="0.75" stroke-width="7" filter="url(#b)"/></g>
   <path d="M7.4 10.6A14.4 14.4 0 0 1 17 4.7" fill="none" stroke="#ffffff" stroke-opacity="0.42" stroke-width="1.1" stroke-linecap="round"/>`,
 );
+
+// ── El gancho del carrito vacío ──────────────────────────────────────────────
+// El maestro sale de Blender (gancho.py, en la carpeta de animaciones de Dalí). Su sombra es la
+// misma silueta, desenfocada desde aquí para que el navegador no tenga que calcularla.
+const gancho = path.resolve(out, "..", "..", "..", "assets", "estudio", "gancho.webp");
+await sharp(gancho).resize({ width: 1060 }).webp({ quality: 82, alphaQuality: 92, effort: 6 }).toFile(path.join(out, "gancho.webp"));
+{
+  const w = 212;
+  const aire = 16;
+  const { data, info } = await sharp(gancho).resize({ width: w }).extractChannel(3).extend({ top: aire, bottom: aire, left: aire, right: aire, background: "#000" }).blur(4).extractChannel(0).raw().toBuffer({ resolveWithObject: true });
+  const rgba4 = Buffer.alloc(info.width * info.height * 4);
+  for (let i = 0; i < info.width * info.height; i++) rgba4.set([10, 6, 3, Math.round(data[i] * 0.78)], i * 4);
+  await sharp(rgba4, { raw: { width: info.width, height: info.height, channels: 4 } }).webp({ quality: 60, alphaQuality: 80, effort: 6 }).toFile(path.join(out, "gancho-sombra.webp"));
+}
 
 console.log("✓ estudio:", path.relative(process.cwd(), out));

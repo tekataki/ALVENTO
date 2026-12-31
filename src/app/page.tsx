@@ -13,7 +13,7 @@ import { pickDrops } from "@/lib/drops/pick";
 
 /**
  * Portada. El orden es el de quien compra: qué es → qué hay y cuánto cuesta → cómo se pide →
- * el conjunto completo → lo que viene → tu código → dudas → registro.
+ * lo que viene → tu descuento por dejar el correo → dónde poner un código → dudas.
  */
 export default async function HomePage() {
   const catalog = await getCatalog();
@@ -32,9 +32,9 @@ export default async function HomePage() {
           <PiezasNuevas drop={upcoming} />
         </div>
       ) : null}
+      <Newsletter settings={catalog.settings} />
       <Equipo />
       <Dudas />
-      <Newsletter settings={catalog.settings} />
     </>
   );
 }

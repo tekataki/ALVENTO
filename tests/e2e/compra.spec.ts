@@ -135,6 +135,67 @@ test.describe("Pedir en tres toques", () => {
     expect(decodeURIComponent(href)).toContain("Voto por la Chaqueta Piloto para el Drop 002");
   });
 
+  test("¿cuál sale primero?: al elegir a alguien, da la vuelta completa con sus cuadros", async ({ page }) => {
+    await openWithoutIntro(page, "#piezas-002");
+    await waitForHydration(page);
+    const section = page.locator("#piezas-002");
+    await section.locator("[data-tablado]").scrollIntoViewIfNeeded();
+    const persona = section.locator("[data-persona]").nth(1).locator("[data-modo]");
+    const cara = section.getByTestId("elige-chaqueta-piloto");
+    if (await cara.isVisible()) await cara.click();
+    else {
+      // En compu se bajan solos al acercarse; con el mouse encima, se voltea.
+      await page.waitForLoadState("networkidle");
+      await section.locator("[data-persona]").nth(1).hover();
+    }
+    // "cuadros" = 360° de verdad (canvas); "plano" sería la foto volteada como carta.
+    await expect(persona).toHaveAttribute("data-modo", "cuadros", { timeout: 10_000 });
+    await expect(persona).toHaveAttribute("data-modo", "foto", { timeout: 10_000 });
+  });
+
+  test("¿cuál sale primero?: en compu el voto es de quien elegiste, aunque te muevas hasta el botón", async ({ page }, info) => {
+    test.skip(info.project.name !== "escritorio", "solo con mouse");
+    await openWithoutIntro(page, "#piezas-002");
+    await waitForHydration(page);
+    const section = page.locator("#piezas-002");
+    await section.locator("[data-tablado]").evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 76));
+    for (const [i, nombre] of [[1, "Chaqueta Piloto"], [2, "Playera Hierro"], [3, "Hoodie Norte"]] as const) {
+      const quien = (await section.locator("[data-persona]").nth(i).boundingBox())!;
+      await page.mouse.move(quien.x + quien.width / 2, quien.y + quien.height * 0.4, { steps: 6 });
+      const boton = section.getByTestId("want-btn");
+      await expect(boton).toHaveAccessibleName(new RegExp(nombre));
+      const b = (await boton.boundingBox())!;
+      // Se ve sin tener que bajar más la página, y se llega derecho.
+      expect(b.y + b.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 24 });
+      await expect(boton).toHaveAccessibleName(new RegExp(nombre));
+      expect(await boton.evaluate((e) => e.matches(":hover"))).toBe(true);
+    }
+  });
+
+  test("¿cuál sale primero?: en celular nadie desaparece mientras baja la foto del que sigue", async ({ page }, info) => {
+    test.skip(info.project.name === "escritorio", "solo celular");
+    // La foto de Hierro se tarda: mientras, Órbita se queda en el escenario.
+    let soltar = () => {};
+    const tardada = new Promise<void>((r) => (soltar = r));
+    await page.route(/giros\/persona-hierro\/(frente|espalda)-(1000|1400)\./, async (route) => {
+      await tardada;
+      await route.continue();
+    });
+    await openWithoutIntro(page, "#piezas-002");
+    await waitForHydration(page);
+    const section = page.locator("#piezas-002");
+    const visibles = section.locator("[data-persona]").filter({ visible: true });
+    await expect(visibles).toHaveCount(1);
+    await section.getByTestId("elige-playera-hierro").click();
+    await expect(section.getByRole("heading", { name: "Playera Hierro" })).toBeVisible();
+    await expect(section.locator("[data-persona]").nth(0)).toBeVisible();
+    await expect(visibles).toHaveCount(1);
+    soltar();
+    await expect(section.locator("[data-persona]").nth(2)).toBeVisible();
+    await expect(visibles).toHaveCount(1);
+  });
+
   test("el hero es un video mudo que se detiene fuera de la pantalla", async ({ page, browserName }) => {
     test.skip(browserName === "webkit", "el WebKit de pruebas no trae códecs de video");
     await openWithoutIntro(page);
@@ -172,7 +233,11 @@ test.describe("Carrito", () => {
     expect(await orderText(panel)).toContain("Negro · Talla L · Cant. 1");
 
     await line.getByTestId("line-remove").click();
-    await expect(panel.getByTestId("cart-empty")).toBeVisible();
+    const vacio = panel.getByTestId("cart-empty");
+    await expect(vacio).toBeVisible();
+    // Vacío de verdad: ni una prenda, que se confundiría con algo ya puesto.
+    await expect(vacio.locator("img, [data-cutout]")).toHaveCount(0);
+    await expect(vacio.getByTestId("cart-explore")).toBeVisible();
     await panel.getByRole("button", { name: "Deshacer" }).click();
     await expect(panel.getByTestId("cart-line")).toHaveCount(1);
 
@@ -353,7 +418,7 @@ test.describe("Menú, registro y contacto", () => {
     await form.getByTestId("newsletter-email").fill("prueba@alvento.mx");
     await form.getByTestId("newsletter-consent").check();
     await form.getByTestId("newsletter-submit").click();
-    await expect(page.getByTestId("newsletter-code")).toContainText("VIENTO15");
+    await expect(page.getByTestId("newsletter-code")).toContainText("VIENTO10");
     // Sin base de datos, la persona puede mandar su registro por WhatsApp.
     await expect(page.getByTestId("newsletter-whatsapp")).toHaveAttribute("href", /^https:\/\/wa\.me\/523412187008\?text=/);
     // Ya entra solo al carrito, y la celebración se quita sin estorbar.
@@ -363,7 +428,49 @@ test.describe("Menú, registro y contacto", () => {
 
     const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
     expect(stored).not.toContain("prueba@alvento.mx");
-    expect(stored).toContain("VIENTO15");
+    expect(stored).toContain("VIENTO10");
+  });
+
+  test("portada: el descuento va después de elegir, luego dónde poner el código y al final las dudas", async ({ page }) => {
+    await openWithoutIntro(page);
+    const orden = await page.evaluate(() => {
+      const partes = ["#prendas", "#piezas-002", "#registro", "#equipo", "#dudas", "footer"].map((s) => document.querySelector(s));
+      return partes.every((el, i) => el && (i === 0 || Boolean(partes[i - 1]!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)));
+    });
+    expect(orden, "orden de los bloques").toBe(true);
+  });
+
+  test("el aviso de arriba lleva exacto al registro, aunque pase de largo por las prendas", async ({ page }) => {
+    await openWithoutIntro(page);
+    await waitForHydration(page);
+    await page.locator('a[href$="/#registro"]').first().click();
+    const titulo = page.locator("#registro-title");
+    await expect(titulo).toBeInViewport();
+    // Las animaciones que se dispararon al pasar no mueven la página después.
+    const lugar = () => page.locator("#registro").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    await expect.poll(lugar, { timeout: 5_000 }).toBeLessThan(140);
+    await page.waitForTimeout(1500);
+    expect(Math.abs(await lugar())).toBeLessThan(140);
+    await expect(titulo).toBeInViewport();
+  });
+
+  test("el código del correo ya aparece puesto abajo y se puede cambiar por el de un atleta", async ({ page }) => {
+    await openWithoutIntro(page, "?codigo=VIENTO10");
+    await waitForHydration(page);
+    const equipo = page.locator("#equipo");
+    await equipo.scrollIntoViewIfNeeded();
+    await expect(equipo.getByTestId("equipo-applied")).toContainText("VIENTO10");
+    // Se arrepiente: se queda con el que traía.
+    await equipo.getByTestId("equipo-cambiar").click();
+    await expect(equipo.getByTestId("equipo-input")).toBeFocused();
+    await equipo.getByTestId("equipo-dejar").click();
+    await expect(equipo.getByTestId("equipo-applied")).toContainText("VIENTO10");
+    await expect(equipo.getByTestId("equipo-cambiar")).toBeFocused();
+    // Ahora sí lo cambia.
+    await equipo.getByTestId("equipo-cambiar").click();
+    await equipo.getByTestId("equipo-input").fill("dali10");
+    await equipo.getByTestId("equipo-apply").click();
+    await expect(equipo.getByTestId("equipo-applied")).toContainText("DALI10");
   });
 
   test("dudas y pie: WhatsApp, redes oficiales y firma", async ({ page }) => {

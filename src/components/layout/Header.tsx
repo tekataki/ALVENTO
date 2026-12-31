@@ -136,19 +136,39 @@ export function Header() {
     [],
   );
 
-  // La estrella da vuelta con la página: media vuelta por pantalla, con inercia.
+  // La estrella da vuelta con la página, media vuelta por pantalla. Cuando la página para, termina
+  // la que lleva: nunca se queda de canto (se veía como una rayita) ni al revés.
   useEffect(() => {
     const star = starRef.current;
     if (!star || prefersReducedMotion()) return;
     const turn = gsap.quickTo(star, "rotationY", { duration: 1.1, ease: "power3.out" });
-    const onScroll = () => turn((window.scrollY / Math.max(1, window.innerHeight)) * 180);
-    const onOver = () => turn(Number(gsap.getProperty(star, "rotationY")) + 360);
+    let angle = 0;
+    let lastY = window.scrollY;
+    let rest = 0;
+    const onScroll = () => {
+      const screens = gsap.utils.clamp(-1, 1, (window.scrollY - lastY) / Math.max(1, window.innerHeight));
+      lastY = window.scrollY;
+      if (!screens) return;
+      angle += screens * 180;
+      turn(angle);
+      window.clearTimeout(rest);
+      // De preferencia sigue para donde iba.
+      rest = window.setTimeout(() => {
+        angle = Math.round(angle / 360 + Math.sign(screens) * 0.3) * 360;
+        turn(angle);
+      }, 140);
+    };
+    const onOver = () => {
+      angle = (Math.round(angle / 360) + 1) * 360;
+      turn(angle);
+    };
     const link = star.parentElement;
     window.addEventListener("scroll", onScroll, { passive: true });
     link?.addEventListener("pointerenter", onOver);
     return () => {
       window.removeEventListener("scroll", onScroll);
       link?.removeEventListener("pointerenter", onOver);
+      window.clearTimeout(rest);
       gsap.killTweensOf(star);
     };
   }, []);

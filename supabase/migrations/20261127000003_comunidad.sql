@@ -1,8 +1,8 @@
 -- ─────────────────────────────────────────────────────────────────────────────
--- ALVENTO · comunidad: canal de YouTube y registro de correos (15 % de bienvenida)
+-- ALVENTO · comunidad: canal de YouTube y registro de correos (descuento de bienvenida)
 --
 -- 1. `site_settings.youtube_handle`: tercera red oficial (Instagram, TikTok, YouTube).
--- 2. `newsletter_subscribers`: correos de quienes piden su código VIENTO15.
+-- 2. `newsletter_subscribers`: correos de quienes piden su código de bienvenida.
 --    La llave pública (anon/authenticated) SOLO puede insertar, y solo con
 --    consentimiento explícito. Nadie con la llave pública puede leer, cambiar ni
 --    borrar registros: la lista se consulta desde el panel de Supabase o con la
@@ -31,7 +31,7 @@ create table public.newsletter_subscribers (
 );
 
 comment on table public.newsletter_subscribers is
-  'Correos registrados para el código de bienvenida VIENTO15. Insert-only para la llave pública; lectura solo con service_role.';
+  'Correos registrados para el código de bienvenida. Insert-only para la llave pública; lectura solo con service_role.';
 
 -- ── Seguridad: RLS + privilegios explícitos ─────────────────────────────────
 alter table public.newsletter_subscribers enable row level security;

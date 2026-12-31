@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Recorte } from "@/components/garment/Recorte";
 import { Giro, type GiroHandle } from "@/components/giro/Giro";
+import { useAlFrente } from "@/components/giro/useAlFrente";
 import { Price } from "@/components/product/Price";
 import { QuickSizes } from "@/components/product/QuickSizes";
 import { useStore } from "@/components/store/StoreProvider";
 import type { Product, ProductColor } from "@/lib/catalog/types";
 import { getMedia } from "@/lib/media";
-import { gsap, MOTION_OK, useGSAP } from "@/lib/motion";
+import { gsap, MOTION_OK, useGSAP, visibles } from "@/lib/motion";
 import { productHref } from "@/lib/routes";
 import { asset } from "@/lib/site";
 import styles from "./Vitrina.module.css";
@@ -43,6 +44,7 @@ export function Vitrina({ id, letrero, ayuda, items, luz, apartar = false }: Pro
   const giros = useRef<Array<GiroHandle | null>>([]);
   const [activa, setActiva] = useState(0);
   const [usada, setUsada] = useState(false);
+  const alFrente = useAlFrente(rootRef, "[data-entra]", activa);
 
   useGSAP(
     () => {
@@ -55,7 +57,8 @@ export function Vitrina({ id, letrero, ayuda, items, luz, apartar = false }: Pro
         gsap.fromTo(q("[data-letrero]"), { yPercent: -14 }, { yPercent: 20, ease: "none", scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: 0.4 } });
         // La luz se prende cuando llegas.
         gsap.fromTo(q("[data-luz]"), { opacity: 0.25, scale: 0.92 }, { opacity: 1, scale: 1, ease: "none", scrollTrigger: { trigger: root, start: "top 92%", end: "top 30%", scrub: 0.4 } });
-        const pisos = root.querySelectorAll("[data-entra]");
+        // En celular solo hay una al frente: las demás están escondidas.
+        const pisos = visibles("[data-entra]", root);
         gsap.from(pisos, { y: 90, opacity: 0, duration: 1.1, stagger: 0.09, ease: "alvento", clearProps: "transform,opacity", scrollTrigger: { trigger: root, start: "top 68%", once: true } });
       });
       return () => mm.revert();
@@ -93,7 +96,7 @@ export function Vitrina({ id, letrero, ayuda, items, luz, apartar = false }: Pro
             const cutout = color.cutout!;
             const casa = color.images[0] === cutout.back ? "back" : "front";
             return (
-              <li key={`${product.id}-${color.id}`} className={styles.pieza} data-activa={i === activa ? "" : undefined} data-entra="" data-testid="product-card">
+              <li key={`${product.id}-${color.id}`} className={styles.pieza} data-activa={i === alFrente ? "" : undefined} data-entra="" data-testid="product-card">
                 <div className={styles.prenda}>
                   <Giro
                     ref={(h) => {

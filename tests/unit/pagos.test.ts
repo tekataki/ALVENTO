@@ -35,12 +35,12 @@ describe("cobro con tarjeta (servicio)", () => {
   });
 
   it("descuenta lo mismo que se vio en el carrito y anota el código", () => {
-    const result = prepareCobro(body({ code: "viento15", customer: { name: "Aisha", city: "Ciudad Guzmán", note: "" }, invoice: true }), { ...options, shippingCents: 9900 });
+    const result = prepareCobro(body({ code: "viento10", customer: { name: "Aisha", city: "Ciudad Guzmán", note: "" }, invoice: true }), { ...options, shippingCents: 9900 });
     if (!result.ok) throw new Error(result.error);
-    expect(result.cobro.coupon?.get("amount_off")).toBe("38700");
+    expect(result.cobro.coupon?.get("amount_off")).toBe("25800");
     expect(result.cobro.coupon?.get("max_redemptions")).toBe("1");
     expect(result.cobro.coupon?.get("name")?.length).toBeLessThanOrEqual(40);
-    expect(result.cobro.session.get("metadata[codigo]")).toBe("VIENTO15");
+    expect(result.cobro.session.get("metadata[codigo]")).toBe("VIENTO10");
     expect(result.cobro.session.get("metadata[ciudad]")).toBe("Ciudad Guzmán");
     expect(result.cobro.session.get("metadata[factura]")).toBe("sí");
     expect(result.cobro.session.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]")).toBe("9900");

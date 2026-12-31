@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Emblema } from "@/components/brand/Emblema";
 import { celebrar } from "@/components/community/Celebracion";
 import { alEntrar } from "@/components/community/entrada";
@@ -15,9 +15,10 @@ import styles from "./Equipo.module.css";
 const ASK = "Hola, ALVENTO 👋 Quiero entrar al equipo y tener mi código. Me llamo … y hago … Mi Instagram o TikTok es …";
 
 /**
- * Equipo ALVENTO (#equipo): quien llega de parte de un atleta o creador pone su código aquí
- * y ya queda en el carrito. Los códigos viven en src/data/atletas.ts. La foto no tiene orillas:
- * se apaga hacia la noche por los cuatro lados.
+ * Equipo ALVENTO (#equipo): aquí se pone cualquier código y ya queda en el carrito. El de un
+ * atleta o creador (src/data/atletas.ts) o el que salió arriba, al dejar el correo. Si ya trae uno
+ * puesto se puede cambiar: solo se usa uno por pedido. La foto no tiene orillas: se apaga hacia
+ * la noche por los cuatro lados.
  */
 export function Equipo() {
   const { promoCode, applyPromo, openPanel, catalog, cart } = useStore();
@@ -26,6 +27,10 @@ export function Equipo() {
   const boxRef = useRef<HTMLDivElement>(null);
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
+  /** Ya trae un código y quiere poner otro. */
+  const [cambiando, setCambiando] = useState(false);
+  const cambiarRef = useRef<HTMLButtonElement>(null);
+  const enfocar = useRef<"campo" | "cambiar" | null>(null);
   const inputId = useId();
   const promo = findPromo(promoCode);
   const { phone, status } = catalog.settings.whatsapp;
@@ -50,6 +55,21 @@ export function Equipo() {
     { scope: rootRef },
   );
 
+  // El botón que se tocó ya no está: el foco pasa a lo que ocupa su lugar.
+  useEffect(() => {
+    const a = enfocar.current;
+    enfocar.current = null;
+    if (a === "campo") formRef.current?.querySelector("input")?.focus({ preventScroll: true });
+    if (a === "cambiar") cambiarRef.current?.focus({ preventScroll: true });
+  }, [cambiando]);
+
+  const cambiar = (si: boolean) => {
+    enfocar.current = si ? "campo" : "cambiar";
+    setValue("");
+    setError("");
+    setCambiando(si);
+  };
+
   // El código entró: la cifra encendida y, al caer, el emblema da la vuelta con su resultado.
   const festeja = (percent: number) => {
     void celebrar(percent, boxRef.current);
@@ -65,7 +85,7 @@ export function Equipo() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!value.trim()) {
-      setError("Escribe el código que te pasaron.");
+      setError("Escribe tu código.");
       formRef.current?.querySelector("input")?.focus();
       return;
     }
@@ -73,6 +93,7 @@ export function Equipo() {
     if (found && applyPromo(value)) {
       setError("");
       setValue("");
+      setCambiando(false);
       window.requestAnimationFrame(() => festeja(found.percent));
       return;
     }
@@ -94,11 +115,11 @@ export function Equipo() {
             ¿Vienes de parte de alguien?
           </h2>
           <p className={styles.lead} data-entra="">
-            Pon su código y pagas menos.
+            Pon su código y pagas menos. El que te sale arriba, por dejar tu correo, también va aquí.
           </p>
 
           <div ref={boxRef} className={styles.box} data-entra="">
-            {promo ? (
+            {promo && !cambiando ? (
               <div className={styles.applied} data-testid="equipo-applied">
                 <Emblema className={styles.emblem} data-equipo-emblema="" />
                 <div>
@@ -107,13 +128,18 @@ export function Equipo() {
                   </p>
                   <p className={styles.appliedText}>{`${promo.athlete ? `Apoyas a ${promo.athlete.name}. ` : ""}${cart.units ? "Ya está en tu carrito." : "Se aplica solo al agregar tu prenda."}`}</p>
                 </div>
-                <button type="button" className="btn" onClick={(e) => openPanel("cart", e.currentTarget)}>
-                  Ver carrito
-                </button>
+                <div className={styles.acciones}>
+                  <button type="button" className="btn" onClick={(e) => openPanel("cart", e.currentTarget)}>
+                    Ver carrito
+                  </button>
+                  <button ref={cambiarRef} type="button" className={styles.otro} onClick={() => cambiar(true)} data-testid="equipo-cambiar">
+                    Usar otro código
+                  </button>
+                </div>
               </div>
             ) : (
               <form ref={formRef} className={styles.form} onSubmit={submit} noValidate>
-                <label htmlFor={inputId}>Código de tu atleta o creador</label>
+                <label htmlFor={inputId}>{promo ? `Traes ${promo.code}. ¿Cuál quieres usar?` : "Tu código"}</label>
                 <div className={styles.field} data-invalid={error ? "" : undefined}>
                   <input
                     id={inputId}
@@ -139,6 +165,11 @@ export function Equipo() {
                 <p id={`${inputId}-error`} className={styles.error} role="status">
                   {error}
                 </p>
+                {promo ? (
+                  <button type="button" className={styles.otro} onClick={() => cambiar(false)} data-testid="equipo-dejar">
+                    Quedarme con {promo.code}
+                  </button>
+                ) : null}
               </form>
             )}
           </div>

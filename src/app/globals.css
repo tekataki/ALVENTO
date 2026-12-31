@@ -122,6 +122,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  overflow-x: hidden; /* iOS 15 no conoce clip */
   overflow-x: clip;
 }
 
@@ -186,6 +187,20 @@ ol {
 
 p {
   text-wrap: pretty;
+}
+
+/* Con mouse. Al llegar hasta arriba (o hasta abajo) y seguir empujando, el navegador rebotaba la
+   página y se asomaba el fondo: temblaba. Y a los videos los mandaba a un plano aparte de la
+   tarjeta gráfica, con un hoyo recortado para lo que va encima; al mover el mouse por el menú se
+   desfasaban y parpadeaban manchas negras. Un giro que no se ve los deja en el mismo dibujo. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    overscroll-behavior-y: none;
+  }
+
+  video {
+    rotate: 0.01deg;
+  }
 }
 
 /* Bloqueo de scroll cuando un panel modal está abierto. */

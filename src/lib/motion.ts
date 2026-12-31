@@ -40,4 +40,13 @@ export function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION).matches;
 }
 
+/**
+ * Los que coinciden y sí se ven. A lo que está escondido (display: none) GSAP lo enseña un instante
+ * para medirlo: la página se estira, Chrome lo compensa y la deja en otro lugar. En celular, tocar
+ * "10 % en tu primera compra" caía 475 px arriba del registro. Nunca animes algo escondido.
+ */
+export function visibles(selector: string, root: ParentNode): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(selector)).filter((el) => el.getClientRects().length > 0);
+}
+
 export { gsap, useGSAP, ScrollTrigger, Flip, CustomEase, SplitText };

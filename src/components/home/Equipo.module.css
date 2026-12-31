@@ -145,6 +145,36 @@
   min-width: 11rem;
 }
 
+.applied > .acciones {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+/* Para quien se registró arriba y además trae el código de alguien. */
+.otro {
+  min-height: 48px;
+  padding-inline: 0.5rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-control);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 0.3s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.form .otro {
+  margin-left: -0.5rem;
+}
+
+@media (hover: hover) {
+  .otro:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
 .emblem {
   width: 4.75rem;
   height: auto;
@@ -235,6 +265,10 @@
 
   .field :global(.btn) {
     padding-inline: 1.25rem;
+  }
+
+  .applied > .acciones {
+    flex: 1 0 100%;
   }
 
   .applied :global(.btn) {

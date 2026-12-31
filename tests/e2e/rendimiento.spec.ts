@@ -14,7 +14,10 @@ async function observeVitals(page: Page) {
     window.__cls = 0;
     window.__frames = [];
     new PerformanceObserver((list) => {
-      for (const e of list.getEntries()) window.__lcp = e.startTime;
+      // El video se enciende encima de su propia foto: no es contenido nuevo. La foto se mide aparte.
+      for (const e of list.getEntries() as Array<PerformanceEntry & { element?: Element | null }>) {
+        if (e.element?.tagName !== "VIDEO") window.__lcp = e.startTime;
+      }
     }).observe({ type: "largest-contentful-paint", buffered: true });
     new PerformanceObserver((list) => {
       for (const e of list.getEntries() as Array<PerformanceEntry & { value: number; hadRecentInput: boolean }>) {
@@ -28,6 +31,17 @@ async function observeVitals(page: Page) {
     requestAnimationFrame(tick);
   });
 }
+
+/**
+ * Cuándo terminó de bajar la foto del hero. El navegador no siempre la cuenta como LCP si llega
+ * mientras corre la intro, así que se revisa directo. Si no está, da infinito y la prueba falla.
+ */
+const fotoDelHero = (page: Page) =>
+  page.evaluate(() => {
+    const img = document.querySelector<HTMLImageElement>("[data-hero-photo] img");
+    if (!img?.complete || !img.naturalWidth) return Infinity;
+    return performance.getEntriesByName(img.currentSrc).at(-1)?.toJSON().responseEnd ?? Infinity;
+  }) as Promise<number>;
 
 /** Equipo modesto: CPU 4× más lenta y red 4G lenta. */
 async function throttle(page: Page, cpu = 4) {
@@ -58,8 +72,11 @@ test.describe("Rendimiento de laboratorio", () => {
     const fps = window1.length / 1.3;
     info.annotations.push({ type: "LCP (ms)", description: lcp.toFixed(0) }, { type: "CLS", description: cls.toFixed(4) }, { type: "FPS intro (CPU 4×)", description: fps.toFixed(1) });
     console.log(`[${info.project.name}] intro · LCP ${lcp.toFixed(0)} ms · CLS ${cls.toFixed(4)} · ${fps.toFixed(1)} fps (CPU 4×, 4G lenta)`);
+    const foto = await fotoDelHero(page);
+    console.log(`[${info.project.name}] foto del hero lista a los ${foto.toFixed(0)} ms`);
     expect(cls).toBeLessThan(0.1);
     expect(lcp).toBeLessThan(4_000);
+    expect(foto).toBeLessThan(4_000);
   });
 
   test("visita repetida sin intro: LCP y CLS", async ({ page }, info) => {
@@ -71,7 +88,10 @@ test.describe("Rendimiento de laboratorio", () => {
     const { lcp, cls } = await page.evaluate(() => ({ lcp: window.__lcp, cls: window.__cls }));
     info.annotations.push({ type: "LCP (ms)", description: lcp.toFixed(0) }, { type: "CLS", description: cls.toFixed(4) });
     console.log(`[${info.project.name}] sin intro · LCP ${lcp.toFixed(0)} ms · CLS ${cls.toFixed(4)} (CPU 4×, 4G lenta)`);
+    const foto = await fotoDelHero(page);
+    console.log(`[${info.project.name}] foto del hero lista a los ${foto.toFixed(0)} ms`);
     expect(cls).toBeLessThan(0.1);
     expect(lcp).toBeLessThan(4_000);
+    expect(foto).toBeLessThan(4_000);
   });
 });

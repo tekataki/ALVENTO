@@ -22,6 +22,8 @@ interface Opciones {
   onToque?: (mitad: -1 | 1) => void;
   /** Cambió el lado que queda de frente (al llegar, no en cada vuelta). */
   onLado?: (lado: Lado) => void;
+  /** En cada cuadro, vaivén y giro en grados: para lo que los acompaña (la sombra en la pared). */
+  onCuadro?: (vaiven: number, giro: number) => void;
 }
 
 const GRADOS = 180 / Math.PI;
@@ -60,8 +62,13 @@ export function usePendulo(hangRef: RefObject<HTMLElement | null>, tagRef: RefOb
     if (!hang || !tag) return;
     const zona = hang.closest<HTMLElement>("section") ?? hang;
     const quieto = prefersReducedMotion();
-    const ponVaiven = gsap.quickSetter(hang, "rotation", "deg") as (v: number) => void;
-    const ponGiro = gsap.quickSetter(tag, "rotationY", "deg") as (v: number) => void;
+    /** Se preparan hasta que se ve: GSAP saca de su lugar a lo que está escondido para medirlo. */
+    let manos: { vaiven: (v: number) => void; giro: (v: number) => void } | null = null;
+    const mueveA = () =>
+      (manos ??= {
+        vaiven: gsap.quickSetter(hang, "rotation", "deg") as (v: number) => void,
+        giro: gsap.quickSetter(tag, "rotationY", "deg") as (v: number) => void,
+      });
 
     /** Hasta dónde llega el vaivén. En celular la etiqueta casi llena la pantalla: se mueve menos. */
     const mide = () => (tag.offsetWidth > window.innerWidth * 0.6 ? 17 : 34);
@@ -120,11 +127,13 @@ export function usePendulo(hangRef: RefObject<HTMLElement | null>, tagRef: RefOb
         g = meta.v;
         frena();
       }
-      ponVaiven(a);
+      const { vaiven, giro } = mueveA();
+      vaiven(a);
       if (gira) {
-        ponGiro(g);
+        giro(g);
         avisaLado();
       }
+      avisos.current.onCuadro?.(a, g);
     };
 
     function frena() {
@@ -144,7 +153,7 @@ export function usePendulo(hangRef: RefObject<HTMLElement | null>, tagRef: RefOb
       if (quieto || !visible) {
         meta.v = g = meta.fin;
         wg = 0;
-        if (!quieto) ponGiro(g);
+        if (!quieto) mueveA().giro(g);
         avisaLado();
         return;
       }
@@ -291,8 +300,7 @@ export function usePendulo(hangRef: RefObject<HTMLElement | null>, tagRef: RefOb
       window.removeEventListener("pointercancel", suelta);
       tag.removeEventListener("focusin", entraFoco);
       tag.removeEventListener("focusout", saleFoco);
-      gsap.set(hang, { clearProps: "transform" });
-      if (gira) gsap.set(tag, { clearProps: "transform" });
+      if (manos) gsap.set(gira ? [hang, tag] : hang, { clearProps: "transform" });
     };
   }, [hangRef, tagRef, gira]);
 
