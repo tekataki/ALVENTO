@@ -1,5 +1,5 @@
 /**
- * Registro de correos para el código de bienvenida (VIENTO15, 15 % en la primera compra).
+ * Registro de correos para el código de bienvenida (SIGNUP_PROMO, para la primera compra).
  *
  * - Valida formato (isValidEmail) y consentimiento antes de tocar la red.
  * - Con Supabase configurado (readSupabaseEnv) inserta en `newsletter_subscribers` con la

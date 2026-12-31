@@ -18,6 +18,7 @@
     "estudio": "node scripts/build-estudio.mjs",
     "luz": "node scripts/build-luz.mjs",
     "giros": "node scripts/build-giros.mjs",
+    "vuelta": "node scripts/build-vuelta.mjs",
     "images:import": "node scripts/import-photos.mjs",
     "seed:generate": "tsx scripts/generate-seed.ts",
     "lint": "eslint .",

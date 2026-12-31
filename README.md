@@ -25,7 +25,7 @@ npm run dev            # http://localhost:3000 · vista previa con datos de mues
 | `npm run test:e2e` | Construye la vista previa y recorre la tienda en Edge (compu y celular). Con `E2E_WEBKIT=1`, también en el motor de Safari de iPhone. |
 | `npm run images:import` · `npm run images` | Trae las fotos originales y genera los tamaños para la web. |
 | `npm run recortes` | Prendas y modelos recortados (`assets/photos/recortes`, `capas`). |
-| `npm run marca` · `npm run estudio` · `npm run luz` | Logo en trazos · sombras y herrajes · la luz del estudio. |
+| `npm run marca` · `npm run estudio` · `npm run luz` · `npm run vuelta` | Logo en trazos · sombras, herrajes y el gancho · la luz del estudio · máscaras y emblema de la escena del 002. |
 | `npm run giros -- <carpeta> <id>` | Arma una vuelta de 360° (o una persona de frente y espalda) para girarla con el dedo. |
 | `npm run seed:generate` | Regenera `supabase/seed.sql` (desarrollo). |
 
@@ -34,8 +34,8 @@ Variables: copia `.env.example` a `.env.local`. WhatsApp y redes ya vienen confi
 ## Recorrido
 
 Apertura (una vez por visita) → hero en video → Drop 001 y Drop 002 para girar y pedir ahí mismo →
-cómo se pide (y la tarjeta) → la escena del 002 → ¿cuál sale primero? → código de atleta → dudas →
-15 % por registrarte → la estrella.
+cómo se pide (y la tarjeta) → la escena del 002, que corre sola → ¿cuál sale primero? → 10 % por tu
+correo → ¿vienes de parte de alguien? (ahí va cualquier código) → dudas → la estrella.
 
 Otras páginas: `/tienda/`, ficha por prenda y color, `/drops/`, `/lookbook/`, `/historia/`.
 

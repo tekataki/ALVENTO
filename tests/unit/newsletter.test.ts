@@ -125,7 +125,7 @@ describe("normalización y mensaje de WhatsApp", () => {
 
   it("arma el mensaje de confirmación con el correo y el cupón", () => {
     expect(signupWhatsAppMessage(" Hola@Alvento.mx ")).toBe(
-      "Hola, ALVENTO 👋 Me registro con el correo hola@alvento.mx para mi 15 % (VIENTO15).",
+      "Hola, ALVENTO 👋 Me registro con el correo hola@alvento.mx para mi 10 % (VIENTO10).",
     );
   });
 });

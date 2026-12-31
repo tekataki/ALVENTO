@@ -1,14 +1,4 @@
 {
-  "emblema": {
-    "n": 40,
-    "w": 400,
-    "h": 400,
-    "base": "/media/giros/emblema",
-    "ext": [
-      "avif",
-      "webp"
-    ]
-  },
   "hierro": {
     "n": 48,
     "w": 640,
@@ -115,9 +105,9 @@
     ]
   },
   "persona-hierro": {
-    "n": 2,
-    "w": 544,
-    "h": 1400,
+    "n": 60,
+    "w": 417,
+    "h": 1000,
     "base": "/media/giros/persona-hierro",
     "ext": [
       "avif",
@@ -130,9 +120,9 @@
     ]
   },
   "persona-norte": {
-    "n": 2,
-    "w": 487,
-    "h": 1400,
+    "n": 60,
+    "w": 377,
+    "h": 1000,
     "base": "/media/giros/persona-norte",
     "ext": [
       "avif",
@@ -145,9 +135,9 @@
     ]
   },
   "persona-orbita": {
-    "n": 2,
-    "w": 499,
-    "h": 1400,
+    "n": 60,
+    "w": 385,
+    "h": 1000,
     "base": "/media/giros/persona-orbita",
     "ext": [
       "avif",
@@ -160,9 +150,9 @@
     ]
   },
   "persona-piloto": {
-    "n": 2,
-    "w": 497,
-    "h": 1400,
+    "n": 60,
+    "w": 384,
+    "h": 1000,
     "base": "/media/giros/persona-piloto",
     "ext": [
       "avif",

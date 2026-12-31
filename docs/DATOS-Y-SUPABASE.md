@@ -52,7 +52,7 @@ Seguridad (patrón oficial de Supabase):
 - Pedidos: sin acceso público; `create_order_request` solo para `service_role`.
 - `site_settings` no acepta un WhatsApp sin confirmar (restricción `site_settings_phone_confirmed`).
 
-### Migración 0003 · comunidad (registro 15 % y YouTube)
+### Migración 0003 · comunidad (registro 10 % y YouTube)
 
 - `site_settings.youtube_handle text`: tercera red oficial. `mapSupabaseRows` la convierte en
   `settings.social.youtube` (`@handle` + `https://www.youtube.com/@handle`); vacía = no se muestra.
@@ -60,7 +60,7 @@ Seguridad (patrón oficial de Supabase):
   tu proyecto (la semilla de desarrollo no llena redes; sin Supabase salen de
   `src/config/store.config.ts`).
 - `newsletter_subscribers(id, email, consent, source, created_at)`: correos de quienes piden su
-  código **VIENTO15** (15 % en la primera compra).
+  código **VIENTO10** (10 % en la primera compra).
   - `email` único, en minúsculas, con formato válido y ≤ 254 caracteres (mismo criterio que
     `isValidEmail`); `consent` obligatorio y `true`; `source` ≤ 40 (`"home"`, `"web"`…).
   - **Insert-only** para la llave pública: `grant insert (email, consent, source)` a

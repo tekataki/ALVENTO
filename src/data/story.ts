@@ -5,6 +5,7 @@
  * confirmados (80/20, felpa de 400 g/m², relieve en puff print, bordado, costura flatlock, WhatsApp y redes);
  * lo que falta se dice que falta.
  */
+import { SIGNUP_PROMO } from "@/lib/checkout/promo";
 
 export const slogan = {
   lead: "El viento",
@@ -36,7 +37,7 @@ export const seleccion = {
 
 /** Barra superior. `href` relativo al sitio; "whatsapp" abre el chat. `short`, para celular. */
 export const announcements = [
-  { id: "promo", text: "15 % en tu primera compra", short: "15 % en tu primera compra", href: "/#registro", cta: "Quiero mi 15 %" },
+  { id: "promo", text: `${SIGNUP_PROMO.percent} % en tu primera compra`, short: `${SIGNUP_PROMO.percent} % en tu primera compra`, href: "/#registro", cta: `Quiero mi ${SIGNUP_PROMO.percent} %` },
   { id: "whatsapp", text: "¿Dudas? Te contestamos por WhatsApp", short: "¿Dudas? Escríbenos", href: "whatsapp", cta: "Escribir" },
 ] as const;
 

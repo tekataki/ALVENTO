@@ -148,7 +148,7 @@ describe("solicitud y WhatsApp", () => {
     expect(order.lines[0]).toMatchObject({ sku: "D1-HOODIEES-NEG-M", quantity: 2, lineTotalCents: 258000 });
   });
 
-  it("aplica VIENTO15, marca la factura y deja las prendas sin precio por cotizar", () => {
+  it("aplica VIENTO10, marca la factura y deja las prendas sin precio por cotizar", () => {
     const withPants = [...lines, { variantId: "prd_pants_estructura_01__negro__m", quantity: 1, seenPriceCents: null, addedAt: 3 }];
     const o = buildOrderRequest({
       cart: resolveCart(withPants, sample, true),
@@ -157,18 +157,18 @@ describe("solicitud y WhatsApp", () => {
       site: "https://tekataki.github.io/ALVENTO",
       env: "preview",
       catalog: "sample",
-      promoCode: " viento15 ",
+      promoCode: " viento10 ",
       invoiceRequested: true,
     });
     expect(o.quoteUnits).toBe(1);
     expect(o.units).toBe(4);
-    expect(o.discount).toMatchObject({ code: "VIENTO15", percent: 15, amountCents: 58050 });
+    expect(o.discount).toMatchObject({ code: "VIENTO10", percent: 10, amountCents: 38700 });
     expect(o.estimatedTotalCents).toBeNull();
     expect(o.lines[2]).toMatchObject({ unitPriceCents: null, lineTotalCents: null });
     const message = buildOrderMessage(o);
     expect(message).toContain("TICKET ALV-TEST02");
     expect(message).toContain("Precio por cotizar");
-    expect(message).toContain("Cupón VIENTO15 −15 %: −$580.50");
+    expect(message).toContain("Cupón VIENTO10 −10 %: −$387");
     expect(message).toContain("Necesito factura");
     expect(message).toContain("Por cotizar: 1 pieza");
   });
@@ -182,13 +182,13 @@ describe("solicitud y WhatsApp", () => {
       site: "x",
       env: "preview",
       catalog: "sample",
-      promoCode: "VIENTO15",
+      promoCode: "VIENTO10",
     });
     expect(o.discount).toBeNull();
-    expect(o.promo).toEqual({ code: "VIENTO15", percent: 15, athlete: null });
+    expect(o.promo).toEqual({ code: "VIENTO10", percent: 10, athlete: null });
     const message = buildOrderMessage(o);
     expect(message).toContain("Subtotal: por cotizar");
-    expect(message).toContain("Cupón VIENTO15 −15 %: para aplicar en la cotización");
+    expect(message).toContain("Cupón VIENTO10 −10 %: para aplicar en la cotización");
     expect(message).not.toContain("$0");
   });
 
@@ -294,15 +294,15 @@ describe("solicitud y WhatsApp", () => {
       site: "x",
       env: "preview",
       catalog: "sample",
-      promoCode: "VIENTO15",
+      promoCode: "VIENTO10",
       drops: sample.drops,
     });
     expect(o.units).toBe(3);
     expect(o.lines).toHaveLength(2);
     expect(o.subtotalCents).toBe(387000);
     expect(o.quoteUnits).toBe(0);
-    expect(o.discount).toMatchObject({ amountCents: 58050 });
-    expect(o.estimatedTotalCents).toBe(328950);
+    expect(o.discount).toMatchObject({ amountCents: 38700 });
+    expect(o.estimatedTotalCents).toBe(348300);
     const message = buildOrderMessage(o);
     expect(message).toContain("Quiero hacer este pedido:");
     const block = message.split("*Quiero apartar:*")[1]!;

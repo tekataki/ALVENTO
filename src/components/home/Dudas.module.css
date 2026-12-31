@@ -6,7 +6,7 @@
   overflow: clip;
 }
 
-/* Un resto de la luz del gimnasio que se va apagando rumbo al registro. */
+/* Un resto de la luz del gimnasio que se va apagando rumbo a la estrella del pie. */
 .section::before {
   content: "";
   position: absolute;

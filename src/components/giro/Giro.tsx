@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { Estrella } from "@/components/brand/Emblema";
 import type { GarmentHandle, Side } from "@/components/garment/Garment";
 import { Recorte } from "@/components/garment/Recorte";
 import { getGiro, giroId, type GiroEntry } from "@/lib/giros";
@@ -33,9 +34,14 @@ interface Props {
   hover?: boolean;
   /** La primera vez que se ve da una vuelta completa: así se entiende que se puede girar. */
   demo?: boolean;
-  /** Falso = no baja los cuadros todavía (en celular, solo la prenda elegida). */
-  active?: boolean;
+  /** Hay varias a la vista y esta es la elegida: sus cuadros se bajan antes que los de las demás. */
+  primero?: boolean;
   noShadow?: boolean;
+  /**
+   * Es una persona de pie: no flota como la ropa y trae un aro en el piso, con la estrella de la
+   * marca dando la vuelta junto con ella.
+   */
+  firme?: boolean;
   className?: string;
   onSide?: (side: Side) => void;
   /** La persona ya la giró: se puede quitar la ayuda. */
@@ -44,6 +50,23 @@ interface Props {
 
 const mod = (a: number) => ((a % 360) + 360) % 360;
 const caraDe = (a: number): Side => (mod(a) > 90 && mod(a) < 270 ? "back" : "front");
+/**
+ * Cuadro que toca a cierto ángulo. En los cuadros lo de enfrente se va hacia la izquierda, así que
+ * se recorren al revés: si el dedo va a la derecha, el pecho también, como si lo agarraras.
+ */
+const cuadroDe = (a: number, n: number) => (n - (Math.round((mod(a) / 360) * n) % n)) % n;
+/**
+ * La estrella del aro va hacia donde mira el pecho, con 40° de ventaja para que también se asome
+ * cuando la persona está quieta. Atrás se ve más chica y pasa por detrás de las piernas.
+ */
+const astroEn = (a: number): CSSProperties => {
+  const r = ((a + 40) * Math.PI) / 180;
+  const cerca = (1 + Math.cos(r)) / 2;
+  return {
+    transform: `translate(${(Math.sin(r) * 50).toFixed(2)}cqw, ${(Math.cos(r) * 50).toFixed(2)}cqh) scale(${(0.55 + 0.45 * cerca).toFixed(3)})`,
+    opacity: Number((0.45 + 0.55 * cerca).toFixed(2)),
+  };
+};
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /** Foto nítida de un lado: la alineada con la vuelta o, si no hay, el recorte de siempre. */
@@ -79,7 +102,7 @@ function Lado({ entry, recorte, lado, alt, sizes, priority }: { entry: GiroEntry
  *    frente o de espalda, se enfoca la foto nítida. Si no hay, la foto se voltea en 3D.
  */
 export const Giro = forwardRef<GiroHandle, Props>(function Giro(
-  { front, back, id, alt, label, sizes, priority = false, initial = "front", phase = 0, hover = false, demo = false, active = true, noShadow = false, className, onSide, onUse },
+  { front, back, id, alt, label, sizes, priority = false, initial = "front", phase = 0, hover = false, demo = false, primero = true, noShadow = false, firme = false, className, onSide, onUse },
   ref,
 ) {
   const entry = getGiro(id ?? giroId(front));
@@ -87,6 +110,7 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
   const rootRef = useRef<HTMLDivElement>(null);
   const planoRef = useRef<HTMLDivElement>(null);
   const lienzoRef = useRef<HTMLCanvasElement>(null);
+  const astroRef = useRef<HTMLSpanElement>(null);
   const [side, setSide] = useState<Side>(initial);
   /** El otro lado se baja hasta que la prenda está cerca: en el HTML del servidor va solo uno. */
   const [cerca, setCerca] = useState(false);
@@ -98,13 +122,40 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
     pintado: -1,
     dir: 1 as 1 | -1,
     tween: null as gsap.core.Tween | null,
+    /** Ángulo al que va. GSAP no da por arrancada una vuelta hasta el siguiente cuadro de pantalla. */
+    meta: null as number | null,
+    /** Cambia con cada orden: lo que quedó esperando de la anterior ya no cuenta. */
+    turno: 0,
+    /** Ya llegó de frente o de espalda y espera su foto para enfocarse. */
+    parada: null as null | { foto: boolean },
     dormir: 0,
+    /** Una vuelta que pidieron antes de que llegaran los cuadros: sale en cuanto estén. */
+    alListo: null as null | (() => void),
+    espera: 0,
+    /** Ya dio su vuelta de presentación (o se la pidieron). */
+    presentada: false,
     arrastre: null as null | { id: number; x: number; y: number; a: number; t: number; v: number; ancho: number; movio: boolean },
     /** El clic que sigue a un arrastre no cuenta. */
     ignorar: false,
     usado: false,
     encima: false,
   });
+
+  // ── Fotos ─────────────────────────────────────────────────────────────────
+  const fotoDe = (cara: Side) => planoRef.current?.querySelector<HTMLImageElement>(`[data-lado='${cara}'] img`) ?? null;
+  const completa = (cara: Side) => Boolean(fotoDe(cara)?.complete && fotoDe(cara)?.naturalWidth);
+  /** Se cumple cuando esa foto ya bajó y está abierta: se puede mostrar sin que parpadee. */
+  const lista = async (cara: Side): Promise<boolean> => {
+    const img = fotoDe(cara);
+    if (!img) return false;
+    img.loading = "eager";
+    try {
+      await img.decode();
+      return true;
+    } catch {
+      return completa(cara);
+    }
+  };
 
   // ── Pintar ────────────────────────────────────────────────────────────────
   const plano = (a: number) => {
@@ -124,21 +175,44 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
     const s = g.current;
     const root = rootRef.current;
     if (!root) return;
+    if (astroRef.current) Object.assign(astroRef.current.style, astroEn(s.a));
     const modo = root.dataset.modo;
     if (modo === "foto") return;
     if (modo === "plano" || !entry) {
       plano(s.a);
       return;
     }
-    const i = Math.round((mod(s.a) / 360) * entry.n) % entry.n;
     const ctx = lienzoRef.current?.getContext("2d");
-    const cuadro = s.banco?.at(i, s.dir);
-    if (!ctx || !cuadro) return;
-    s.pintado = i;
-    ctx.clearRect(0, 0, entry.w, entry.h);
-    ctx.drawImage(cuadro, 0, 0, entry.w, entry.h);
+    const mejor = s.banco?.at(cuadroDe(s.a, entry.n), s.dir === 1 ? -1 : 1, modo === "espera");
+    if (!ctx || !mejor) return;
+    if (mejor.i !== s.pintado) {
+      s.pintado = mejor.i;
+      ctx.clearRect(0, 0, entry.w, entry.h);
+      ctx.drawImage(mejor.cuadro, 0, 0, entry.w, entry.h);
+    }
     // La foto se quita hasta que ya hay un cuadro pintado: nunca se ve un hueco.
-    if (modo === "espera") root.dataset.modo = "cuadros";
+    if (modo === "espera") {
+      if (planoRef.current) planoRef.current.style.opacity = "";
+      root.dataset.modo = "cuadros";
+    }
+    if (s.parada) enfocar();
+  };
+
+  /** La foto toma el lugar del cuadro cuando los dos están listos y muestran lo mismo. */
+  const enfocar = () => {
+    const s = g.current;
+    const root = rootRef.current;
+    if (!root || !entry || !s.parada?.foto || s.pintado !== s.banco?.vecino(cuadroDe(s.a, entry.n))) return;
+    s.parada = null;
+    plano(s.a);
+    root.dataset.modo = "foto";
+  };
+
+  /** Suelta las imágenes abiertas si nadie la mueve en un rato. */
+  const dormir = (ms: number) => {
+    const s = g.current;
+    window.clearTimeout(s.dormir);
+    s.dormir = window.setTimeout(() => s.banco?.rest(), ms);
   };
 
   /** Empieza a moverse: si ya hay cuadros, el canvas toma el lugar de la foto. */
@@ -147,8 +221,15 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
     const root = rootRef.current;
     if (!root) return;
     window.clearTimeout(s.dormir);
+    window.clearTimeout(s.espera);
+    s.alListo = null;
+    s.parada = null;
+    s.meta = null;
+    s.turno++;
     s.tween?.kill();
+    s.banco?.fija(null);
     if (root.dataset.modo === "cuadros") return;
+    s.pintado = -1;
     root.dataset.modo = conCuadros && s.listo && !prefersReducedMotion() ? "espera" : "plano";
     pintar();
   };
@@ -158,14 +239,33 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
     const s = g.current;
     const root = rootRef.current;
     if (!root) return;
-    const cara = caraDe(s.a);
-    const recta = Math.abs(mod(s.a) - (cara === "back" ? 180 : mod(s.a) > 180 ? 360 : 0)) < 0.6;
-    if (recta || root.dataset.modo === "plano") {
-      s.a = Math.round(s.a / 180) * 180;
-      plano(s.a);
-      root.dataset.modo = "foto";
-      s.dormir = window.setTimeout(() => s.banco?.rest(), 4000);
+    const { turno } = s;
+    const recta = Math.round(s.a / 180) * 180;
+    s.meta = null;
+    if (Math.abs(s.a - recta) < 0.6 || root.dataset.modo !== "cuadros") {
+      s.a = recta;
+      const cara = caraDe(recta);
+      if (root.dataset.modo === "cuadros") {
+        s.parada = { foto: false };
+        void lista(cara).then((ok) => {
+          if (!ok || s.turno !== turno || !s.parada) return;
+          s.parada.foto = true;
+          enfocar();
+        });
+        pintar();
+      } else {
+        const poner = () => {
+          if (s.turno !== turno) return;
+          plano(recta);
+          root.dataset.modo = "foto";
+        };
+        if (completa(cara)) poner();
+        else void lista(cara).then(poner);
+      }
     }
+    dormir(4000);
+    const cara = caraDe(s.a);
+    if (astroRef.current) Object.assign(astroRef.current.style, astroEn(s.a));
     setSide(cara);
     onSide?.(cara);
   };
@@ -174,17 +274,31 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
     const s = g.current;
     soltar();
     s.dir = to >= s.a ? 1 : -1;
+    s.meta = to;
     if (prefersReducedMotion()) {
       s.a = to;
       parar();
       return;
     }
-    s.tween = gsap.to(s, { a: to, duration, ease, onUpdate: pintar, onComplete: parar });
+    if (conCuadros && s.listo && entry) s.banco?.fija(cuadroDe(to, entry.n));
+    const arrancar = () => {
+      s.tween = gsap.to(s, { a: to, duration, ease, onUpdate: pintar, onComplete: parar });
+    };
+    // Con dos fotos no se voltea hasta que estén las dos: a media vuelta no puede faltar una.
+    if (rootRef.current?.dataset.modo === "plano" && !(completa("front") && completa("back"))) {
+      const { turno } = s;
+      void Promise.all([lista("front"), lista("back")]).then(() => {
+        if (s.turno === turno) arrancar();
+      });
+      return;
+    }
+    void lista(caraDe(to));
+    arrancar();
   };
 
   const voltear = (to?: Side): Side => {
     const s = g.current;
-    const destino = s.tween?.isActive() ? Number(s.tween.vars.a) : s.a;
+    const destino = s.meta ?? s.a;
     const ahora = caraDe(destino);
     const quiero = to ?? (ahora === "front" ? "back" : "front");
     if (quiero === ahora && Math.abs(destino - Math.round(destino / 180) * 180) < 0.6) return ahora;
@@ -196,61 +310,91 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
 
   const spin = (to?: Side) => {
     const s = g.current;
+    s.presentada = true;
     if (s.arrastre) return;
     if (prefersReducedMotion()) {
       if (to) voltear(to);
       return;
     }
-    const base = Math.round(s.a / 180) * 180;
-    ir(base + (to && caraDe(base) !== to ? 540 : 360), conCuadros && s.listo ? 2.3 : 1.7, "power2.inOut");
+    const vuelta = () => {
+      const base = Math.round(s.a / 180) * 180;
+      ir(base + (to && caraDe(base) !== to ? 540 : 360), conCuadros && s.listo ? 2.3 : 1.7, "power2.inOut");
+    };
+    // Acaba de pasar al frente y sus cuadros vienen en camino: se les espera un momento para que
+    // la vuelta sea de verdad. Si la red está lenta, se voltea con sus fotos.
+    if (conCuadros && !s.listo) {
+      window.clearTimeout(s.espera);
+      s.alListo = vuelta;
+      let extra = 3;
+      const limite = () => {
+        // Si ya va a la mitad vale la pena otro ratito.
+        if (extra-- > 0 && (s.banco?.avance ?? 0) >= 0.5) s.espera = window.setTimeout(limite, 700);
+        else vuelta();
+      };
+      s.espera = window.setTimeout(limite, 2600);
+      return;
+    }
+    vuelta();
   };
 
   useImperativeHandle(ref, () => ({
     turn: voltear,
     spin,
-    visible: () => planoRef.current?.querySelector<HTMLImageElement>(`[data-lado='${caraDe(g.current.a)}'] img`) ?? null,
+    visible: () => fotoDe(caraDe(g.current.a)),
   }));
 
-  // ── Descarga: cuando ya casi se ve, y solo si es la prenda activa ─────────
+  // ── Descarga: cuando ya casi se ve ────────────────────────────────────────
   useEffect(() => {
     const root = rootRef.current;
     const s = g.current;
     if (!root || typeof IntersectionObserver === "undefined") return;
     let vivo = true;
-    let presentada = false;
+    let cercana = false;
     let espera: gsap.core.Tween | null = null;
 
     const presentar = () => {
-      if (!demo || presentada || s.usado || !active) return;
-      presentada = true;
+      if (!demo || s.presentada || s.usado) return;
+      s.presentada = true;
       espera = gsap.delayedCall(0.25 + phase * 0.16, () => {
         if (vivo && !s.usado && !s.encima) spin();
       });
     };
-    const bajar = () => {
-      if (!conCuadros || !entry || !active) return;
-      s.banco ??= new Cuadros(entry);
-      s.banco.onOpen = () => {
+    const bajar = async () => {
+      if (!conCuadros || !entry) return;
+      const banco = (s.banco ??= new Cuadros(entry));
+      banco.onOpen = () => {
         const modo = root.dataset.modo;
         if (modo === "espera" || (modo === "cuadros" && !s.tween?.isActive())) pintar();
       };
-      s.banco
-        .load()
-        .then(() => {
-          if (!vivo) return;
-          s.listo = true;
-          // Deja abiertos los primeros para que el arranque sea inmediato.
-          s.banco?.at(Math.round((mod(s.a) / 360) * entry.n) % entry.n, 1);
-          if (root.dataset.vista === "si") presentar();
-        })
-        .catch(() => {});
+      try {
+        // Primero la foto que se ve; los cuadros no le pueden quitar la red.
+        await lista(caraDe(s.a));
+        if (!vivo || !cercana) return;
+        await banco.load();
+      } catch {
+        return;
+      }
+      if (!vivo || s.listo) return;
+      s.listo = true;
+      // Deja abiertos los primeros para que el arranque sea inmediato.
+      banco.at(cuadroDe(s.a, entry.n), -1);
+      dormir(8000);
+      if (s.alListo) s.alListo();
+      else if (root.dataset.vista === "si") presentar();
     };
     const cercania = new IntersectionObserver(
       ([e]) => {
-        root.toggleAttribute("data-quieta", !e?.isIntersecting);
-        if (!e?.isIntersecting) return;
-        setCerca(true);
-        bajar();
+        cercana = Boolean(e?.isIntersecting);
+        root.toggleAttribute("data-quieta", !cercana);
+        if (cercana) {
+          setCerca(true);
+          void bajar();
+          return;
+        }
+        // Se fue de la vista (o en celular eligieron a otra): le deja la red a lo que sí se ve.
+        s.banco?.pausa();
+        window.clearTimeout(s.espera);
+        s.alListo = null;
       },
       { rootMargin: "800px 0px" },
     );
@@ -271,13 +415,20 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
       espera?.kill();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- las funciones leen refs.
-  }, [active, conCuadros, demo, entry, phase]);
+  }, [conCuadros, demo, entry, phase]);
+
+  useEffect(() => {
+    if (g.current.banco) g.current.banco.alFrente = primero;
+  }, [primero, cerca]);
 
   useEffect(() => {
     const s = g.current;
     return () => {
+      s.turno++;
       s.tween?.kill();
       window.clearTimeout(s.dormir);
+      window.clearTimeout(s.espera);
+      s.alListo = null;
       s.banco?.destroy();
       s.banco = null;
       s.listo = false;
@@ -297,6 +448,8 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
     const leave = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       s.encima = false;
+      // Apretó y se salió sin girarla: ese clic ya no cuenta.
+      if (s.arrastre && !s.arrastre.movio) s.arrastre = null;
       if (!s.arrastre) voltear(initial);
     };
     root.addEventListener("pointerenter", enter);
@@ -310,7 +463,6 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
 
   // ── Arrastre ──────────────────────────────────────────────────────────────
   const usar = () => {
-    if (g.current.usado) return;
     g.current.usado = true;
     onUse?.();
   };
@@ -319,13 +471,15 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
     if (e.button !== 0) return;
     const s = g.current;
     s.ignorar = false;
-    s.arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY, a: s.a, t: e.timeStamp, v: 0, ancho: e.currentTarget.clientWidth || 300, movio: false };
+    s.arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY, a: s.a, t: e.timeStamp, v: 0, ancho: rootRef.current?.clientWidth || 300, movio: false };
   };
 
   const move = (e: ReactPointerEvent<HTMLButtonElement>) => {
     const s = g.current;
     const d = s.arrastre;
     if (!d || d.id !== e.pointerId) return;
+    // Soltó el botón afuera y el aviso nunca llegó.
+    if (e.pointerType === "mouse" && !(e.buttons & 1)) return up(e);
     const dx = e.clientX - d.x;
     if (!d.movio) {
       if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(e.clientY - d.y)) return;
@@ -365,13 +519,14 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
     const v = e.timeStamp - d.t > 90 ? 0 : d.v;
     let lanzada = s.a + clamp(v * 260, -200, 200);
     // Con dos fotos, un jalón voltea una sola vez: si diera la vuelta completa parecería que no hizo nada.
-    if (!conCuadros) {
+    const plana = rootRef.current?.dataset.modo === "plano";
+    if (plana) {
       const de = Math.round(d.a / 180) * 180;
       lanzada = clamp(lanzada, de - 180, de + 180);
       if (Math.abs(lanzada - de) > 50) lanzada = de + Math.sign(lanzada - de) * 180;
     }
     const cara = Math.round(lanzada / 180) * 180;
-    const libre = rootRef.current?.dataset.modo !== "plano" && conCuadros && Math.abs(v) < 0.2 && Math.abs(lanzada - cara) > 30;
+    const libre = !plana && conCuadros && Math.abs(v) < 0.2 && Math.abs(lanzada - cara) > 30;
     const meta = libre ? lanzada : cara;
     ir(meta, clamp(Math.abs(meta - s.a) / 230, 0.35, 1.5), "power3.out");
   };
@@ -382,9 +537,15 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
     e.preventDefault();
     usar();
     const s = g.current;
-    const base = Math.round((s.tween?.isActive() ? Number(s.tween.vars.a) : s.a) / 45) * 45;
+    const base = Math.round((s.meta ?? s.a) / 45) * 45;
     // Sin cuadros solo hay dos caras: se va directo a la otra.
     ir(conCuadros && s.listo ? base + paso : Math.round(s.a / 180) * 180 + Math.sign(paso) * 180, 0.5, "power2.out");
+  };
+
+  /** Con teclado se puede quedar de perfil: al irse regresa a su lado, igual que con el mouse. */
+  const blur = () => {
+    const s = g.current;
+    if (hover && !s.encima && !s.arrastre && window.matchMedia(FINE_POINTER).matches) voltear(initial);
   };
 
   const prop = entry ? entry.w / entry.h : 1;
@@ -396,9 +557,17 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
       data-modo="foto"
       data-side={side}
       data-cuadros={conCuadros ? "" : undefined}
+      data-firme={firme ? "" : undefined}
       style={{ "--fase": `${phase}s`, "--prop": prop } as CSSProperties}
     >
       {noShadow ? null : <span className={styles.sombra} aria-hidden="true" />}
+      {firme ? (
+        <span className={styles.aro} aria-hidden="true">
+          <span ref={astroRef} className={styles.astro} style={astroEn(initial === "front" ? 0 : 180)}>
+            <Estrella />
+          </span>
+        </span>
+      ) : null}
       <div className={styles.flota}>
         <div ref={planoRef} className={styles.plano} data-cara={initial} style={{ transform: `rotateY(${initial === "front" ? 0 : 180}deg)` }}>
           <div className={styles.lado} data-lado="front">
@@ -420,6 +589,7 @@ export const Giro = forwardRef<GiroHandle, Props>(function Giro(
         onPointerUp={up}
         onPointerCancel={up}
         onKeyDown={key}
+        onBlur={blur}
         onClick={() => {
           if (g.current.ignorar) return;
           usar();

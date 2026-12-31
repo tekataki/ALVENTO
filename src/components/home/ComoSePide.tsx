@@ -125,9 +125,7 @@ export function ComoSePide() {
       const root = rootRef.current;
       const tag = tagRef.current;
       if (!root || !tag) return;
-      // En celular la lista se compacta: solo se lee el paso que va en la etiqueta.
-      root.dataset.vivo = "";
-      if (prefersReducedMotion()) return () => delete root.dataset.vivo;
+      if (prefersReducedMotion()) return;
 
       const q = (s: string) => root.querySelector<HTMLElement>(s)!;
       const dot = q("[data-dedo]");
@@ -370,7 +368,6 @@ export function ComoSePide() {
         espera?.kill();
         gsap.ticker.remove(avancePelicula);
         mando.current = null;
-        delete root.dataset.vivo;
       };
     },
     { scope: rootRef },

@@ -1,7 +1,8 @@
 /**
  * Códigos de descuento de ALVENTO: cupones propios y códigos de atleta.
  *
- * VIENTO15: 15 % en la primera compra al registrarse con su correo.
+ * Bienvenida: WELCOME abajo, en la primera compra al registrarse con su correo. Para cambiar el
+ * descuento se cambia solo ahí: portada, carrito, barra de arriba y mensajes salen de ese renglón.
  * Atletas: cada quien trae su código en src/data/atletas.ts.
  *
  * Como el pedido es una solicitud por WhatsApp, la tienda valida el código antes de cobrar.
@@ -18,11 +19,14 @@ export interface Promo {
   athlete?: { name: string; discipline: string };
 }
 
-export const PROMOS: Record<string, Promo> = {
-  VIENTO15: { code: "VIENTO15", percent: 15, label: "15 % por registrarte" },
-};
+/** El de bienvenida, por dejar su correo. */
+const WELCOME = { code: "VIENTO10", percent: 10 };
 
-export const SIGNUP_PROMO = PROMOS.VIENTO15!;
+export const SIGNUP_PROMO: Promo = { ...WELCOME, label: `${WELCOME.percent} % por registrarte` };
+
+export const PROMOS: Record<string, Promo> = {
+  [SIGNUP_PROMO.code]: SIGNUP_PROMO,
+};
 
 /** Normaliza lo que escribe la persona: sin espacios ni acentos, en mayúsculas. */
 export function normalizeCode(raw: string): string {

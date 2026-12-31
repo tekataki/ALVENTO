@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Giro, type GiroHandle } from "@/components/giro/Giro";
+import { useAlFrente } from "@/components/giro/useAlFrente";
 import { Photo } from "@/components/Photo";
 import { useStore } from "@/components/store/StoreProvider";
 import { ArrowIcon, WhatsAppIcon } from "@/components/ui/icons";
@@ -11,7 +12,7 @@ import { dropOf, publishedProducts } from "@/lib/catalog/queries";
 import type { Drop, Product, ProductColor } from "@/lib/catalog/types";
 import { whatsappLink } from "@/lib/checkout/whatsapp";
 import { getGiro, giroId } from "@/lib/giros";
-import { FINE_POINTER, gsap, MOTION_OK, prefersReducedMotion, useGSAP } from "@/lib/motion";
+import { FINE_POINTER, gsap, MOTION_OK, prefersReducedMotion, useGSAP, visibles } from "@/lib/motion";
 import { productHref } from "@/lib/routes";
 import { asset } from "@/lib/site";
 import styles from "./PiezasNuevas.module.css";
@@ -46,7 +47,8 @@ function Nombre({ texto }: { texto: string }) {
 /**
  * "¿Cuál sale primero?" (#piezas-002): se elige como en un videojuego. Los cuatro esperan en la
  * oscuridad; al que tocas (o al que le pasas el mouse) se le prende la luz, sale su nombre atrás
- * y se da la vuelta. En celular hay uno al frente y se cambia con las caritas de abajo.
+ * y se da la vuelta. Su botón aparece justo abajo de él: se baja derecho, sin pasar por encima de
+ * los demás. En celular hay uno al frente y se cambia con las caritas de abajo.
  */
 export function PiezasNuevas({ drop }: { drop: Drop }) {
   const { catalog } = useStore();
@@ -55,6 +57,8 @@ export function PiezasNuevas({ drop }: { drop: Drop }) {
   const letrasRef = useRef<HTMLDivElement>(null);
   const giros = useRef<Array<GiroHandle | null>>([]);
   const [activa, setActiva] = useState(0);
+  const [usada, setUsada] = useState(false);
+  const alFrente = useAlFrente(rootRef, "[data-persona]", activa);
 
   const gente: Personaje[] = publishedProducts(catalog)
     .filter((p) => p.dropId === drop.id && p.colors[0]?.cutout)
@@ -77,7 +81,7 @@ export function PiezasNuevas({ drop }: { drop: Drop }) {
       mm.add(MOTION_OK, () => {
         const root = rootRef.current;
         if (!root) return;
-        gsap.from(root.querySelectorAll("[data-persona]"), {
+        gsap.from(visibles("[data-persona]", root), {
           yPercent: 12,
           opacity: 0,
           duration: 1.2,
@@ -98,13 +102,14 @@ export function PiezasNuevas({ drop }: { drop: Drop }) {
     const luz = luzRef.current;
     const letras = letrasRef.current;
     const li = root?.querySelectorAll<HTMLElement>("[data-persona]")[i];
-    if (!root || !luz || !letras || !li) return;
+    // En celular quien sigue todavía no pasa al frente; ahí la luz siempre está al centro.
+    if (!root || !luz || !letras || !li?.offsetParent) return;
     const x = li.offsetLeft + li.offsetWidth / 2 - (li.offsetParent as HTMLElement).clientWidth / 2;
     context.add(() => {
       const quieto = prefersReducedMotion();
       // El nombre está pintado en la pared: la luz se mueve y él no.
       gsap.to(luz, { x, duration: quieto ? 0 : 0.9, ease: "alvento", overwrite: "auto" });
-      gsap.to(letras, { x: -x, duration: quieto ? 0 : 0.9, ease: "alvento", overwrite: "auto" });
+      if (letras.offsetParent) gsap.to(letras, { x: -x, duration: quieto ? 0 : 0.9, ease: "alvento", overwrite: "auto" });
     });
   };
 
@@ -119,7 +124,7 @@ export function PiezasNuevas({ drop }: { drop: Drop }) {
       if (!li?.offsetParent) return;
       const x = li.offsetLeft + li.offsetWidth / 2 - (li.offsetParent as HTMLElement).clientWidth / 2;
       gsap.set(luz, { x });
-      gsap.set(letras, { x: -x });
+      if (letras.offsetParent) gsap.set(letras, { x: -x });
     };
     acomodar();
     window.addEventListener("resize", acomodar);
@@ -134,6 +139,10 @@ export function PiezasNuevas({ drop }: { drop: Drop }) {
     }
     // Quien pasa al frente da una vuelta y termina del lado del diseño; si ya estaba, se voltea.
     if (vuelta) window.requestAnimationFrame(() => (nueva ? giros.current[i]?.spin(gente[i]?.casa) : giros.current[i]?.turn()));
+  };
+
+  const alPasar = (i: number) => (e: ReactPointerEvent) => {
+    if (e.pointerType === "mouse" && window.matchMedia(FINE_POINTER).matches) elegir(i, false);
   };
 
   if (!gente.length) return null;
@@ -173,9 +182,8 @@ export function PiezasNuevas({ drop }: { drop: Drop }) {
               data-persona=""
               data-pieza=""
               data-activa={i === activa ? "" : undefined}
-              onPointerEnter={(e) => {
-                if (e.pointerType === "mouse" && window.matchMedia(FINE_POINTER).matches) elegir(i, false);
-              }}
+              data-alfrente={i === alFrente ? "" : undefined}
+              onPointerEnter={alPasar(i)}
               onFocus={() => elegir(i, false)}
             >
               {getGiro(p.persona) ? (
@@ -193,9 +201,14 @@ export function PiezasNuevas({ drop }: { drop: Drop }) {
                   phase={i * 0.9}
                   hover
                   demo={i === 0}
+                  primero={i === activa}
                   noShadow
+                  firme
                   className={styles.giro}
-                  onUse={() => elegir(i, false)}
+                  onUse={() => {
+                    setUsada(true);
+                    elegir(i, false);
+                  }}
                 />
               ) : (
                 <Photo id={p.color.images.at(-1) ?? ""} sizes={SIZES} className={styles.foto} imgClassName={styles.fotoImg} />
@@ -203,17 +216,22 @@ export function PiezasNuevas({ drop }: { drop: Drop }) {
             </li>
           ))}
         </ul>
+        <p className={styles.pista} data-usada={usada ? "" : undefined} aria-hidden="true">
+          Desliza para girar
+        </p>
       </div>
 
-      <div className={`container ${styles.ficha}`}>
+      <div className={styles.ficha}>
         <div className={styles.caras} role="group" aria-label="Elige una pieza">
           {gente.map((p, i) => {
             const e = getGiro(p.persona);
             return (
               <button key={p.product.id} type="button" className={styles.cara} aria-pressed={i === activa} onClick={() => elegir(i)} data-testid={`elige-${p.product.slug}`}>
                 {e?.fotos ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- miniatura ya exportada en su tamaño.
-                  <img src={asset(`${e.base}/frente-${e.fotos[0]}.webp`)} alt="" width={e.w} height={e.h} loading="lazy" decoding="async" />
+                  <picture>
+                    <source type="image/avif" srcSet={asset(`${e.base}/frente-${e.fotos[0]}.avif`)} />
+                    <img src={asset(`${e.base}/frente-${e.fotos[0]}.webp`)} alt="" width={e.w} height={e.h} loading="lazy" decoding="async" />
+                  </picture>
                 ) : null}
                 <span>{p.corto}</span>
               </button>
@@ -221,30 +239,37 @@ export function PiezasNuevas({ drop }: { drop: Drop }) {
           })}
         </div>
 
-        <div key={g.product.id} className={styles.texto}>
-          <p className={styles.estado} data-confirmada={g.confirmada ? "" : undefined}>
-            {g.confirmada ? "Confirmada para el 002" : "En votación"}
-          </p>
-          <h3 className={styles.titulo}>
-            <Link href={productHref(g.product.slug, g.color.id)}>{g.product.name}</Link>
-          </h3>
-          <p className={styles.resumen}>{g.product.summary}</p>
-        </div>
-
-        <div className={styles.accion}>
-          {g.confirmada ? (
-            <Link href="/#prendas-002" className="btn btn--lg" data-testid="apartar-btn">
-              Apartar la mía
-              <ArrowIcon className="btn__arrow" />
-            </Link>
-          ) : voto ? (
-            <a href={voto} target="_blank" rel="noopener noreferrer" className="btn btn--lg" data-testid="want-btn">
-              <WhatsAppIcon size={21} />
-              Voto por esta
-              <span className="sr-only">: {g.product.name}. Abre WhatsApp en otra pestaña</span>
-            </a>
-          ) : null}
-        </div>
+        {/* Un letrero por persona, justo abajo de ella. Solo el elegido trae su botón. */}
+        <ul className={styles.letreros}>
+          {gente.map((p, i) => (
+            <li key={p.product.id} className={styles.letrero} data-activa={i === activa ? "" : undefined} onPointerEnter={alPasar(i)} onFocus={() => elegir(i, false)}>
+              <h3 className={styles.titulo}>
+                <Link href={productHref(p.product.slug, p.color.id)}>{p.product.name}</Link>
+              </h3>
+              {i === activa ? (
+                <>
+                  <p className={styles.estado} data-confirmada={p.confirmada ? "" : undefined}>
+                    {p.confirmada ? "Confirmada para el 002" : "En votación"}
+                  </p>
+                  <div className={styles.accion}>
+                    {p.confirmada ? (
+                      <Link href="/#prendas-002" className="btn btn--lg" data-testid="apartar-btn">
+                        Apartar la mía
+                        <ArrowIcon className="btn__arrow" />
+                      </Link>
+                    ) : voto ? (
+                      <a href={voto} target="_blank" rel="noopener noreferrer" className="btn btn--lg" data-testid="want-btn">
+                        <WhatsAppIcon size={21} />
+                        Voto por esta
+                        <span className="sr-only">: {p.product.name}. Abre WhatsApp en otra pestaña</span>
+                      </a>
+                    ) : null}
+                  </div>
+                </>
+              ) : null}
+            </li>
+          ))}
+        </ul>
       </div>
       <p className={`container ${styles.fine}`}>{seleccion.fine}</p>
     </section>

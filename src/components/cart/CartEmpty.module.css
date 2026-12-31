@@ -1,60 +1,172 @@
 .empty {
   display: grid;
-  gap: 22px;
-  padding-top: 6px;
+  gap: 20px;
+  text-align: center;
+}
+
+/* ── El gancho ───────────────────────────────────────────────────────────── */
+/* De orilla a orilla del panel, para que el viento entre y salga. */
+.escena {
+  --ancho: min(76vw, 23.5rem);
+  --clavo: 15%;
+  position: relative;
+  isolation: isolate;
+  width: calc(100% + 56px);
+  height: 17rem;
+  height: clamp(15rem, 42svh, 27rem);
+  margin: -6px -28px 0;
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* Se apaga justo antes de las orillas: no se nota dónde termina. */
+.luz {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url("../../assets/estudio/halo.webp") 0 0 / 100% 100% no-repeat;
+  opacity: 0.9;
+}
+
+.viento {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff1da;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.viento path {
+  /* La línea mide 0.42 del camino y espera afuera, a la izquierda. */
+  stroke-dasharray: 0.42 3;
+  stroke-dashoffset: 0.42;
+  opacity: 0;
+}
+
+/* Gira en su clavo (Colgante.pendulo.ts). Quieto, se ve apenas chueco: nadie lo está usando. */
+.cuelga {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--ancho);
+  height: 100%;
+  margin-left: calc(var(--ancho) / -2);
+  transform: rotate(-3deg);
+  transform-origin: 50% var(--clavo);
+  perspective: 60rem;
+}
+
+.gancho,
+.sombra {
+  position: absolute;
+  left: 0;
+  /* El gancho cuelga del punto que está al 9.6 % de su alto: ahí va el clavo. */
+  top: calc(var(--clavo) - var(--ancho) * 0.0534);
+}
+
+.gancho {
+  width: 100%;
+  height: calc(var(--ancho) * 0.5566);
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gancho[data-jala] {
+  cursor: grabbing;
+}
+
+.gancho i {
+  position: absolute;
+  inset: 0;
+  background: #3a2415;
+  -webkit-mask: url("../../assets/estudio/gancho.webp") 0 0 / 100% 100% no-repeat;
+  mask: url("../../assets/estudio/gancho.webp") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* Las dos caras son de madera; en medio, solo el canto. */
+.gancho i:is(:first-child, :last-child) {
+  background: url("../../assets/estudio/gancho.webp") 0 0 / 100% 100% no-repeat;
+  -webkit-mask: none;
+  mask: none;
+}
+
+/* La luz entra de arriba a la izquierda: la sombra cae abajo a la derecha, en la pared. */
+.sombra {
+  width: calc(var(--ancho) * 1.151);
+  height: calc(var(--ancho) * 0.7075);
+  margin: calc(var(--ancho) * -0.0755 + 1.5rem) 0 0 calc(var(--ancho) * -0.0755 + 1.1rem);
+  background: url("../../assets/estudio/gancho-sombra.webp") 0 0 / 100% 100% no-repeat;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.clavo {
+  position: absolute;
+  left: 50%;
+  top: var(--clavo);
+  width: 1.75rem;
+  height: 2.1rem;
+  margin: -0.817rem 0 0 -0.875rem;
+  background: url("../../assets/estudio/clavo.webp") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.mota {
+  position: absolute;
+  left: 0;
+  border-radius: 50%;
+  background: #ffe9c9;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Textos ──────────────────────────────────────────────────────────────── */
+.textos {
+  display: grid;
+  gap: 6px;
 }
 
 .title {
-  max-width: 24ch;
-  font-size: 1.25rem;
-  line-height: 1.35;
+  font-size: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem);
+  font-weight: 750;
+  font-stretch: 110%;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.lead {
+  max-width: 25ch;
+  margin-inline: auto;
+  font-size: 1.125rem;
+  line-height: 1.4;
   color: var(--muted);
 }
 
 .promo {
-  padding-left: 16px;
-  border-left: 2px solid var(--ambar);
+  justify-self: center;
+  max-width: 30ch;
   line-height: 1.45;
 }
 
-/* Las prendas esperan flotando en su luz. */
-.rack {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 12px;
-}
-
-.rack a {
-  display: grid;
-  gap: 6px;
-  justify-items: center;
-  border-radius: 14px;
-  line-height: 1.3;
-  text-align: center;
-}
-
-.stage {
-  position: relative;
-  isolation: isolate;
-  display: block;
-  width: 100%;
-}
-
-.piece {
-  display: block;
-  transition: transform 0.7s var(--ease-wind);
-}
-
-@media (hover: hover) {
-  .rack a:hover .piece {
-    transform: translateY(-3%) rotate(-3deg);
-  }
+.promo strong {
+  color: var(--ambar);
 }
 
 .actions {
   display: grid;
   justify-items: center;
   gap: 6px;
+  margin-top: 4px;
 }
 
 .invite {
@@ -65,4 +177,30 @@
   text-decoration: underline;
   text-decoration-color: var(--line-control);
   text-underline-offset: 0.25em;
+}
+
+/* Entra igual al abrir el carrito vacío que al quitar la última prenda. */
+@media (prefers-reduced-motion: no-preference) {
+  .empty > * {
+    animation: llega 0.8s var(--ease-wind) both;
+  }
+
+  .empty > :nth-child(2) {
+    animation-delay: 0.07s;
+  }
+
+  .empty > :nth-child(3) {
+    animation-delay: 0.13s;
+  }
+
+  .empty > :nth-child(4) {
+    animation-delay: 0.19s;
+  }
+}
+
+@keyframes llega {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
 }
